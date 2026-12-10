@@ -1,0 +1,7 @@
+source_lang,target_lang,source_text,target_text,model,reviewed
+en,hy,## Deliverables,## Արդյունքներ,translategemma-12b-it,true
+en,ru,## Deliverables,## Результаты работ,translategemma-12b-it,true
+en,hy,## Query,## Հարցում,translategemma-12b-it,true
+en,ru,## Query,## Запрос,translategemma-12b-it,true
+en,hy,## Documentation,## Հաշմանագրություն,translategemma-12b-it,true
+en,ru,## Documentation,## Документация,translategemma-12b-it,true

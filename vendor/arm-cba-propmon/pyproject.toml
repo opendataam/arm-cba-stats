@@ -1,0 +1,39 @@
+[project]
+name = "arm-cba-propmon"
+version = "0.1.0"
+description = "Reproducible collector and trilingual DuckDB database for CBA residential property market statistics"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "duckdb>=1.1",
+    "lxml>=5.0",
+    "requests>=2.31",
+    "openpyxl>=3.1",
+    "pypdf>=5.0",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.5"]
+notebook = [
+    "jupyterlab>=4",
+    "matplotlib>=3.8",
+    "nbclient>=0.10",
+    "nbformat>=5.9",
+    "ipykernel>=6",
+    "pandas>=2.0",
+]
+snapshot = ["pyzstd>=0.17"]
+
+[project.scripts]
+arm-cba-propmon = "arm_cba_propmon.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"

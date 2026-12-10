@@ -1,0 +1,20 @@
+[
+  {
+    "lang": "en",
+    "url": "https://www.cba.am/en/statistics/price-statistics/27",
+    "title": "Price statistics",
+    "fetched_at": "2026-12-09T10:06:39.170439+00:00",
+    "size_bytes": 49555,
+    "sha256": "85e242d8405698ebaae53ce2f00a78e49e57034c18d124dc88f27e56fc554ed8",
+    "local_path": "data/raw/pages/en.html"
+  },
+  {
+    "lang": "hy",
+    "url": "https://www.cba.am/hy/statistics/price-statistics/27",
+    "title": "Գների վիճակագրություն",
+    "fetched_at": "2026-12-09T10:06:40.218158+00:00",
+    "size_bytes": 51218,
+    "sha256": "f8621d167ba353557f18a9a47f6ffe9b5139a89caef12b77d5d8865ff776525d",
+    "local_path": "data/raw/pages/hy.html"
+  }
+]

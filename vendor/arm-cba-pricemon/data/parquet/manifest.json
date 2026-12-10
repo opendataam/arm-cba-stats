@@ -1,0 +1,175 @@
+{
+  "created_at": "2026-12-09T11:29:09.844427+00:00",
+  "database": "arm_cba_pricemon.duckdb",
+  "database_sha256": "9b30ab9a85425a0fa9ad96c61b2aedc1f2ec08e14633001a0f7c26f8827bcd32",
+  "objects": [
+    {
+      "name": "dim_comparison",
+      "kind": "table",
+      "rows": 4,
+      "file": "dim_comparison.parquet",
+      "size_bytes": 2503,
+      "sha256": "30fd6124b21292b9c88695cc661f721aa7c46c191771c8cd13cbac763486a4a9"
+    },
+    {
+      "name": "dim_indicator",
+      "kind": "table",
+      "rows": 18,
+      "file": "dim_indicator.parquet",
+      "size_bytes": 3604,
+      "sha256": "04e0f9436db912df456c093b9bc90c9bdc95ac89e5bead8140cc1fc810f7ff35"
+    },
+    {
+      "name": "dim_unit",
+      "kind": "table",
+      "rows": 1,
+      "file": "dim_unit.parquet",
+      "size_bytes": 1082,
+      "sha256": "3ca7ab2f136bf9dc32000f528525d30cf65d0e6c96c6d4d43251d3d9b5084c93"
+    },
+    {
+      "name": "meta_file",
+      "kind": "table",
+      "rows": 6,
+      "file": "meta_file.parquet",
+      "size_bytes": 3088,
+      "sha256": "3b5d4c2dbee65bafb586ee5670ad3b2de76776186ad741ff91f9528b6cf23b9a"
+    },
+    {
+      "name": "meta_language",
+      "kind": "table",
+      "rows": 3,
+      "file": "meta_language.parquet",
+      "size_bytes": 576,
+      "sha256": "247728391621a2ed10c88172ecba5b49e81c72e2b196ad7ba397022a45f48ac3"
+    },
+    {
+      "name": "meta_page",
+      "kind": "table",
+      "rows": 2,
+      "file": "meta_page.parquet",
+      "size_bytes": 1847,
+      "sha256": "40bd5f09b8c8c9c330090ef4f5f2aa52035ec6d10e3b750ad23c785648662e1f"
+    },
+    {
+      "name": "meta_sheet",
+      "kind": "table",
+      "rows": 8,
+      "file": "meta_sheet.parquet",
+      "size_bytes": 2166,
+      "sha256": "7f564f517d2ee896223fee266dd6ffa76fb15367a3530f2865c35e7dde69fc50"
+    },
+    {
+      "name": "observation_source",
+      "kind": "table",
+      "rows": 79554,
+      "file": "observation_source.parquet",
+      "size_bytes": 591784,
+      "sha256": "23813ed0f08619ce5d4a0d836040ea91dd01863d712d88a3822bd8cf696efec2"
+    },
+    {
+      "name": "price_observation",
+      "kind": "table",
+      "rows": 13259,
+      "file": "price_observation.parquet",
+      "size_bytes": 244565,
+      "sha256": "a868e23e9522b80e12d7216edfda02eef7a6440f21141d5ab630e0430ce7fd82"
+    },
+    {
+      "name": "qc_summary",
+      "kind": "table",
+      "rows": 18,
+      "file": "qc_summary.parquet",
+      "size_bytes": 1549,
+      "sha256": "6bd95c3e73b5d4a39f22802d43cf58c97b7010928382e3d06ee8790be58adf82"
+    },
+    {
+      "name": "qc_value_mismatch",
+      "kind": "table",
+      "rows": 0,
+      "file": "qc_value_mismatch.parquet",
+      "size_bytes": 201,
+      "sha256": "d597624d0f9e86fc44906047cf9e320de8b79786dc8a6cc6331403964253890f"
+    },
+    {
+      "name": "qc_xlsx_placeholder_zero",
+      "kind": "table",
+      "rows": 28018,
+      "file": "qc_xlsx_placeholder_zero.parquet",
+      "size_bytes": 33439,
+      "sha256": "0e8716eb282d286f53805cf533eb5b3826ad7ba896903ad90ef691e5fcc1d531"
+    },
+    {
+      "name": "raw_xlsx_cell",
+      "kind": "table",
+      "rows": 57896,
+      "file": "raw_xlsx_cell.parquet",
+      "size_bytes": 223243,
+      "sha256": "37fbf5292aca26a80fc28dc75975fcb42a7b5bcc6975de3c1845ff20c6d9d1bf"
+    },
+    {
+      "name": "source_note",
+      "kind": "table",
+      "rows": 1,
+      "file": "source_note.parquet",
+      "size_bytes": 2526,
+      "sha256": "b000f7bcd2b32f17cd9e80c28928dee1b2b3d7576c91a2bdd433d044433c26db"
+    },
+    {
+      "name": "source_text",
+      "kind": "table",
+      "rows": 27,
+      "file": "source_text.parquet",
+      "size_bytes": 3308,
+      "sha256": "18323b4ae6a237f32d57b0df522d18e017736f260a7200d538e7cbed6cbd768a"
+    },
+    {
+      "name": "translation",
+      "kind": "table",
+      "rows": 27,
+      "file": "translation.parquet",
+      "size_bytes": 5790,
+      "sha256": "3a30c5731c2d7158648c63b0e17a7122b1260962cdc50bb00a22064346fb1411"
+    },
+    {
+      "name": "v_annual_december",
+      "kind": "view",
+      "rows": 282,
+      "file": "v_annual_december.parquet",
+      "size_bytes": 17504,
+      "sha256": "99186f05ca93f9bfc202705d94362b58720dc4431ec15c28b1c4babf467407e2"
+    },
+    {
+      "name": "v_latest_observation",
+      "kind": "view",
+      "rows": 68,
+      "file": "v_latest_observation.parquet",
+      "size_bytes": 11133,
+      "sha256": "726aee776364275c37e789446d20d54d2c4528a64b5b6972129307005ec49501"
+    },
+    {
+      "name": "v_observation_lineage",
+      "kind": "view",
+      "rows": 79554,
+      "file": "v_observation_lineage.parquet",
+      "size_bytes": 607765,
+      "sha256": "ba79d81d6eb23325d5b98fc71f8731540f513a4c57729a2dd2a8bbf28fee5380"
+    },
+    {
+      "name": "v_price_observation",
+      "kind": "view",
+      "rows": 13259,
+      "file": "v_price_observation.parquet",
+      "size_bytes": 320031,
+      "sha256": "7fd6de178b4a8614983a5243c616b9574c5e22c10967a89caa267122e8f0d91b"
+    },
+    {
+      "name": "v_sources",
+      "kind": "view",
+      "rows": 6,
+      "file": "v_sources.parquet",
+      "size_bytes": 4147,
+      "sha256": "a69583b918d3d9e6d7f58aad6c2cb8af4ce8c0d086e7f28ba83b3c74376b2b39"
+    }
+  ]
+}

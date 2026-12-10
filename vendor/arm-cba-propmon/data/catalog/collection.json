@@ -1,0 +1,18 @@
+{
+  "source_name": "Central Bank of Armenia",
+  "original_url": "https://www.cba.am/en/statistics/residential-property-price-index/2777",
+  "resolved_section_id": 277,
+  "catalogued_at": "2026-12-09T11:30:23.584045+00:00",
+  "languages": [
+    "en",
+    "hy"
+  ],
+  "calculation_types": [
+    1,
+    5,
+    7,
+    15,
+    22
+  ],
+  "file_count": 18
+}

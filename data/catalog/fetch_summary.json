@@ -1,0 +1,18 @@
+{
+  "finished_at": "2026-12-10T11:35:51.001368+00:00",
+  "files": 469,
+  "downloaded": 467,
+  "bytes": 320157926,
+  "failures": [
+    {
+      "file_id": "export_108_en_xlsx",
+      "url": "https://www.cba.am/en/statistics/banking-system-assets-gdp-credits-gdp/108/export-all/?extension=xlsx",
+      "error": "GET https://www.cba.am/en/statistics/banking-system-assets-gdp-credits-gdp/108/export-all/?extension=xlsx failed after 4 attempts"
+    },
+    {
+      "file_id": "export_108_hy_xlsx",
+      "url": "https://www.cba.am/hy/statistics/banking-system-assets-gdp-credits-gdp/108/export-all/?extension=xlsx",
+      "error": "GET https://www.cba.am/hy/statistics/banking-system-assets-gdp-credits-gdp/108/export-all/?extension=xlsx failed after 4 attempts"
+    }
+  ]
+}

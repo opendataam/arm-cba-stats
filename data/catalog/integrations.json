@@ -1,0 +1,56 @@
+[
+  {
+    "project": "arm-cba-pricemon",
+    "source_path": "C:\\workspace\\opendataam\\arm-cba-pricemon",
+    "integrated_path": "C:\\workspace\\opendataam\\arm-cba-stats\\vendor\\arm-cba-pricemon",
+    "database": "vendor/arm-cba-pricemon/data/arm_cba_pricemon.duckdb",
+    "database_sha256": "9b30ab9a85425a0fa9ad96c61b2aedc1f2ec08e14633001a0f7c26f8827bcd32",
+    "integrated_at": "2026-12-10T10:52:17.378631+00:00",
+    "tables": {
+      "dim_comparison": 4,
+      "dim_indicator": 18,
+      "dim_unit": 1,
+      "meta_file": 6,
+      "meta_language": 3,
+      "meta_page": 2,
+      "meta_sheet": 8,
+      "observation_source": 79554,
+      "price_observation": 13259,
+      "qc_summary": 18,
+      "qc_value_mismatch": 0,
+      "qc_xlsx_placeholder_zero": 28018,
+      "raw_xlsx_cell": 57896,
+      "source_note": 1,
+      "source_text": 27,
+      "translation": 27
+    },
+    "qc_errors": []
+  },
+  {
+    "project": "arm-cba-propmon",
+    "source_path": "C:\\workspace\\opendataam\\arm-cba-propmon",
+    "integrated_path": "C:\\workspace\\opendataam\\arm-cba-stats\\vendor\\arm-cba-propmon",
+    "database": "vendor/arm-cba-propmon/data/arm_cba_propmon.duckdb",
+    "database_sha256": "18a966f7ae57fe5071399e70a0e7525c9e31b563c2ddaa487c0dc8282abd40fe",
+    "integrated_at": "2026-12-10T10:52:17.474312+00:00",
+    "tables": {
+      "dim_calc_type": 5,
+      "dim_series": 28,
+      "dim_unit": 4,
+      "meta_file": 18,
+      "meta_language": 3,
+      "meta_page": 4,
+      "meta_sheet": 10,
+      "methodology_weight": 10,
+      "observation": 1940,
+      "observation_source": 3880,
+      "pdf_link": 130,
+      "pdf_text_unit": 108,
+      "qc_summary": 13,
+      "raw_pdf_page": 89,
+      "raw_xlsx_cell": 4348,
+      "translation": 118
+    },
+    "qc_errors": []
+  }
+]

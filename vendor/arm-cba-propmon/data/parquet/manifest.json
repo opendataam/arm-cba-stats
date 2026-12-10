@@ -1,0 +1,1037 @@
+{
+  "source_database": "arm_cba_propmon.duckdb",
+  "objects": [
+    {
+      "name": "dim_calc_type",
+      "type": "BASE TABLE",
+      "row_count": 5,
+      "columns": [
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ]
+      ],
+      "file": "dim_calc_type.parquet",
+      "size_bytes": 1731,
+      "sha256": "445c90f6ba9af110bcbb7848f7b84d5ec764c5bd8cd4c07af19c9560bd730698"
+    },
+    {
+      "name": "dim_series",
+      "type": "BASE TABLE",
+      "row_count": 28,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ]
+      ],
+      "file": "dim_series.parquet",
+      "size_bytes": 4570,
+      "sha256": "a86de999ff7091722228a0f4243039a2e32da571b86cd51236edfd096a064c46"
+    },
+    {
+      "name": "dim_unit",
+      "type": "BASE TABLE",
+      "row_count": 4,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ]
+      ],
+      "file": "dim_unit.parquet",
+      "size_bytes": 1272,
+      "sha256": "2d1180d1c547e0c089aee3d0145eda4cb9743f4a9dc19e802171ff62e5d825a2"
+    },
+    {
+      "name": "meta_file",
+      "type": "BASE TABLE",
+      "row_count": 18,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "YES"
+        ],
+        [
+          "INTEGER",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "BIGINT",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "TIMESTAMP WITH TIME ZONE",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ]
+      ],
+      "file": "meta_file.parquet",
+      "size_bytes": 6682,
+      "sha256": "78872acf2835e33bcd0e969c9dd523420eb7f516e0c50dda9f15e643147349fc"
+    },
+    {
+      "name": "meta_language",
+      "type": "BASE TABLE",
+      "row_count": 3,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ]
+      ],
+      "file": "meta_language.parquet",
+      "size_bytes": 955,
+      "sha256": "8a8b6e497c356c7d3b9fbdc91b57cb78dccec5892c2aaed127b91927a6a1f971"
+    },
+    {
+      "name": "meta_page",
+      "type": "BASE TABLE",
+      "row_count": 4,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "TIMESTAMP WITH TIME ZONE",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ]
+      ],
+      "file": "meta_page.parquet",
+      "size_bytes": 3918,
+      "sha256": "b9a46dd27a6dff916ed4eb1cb1b4aeca3cba353d81b7126b115a6851f82c759a"
+    },
+    {
+      "name": "meta_sheet",
+      "type": "BASE TABLE",
+      "row_count": 10,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "YES"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ]
+      ],
+      "file": "meta_sheet.parquet",
+      "size_bytes": 2255,
+      "sha256": "12253748a61657df002045af8f249048ad094f95e869aa6bb2d8b2154b7a6f6b"
+    },
+    {
+      "name": "methodology_weight",
+      "type": "BASE TABLE",
+      "row_count": 10,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "DOUBLE",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ]
+      ],
+      "file": "methodology_weight.parquet",
+      "size_bytes": 1305,
+      "sha256": "d3325391e4d24908db5e8cf5b162c0d371c28920abf7c119e3d4cbe7cd3d80c5"
+    },
+    {
+      "name": "observation",
+      "type": "BASE TABLE",
+      "row_count": 1940,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "DATE",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "DOUBLE",
+          "NO"
+        ]
+      ],
+      "file": "observation.parquet",
+      "size_bytes": 41553,
+      "sha256": "2e429c86553e0c9dd52f3290cc022e23a5cb55b10b99c95e84025dff0aad3e84"
+    },
+    {
+      "name": "observation_source",
+      "type": "BASE TABLE",
+      "row_count": 3880,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "DOUBLE",
+          "NO"
+        ]
+      ],
+      "file": "observation_source.parquet",
+      "size_bytes": 44336,
+      "sha256": "415135414fd5f9b2b39567f038d2c69231b085fd76ddf6772d609f5699b91dbf"
+    },
+    {
+      "name": "pdf_link",
+      "type": "BASE TABLE",
+      "row_count": 130,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ]
+      ],
+      "file": "pdf_link.parquet",
+      "size_bytes": 2586,
+      "sha256": "36f909775f42b3e4b72917e0dd2b7ac835fdd3d11e961417f4ce7d52ad1f5940"
+    },
+    {
+      "name": "pdf_text_unit",
+      "type": "BASE TABLE",
+      "row_count": 108,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ]
+      ],
+      "file": "pdf_text_unit.parquet",
+      "size_bytes": 34796,
+      "sha256": "d46e565ece52b5670b5593b7cb117eb02eaec65123f415cf2b9f31c28fac12aa"
+    },
+    {
+      "name": "qc_summary",
+      "type": "BASE TABLE",
+      "row_count": 13,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ]
+      ],
+      "file": "qc_summary.parquet",
+      "size_bytes": 1328,
+      "sha256": "fcec523aafb39ee49579dd630674781f3b97bdfbe8b18ab04e51e4bd2ba4cf9e"
+    },
+    {
+      "name": "raw_pdf_page",
+      "type": "BASE TABLE",
+      "row_count": 89,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ]
+      ],
+      "file": "raw_pdf_page.parquet",
+      "size_bytes": 24138,
+      "sha256": "3b064c99860f4537020e833cdfc7389d37441c0c62275fa9b2ccbdf4dc8ddb8a"
+    },
+    {
+      "name": "raw_xlsx_cell",
+      "type": "BASE TABLE",
+      "row_count": 4348,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "DOUBLE",
+          "YES"
+        ],
+        [
+          "BOOLEAN",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ]
+      ],
+      "file": "raw_xlsx_cell.parquet",
+      "size_bytes": 22154,
+      "sha256": "c8eeea92a145b521ac27365c744d3dcfe209d65f4de327bc8462452bd7a37850"
+    },
+    {
+      "name": "translation",
+      "type": "BASE TABLE",
+      "row_count": 118,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "BOOLEAN",
+          "NO"
+        ]
+      ],
+      "file": "translation.parquet",
+      "size_bytes": 35489,
+      "sha256": "7a94984ab08ce3cc1b7a329a8ed8e88cb4d4898e556436aed00404ec8c010ced"
+    },
+    {
+      "name": "v_observation",
+      "type": "VIEW",
+      "row_count": 1940,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "DATE",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "DOUBLE",
+          "NO"
+        ]
+      ],
+      "file": "v_observation.parquet",
+      "size_bytes": 48070,
+      "sha256": "60a31c1ff6f5c4090c26b6432d9108949e2df86dbf1f6816cc0ad5175ee51376"
+    },
+    {
+      "name": "v_observation_lineage",
+      "type": "VIEW",
+      "row_count": 3880,
+      "columns": [
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "DATE",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "DOUBLE",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "INTEGER",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "DOUBLE",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "NO"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ]
+      ],
+      "file": "v_observation_lineage.parquet",
+      "size_bytes": 67676,
+      "sha256": "1c83f97338f1c6f69b9959fcb2296b47acd51b134511021db531b1b74d726e83"
+    },
+    {
+      "name": "v_series",
+      "type": "VIEW",
+      "row_count": 28,
+      "columns": [
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "INTEGER",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "DATE",
+          "YES"
+        ],
+        [
+          "DATE",
+          "YES"
+        ],
+        [
+          "BIGINT",
+          "YES"
+        ]
+      ],
+      "file": "v_series.parquet",
+      "size_bytes": 6589,
+      "sha256": "f5598dff86c924e1ff385a493573b5625087a6378484d3b4ede86ac78c67b86a"
+    },
+    {
+      "name": "v_sources",
+      "type": "VIEW",
+      "row_count": 18,
+      "columns": [
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "INTEGER",
+          "YES"
+        ],
+        [
+          "INTEGER",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "BIGINT",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "TIMESTAMP WITH TIME ZONE",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "VARCHAR",
+          "YES"
+        ],
+        [
+          "BIGINT",
+          "YES"
+        ],
+        [
+          "BIGINT",
+          "YES"
+        ]
+      ],
+      "file": "v_sources.parquet",
+      "size_bytes": 7578,
+      "sha256": "166f3dee27a20e77c46b5d1a440a6e0b68580e076e1d5debcf49d1b79f048454"
+    }
+  ],
+  "duckdb": {
+    "size_bytes": 9449472,
+    "sha256": "18a966f7ae57fe5071399e70a0e7525c9e31b563c2ddaa487c0dc8282abd40fe",
+    "compressed_file": "arm_cba_propmon.duckdb.zst",
+    "compressed_size_bytes": 202528,
+    "compressed_sha256": "dd4693cdaf81fb396ef69df2fdea815bb6fd9811ea7bafcaa1d02f27a4fb2138",
+    "compression": "zstd-19"
+  }
+}

@@ -1,0 +1,21 @@
+.venv/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+data/*.duckdb
+data/*.duckdb.wal
+data/*.building.duckdb
+data/release/
+.pytest_cache/
+
+# added by devenv setup
+*.egg-info/
+.jupyter/
+.DS_Store
+.env
+.env.*
+!.env.example
+data/logs/
+*.log
+*.bak

@@ -1,0 +1,18 @@
+{
+  "source_name": "Central Bank of Armenia",
+  "source_url": "https://www.cba.am/en/statistics",
+  "catalogued_at": "2026-12-10T11:34:52.458293+00:00",
+  "languages": [
+    "en",
+    "hy"
+  ],
+  "integrated_sections": {
+    "27": "pricemon",
+    "277": "propmon"
+  },
+  "page_count": 352,
+  "file_count": 469,
+  "data_export_count": 258,
+  "linked_document_count": 211,
+  "errors": []
+}

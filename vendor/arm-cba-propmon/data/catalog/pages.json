@@ -1,0 +1,50 @@
+[
+  {
+    "page_id": "main_en",
+    "lang": "en",
+    "page_kind": "main",
+    "section_id": 277,
+    "url": "https://www.cba.am/en/statistics/residential-property-price-index/277",
+    "requested_url": "https://www.cba.am/en/statistics/residential-property-price-index/2777",
+    "title": "Residential Property Price Index",
+    "fetched_at": "2026-12-09T11:30:23.584045+00:00",
+    "sha256": "e26a5fe0ee17c11d258c4f7db316a7e90187dd20e6eb0c877a1b899ef6f052c9",
+    "local_path": "data/raw/pages/main_en.html"
+  },
+  {
+    "page_id": "methodology_en",
+    "lang": "en",
+    "page_kind": "methodology",
+    "section_id": 225,
+    "url": "https://www.cba.am/en/statistics/real-sector/225",
+    "requested_url": "https://www.cba.am/en/statistics/real-sector/225",
+    "title": "Real Sector",
+    "fetched_at": "2026-12-09T11:30:23.584045+00:00",
+    "sha256": "c952788cfce5716f56fa604fc886088e6b12d96c2a9271514fe0f93236a9553f",
+    "local_path": "data/raw/pages/methodology_en.html"
+  },
+  {
+    "page_id": "main_hy",
+    "lang": "hy",
+    "page_kind": "main",
+    "section_id": 277,
+    "url": "https://www.cba.am/hy/statistics/residential-property-price-index/277",
+    "requested_url": "https://www.cba.am/hy/statistics/residential-property-price-index/277",
+    "title": "Բնակելի անշարժ գույքի գների ինդեքս",
+    "fetched_at": "2026-12-09T11:30:23.584045+00:00",
+    "sha256": "60b8319c8bd9c468d1de2a5d642d324311af1f2d2ee3fa2e582ec3bbc359d116",
+    "local_path": "data/raw/pages/main_hy.html"
+  },
+  {
+    "page_id": "methodology_hy",
+    "lang": "hy",
+    "page_kind": "methodology",
+    "section_id": 225,
+    "url": "https://www.cba.am/hy/statistics/real-sector/225",
+    "requested_url": "https://www.cba.am/hy/statistics/real-sector/225",
+    "title": "Իրական հատված",
+    "fetched_at": "2026-12-09T11:30:23.584045+00:00",
+    "sha256": "8762acebe911f4edc414033ce218786eb35ac3ea6cf83f3d0aaab066cf25b459",
+    "local_path": "data/raw/pages/methodology_hy.html"
+  }
+]
