@@ -8,6 +8,7 @@ data/*.duckdb.wal
 data/*.building.duckdb
 data/release/
 .pytest_cache/
+data/logs/
 
 # added by devenv setup
 *.egg-info/

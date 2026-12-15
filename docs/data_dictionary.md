@@ -1,0 +1,889 @@
+# Data dictionary
+
+Generated from the DuckDB catalog after the final build. Imported specialist objects retain their source-project column names; see their vendored documentation for full semantics.
+
+## `main.dim_dataset`
+
+Type: `BASE TABLE`. Top-level CBA statistical datasets and the two integrated specialist projects.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| dataset_id | VARCHAR | False | — |
+| section_id | INTEGER | False | — |
+| title_hy | VARCHAR | True | — |
+| title_en | VARCHAR | True | — |
+| title_ru | VARCHAR | True | — |
+| source_url | VARCHAR | False | — |
+| integration | VARCHAR | False | — |
+
+## `main.dim_series`
+
+Type: `BASE TABLE`. Long-format generic series identified by CBA section, exported table and source row; translated labels are presentation fields.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| series_id | VARCHAR | False | — |
+| dataset_id | VARCHAR | False | — |
+| table_index | INTEGER | False | — |
+| row_index | INTEGER | False | — |
+| label_hy | VARCHAR | True | — |
+| label_en | VARCHAR | True | — |
+| label_ru | VARCHAR | True | — |
+| label_text_id | VARCHAR | True | — |
+| table_label_hy | VARCHAR | True | — |
+| table_label_en | VARCHAR | True | — |
+| source_metadata | VARCHAR | True | — |
+
+## `main.integration_manifest`
+
+Type: `BASE TABLE`. Checksums and provenance for the vendored arm-cba-pricemon and arm-cba-propmon databases.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| project | VARCHAR | False | — |
+| source_path | VARCHAR | False | — |
+| integrated_path | VARCHAR | False | — |
+| database_path | VARCHAR | False | — |
+| database_sha256 | VARCHAR | False | — |
+| integrated_at | TIMESTAMP WITH TIME ZONE | False | — |
+| table_counts | VARCHAR | False | — |
+
+## `main.meta_extraction`
+
+Type: `BASE TABLE`. Parser outcome for every downloaded JSON, XLSX, XLS and PDF source; failures are explicit quality-check items.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | False | — |
+| extractor | VARCHAR | False | — |
+| status | VARCHAR | False | — |
+| n_items | BIGINT | False | — |
+| error | VARCHAR | True | — |
+
+## `main.meta_file`
+
+Type: `BASE TABLE`. All complete data exports and linked documents, including failed-source diagnostics and SHA-256 checksums.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | False | — |
+| section_id | INTEGER | True | — |
+| lang | VARCHAR | False | — |
+| file_kind | VARCHAR | False | — |
+| format | VARCHAR | False | — |
+| title | VARCHAR | True | — |
+| url | VARCHAR | False | — |
+| requested_url | VARCHAR | True | — |
+| original_filename | VARCHAR | True | — |
+| media_type | VARCHAR | True | — |
+| size_bytes | BIGINT | True | — |
+| sha256 | VARCHAR | True | — |
+| downloaded_at | TIMESTAMP WITH TIME ZONE | True | — |
+| local_path | VARCHAR | False | — |
+| status | VARCHAR | False | — |
+| error | VARCHAR | True | — |
+
+## `main.meta_file_page`
+
+Type: `BASE TABLE`. Many-to-many lineage between downloaded files and every CBA page linking them.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | False | — |
+| page_id | VARCHAR | False | — |
+
+## `main.meta_language`
+
+Type: `BASE TABLE`. Database languages. The CBA source website provides English and Armenian; Russian is translated locally.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| lang | VARCHAR | False | — |
+| site_code | VARCHAR | True | — |
+| name_en | VARCHAR | False | — |
+| name_hy | VARCHAR | False | — |
+| name_ru | VARCHAR | False | — |
+
+## `main.meta_page`
+
+Type: `BASE TABLE`. Every recursively discovered CBA statistics HTML page with immutable-source metadata.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| page_id | VARCHAR | False | — |
+| section_id | INTEGER | True | — |
+| lang | VARCHAR | False | — |
+| url | VARCHAR | False | — |
+| requested_url | VARCHAR | True | — |
+| parent_page_id | VARCHAR | True | — |
+| depth | INTEGER | True | — |
+| title | VARCHAR | True | — |
+| fetched_at | TIMESTAMP WITH TIME ZONE | True | — |
+| size_bytes | BIGINT | True | — |
+| sha256 | VARCHAR | True | — |
+| local_path | VARCHAR | True | — |
+| status | VARCHAR | False | — |
+
+## `main.meta_sheet`
+
+Type: `BASE TABLE`. Inventory and extraction outcome for every XLSX or legacy XLS worksheet.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | False | — |
+| sheet_index | INTEGER | False | — |
+| sheet_name | VARCHAR | False | — |
+| source_rows | INTEGER | False | — |
+| source_columns | INTEGER | False | — |
+| n_cells | INTEGER | False | — |
+| numeric_cells | INTEGER | False | — |
+| parse_status | VARCHAR | False | — |
+| error | VARCHAR | True | — |
+
+## `main.observation`
+
+Type: `BASE TABLE`. Canonical numeric observations from generic English JSON exports. Published values and units are never rescaled.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| observation_id | VARCHAR | False | — |
+| series_id | VARCHAR | False | — |
+| period_label | VARCHAR | False | — |
+| period_date | DATE | True | — |
+| period_year | INTEGER | True | — |
+| period_month | INTEGER | True | — |
+| period_quarter | INTEGER | True | — |
+| value | DOUBLE | False | — |
+
+## `main.observation_source`
+
+Type: `BASE TABLE`. Value-level lineage from canonical generic observations to English and Armenian JSON representations.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| observation_id | VARCHAR | False | — |
+| file_id | VARCHAR | False | — |
+| lang | VARCHAR | False | — |
+| format | VARCHAR | False | — |
+| source_section | VARCHAR | True | — |
+| source_label | VARCHAR | True | — |
+| source_period | VARCHAR | False | — |
+| source_value | DOUBLE | True | — |
+| source_value_text | VARCHAR | True | — |
+| value_difference | DOUBLE | True | — |
+
+## `main.pdf_link`
+
+Type: `BASE TABLE`. Hyperlinks embedded in collected PDF documents.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | False | — |
+| page_number | INTEGER | False | — |
+| link_index | INTEGER | False | — |
+| url | VARCHAR | False | — |
+| rectangle | VARCHAR | True | — |
+
+## `main.pdf_text_unit`
+
+Type: `BASE TABLE`. Significant Armenian PDF narrative, headings, captions and notes translated into English and Russian.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| text_id | VARCHAR | False | — |
+| file_id | VARCHAR | False | — |
+| page_number | INTEGER | False | — |
+| unit_index | INTEGER | False | — |
+| unit_kind | VARCHAR | False | — |
+| text_hy | VARCHAR | False | — |
+| text_en | VARCHAR | True | — |
+| text_ru | VARCHAR | True | — |
+| translation_status | VARCHAR | False | — |
+
+## `main.qc_summary`
+
+Type: `BASE TABLE`. Build-time source, translation, integrity and analytical coverage checks.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| check_name | VARCHAR | False | — |
+| status | VARCHAR | False | — |
+| details | VARCHAR | True | — |
+
+## `main.raw_document_text`
+
+Type: `BASE TABLE`. Ordered text units extracted from linked DOC and DOCX documents.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | False | — |
+| unit_index | INTEGER | False | — |
+| raw_text | VARCHAR | False | — |
+
+## `main.raw_pdf_page`
+
+Type: `BASE TABLE`. Complete extracted text for every PDF page. Original PDF bytes remain in data/raw/files.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | False | — |
+| page_number | INTEGER | False | — |
+| raw_text | VARCHAR | False | — |
+| n_chars | INTEGER | False | — |
+| n_links | INTEGER | False | — |
+
+## `main.raw_xlsx_cell`
+
+Type: `BASE TABLE`. Lossless non-empty cells from every downloaded XLSX and XLS workbook, including formulas where available.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | False | — |
+| sheet_index | INTEGER | False | — |
+| row_num | INTEGER | False | — |
+| col_num | INTEGER | False | — |
+| cell_ref | VARCHAR | False | — |
+| cell_type | VARCHAR | True | — |
+| value_text | VARCHAR | True | — |
+| value_number | DOUBLE | True | — |
+| value_bool | BOOLEAN | True | — |
+| formula | VARCHAR | True | — |
+| formula_type | VARCHAR | True | — |
+| formula_ref | VARCHAR | True | — |
+| formula_shared_index | VARCHAR | True | — |
+
+## `main.source_text`
+
+Type: `BASE TABLE`. Significant Armenian labels, titles, notes and document text with any official English counterpart.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| text_id | VARCHAR | False | — |
+| text_type | VARCHAR | False | — |
+| source_key | VARCHAR | False | — |
+| hy | VARCHAR | False | — |
+| en_official | VARCHAR | True | — |
+
+## `main.translation`
+
+Type: `BASE TABLE`. Persistent local TranslateGemma outputs. Official English is preserved separately; machine output is not human-reviewed.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| text_id | VARCHAR | False | — |
+| hy | VARCHAR | False | — |
+| en | VARCHAR | True | — |
+| ru | VARCHAR | True | — |
+| en_official | VARCHAR | True | — |
+| method | VARCHAR | True | — |
+| model | VARCHAR | True | — |
+| prompt_version | VARCHAR | True | — |
+| reviewed | BOOLEAN | False | — |
+
+## `main.v_document_text`
+
+Type: `VIEW`. Armenian DOC/DOCX text units joined to trilingual translations and source lineage.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| unit_index | INTEGER | True | — |
+| text_hy | VARCHAR | True | — |
+| en_official | VARCHAR | True | — |
+| text_en | VARCHAR | True | — |
+| text_ru | VARCHAR | True | — |
+| url | VARCHAR | True | — |
+| local_path | VARCHAR | True | — |
+
+## `main.v_latest_observation`
+
+Type: `VIEW`. Latest period for every logical series and comparison basis; endpoints may differ by series.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| origin | VARCHAR | True | — |
+| observation_id | VARCHAR | True | — |
+| dataset_id | VARCHAR | True | — |
+| dataset_hy | VARCHAR | True | — |
+| dataset_en | VARCHAR | True | — |
+| dataset_ru | VARCHAR | True | — |
+| series_id | VARCHAR | True | — |
+| series_hy | VARCHAR | True | — |
+| series_en | VARCHAR | True | — |
+| series_ru | VARCHAR | True | — |
+| comparison_code | VARCHAR | True | — |
+| observation_date | DATE | True | — |
+| period_label | VARCHAR | True | — |
+| period_year | INTEGER | True | — |
+| period_month | INTEGER | True | — |
+| period_quarter | INTEGER | True | — |
+| unit_code | VARCHAR | True | — |
+| value | DOUBLE | True | — |
+
+## `main.v_observation`
+
+Type: `VIEW`. Unified long-format analytical observations from generic CBA sections, price statistics and residential property statistics.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| origin | VARCHAR | True | — |
+| observation_id | VARCHAR | True | — |
+| dataset_id | VARCHAR | True | — |
+| dataset_hy | VARCHAR | True | — |
+| dataset_en | VARCHAR | True | — |
+| dataset_ru | VARCHAR | True | — |
+| series_id | VARCHAR | True | — |
+| series_hy | VARCHAR | True | — |
+| series_en | VARCHAR | True | — |
+| series_ru | VARCHAR | True | — |
+| comparison_code | VARCHAR | True | — |
+| observation_date | DATE | True | — |
+| period_label | VARCHAR | True | — |
+| period_year | INTEGER | True | — |
+| period_month | INTEGER | True | — |
+| period_quarter | INTEGER | True | — |
+| unit_code | VARCHAR | True | — |
+| value | DOUBLE | True | — |
+
+## `main.v_observation_lineage`
+
+Type: `VIEW`. Cross-project source-value lineage, source URLs, local paths and checksums.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| origin | VARCHAR | True | — |
+| observation_id | VARCHAR | True | — |
+| file_id | VARCHAR | True | — |
+| lang | VARCHAR | True | — |
+| format | VARCHAR | True | — |
+| source_section | VARCHAR | True | — |
+| source_label | VARCHAR | True | — |
+| source_period | VARCHAR | True | — |
+| source_value | DOUBLE | True | — |
+| value_difference | DOUBLE | True | — |
+| url | VARCHAR | True | — |
+| local_path | VARCHAR | True | — |
+| sha256 | VARCHAR | True | — |
+
+## `main.v_translation_coverage`
+
+Type: `VIEW`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| text_type | VARCHAR | True | — |
+| source_strings | BIGINT | True | — |
+| official_english | BIGINT | True | — |
+| english_complete | BIGINT | True | — |
+| russian_complete | BIGINT | True | — |
+| human_reviewed | BIGINT | True | — |
+
+## `main.v_translation_memory`
+
+Type: `VIEW`. One trilingual translation-memory row per distinct Armenian source string.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| hy | VARCHAR | True | — |
+| en_official | VARCHAR | True | — |
+| en | VARCHAR | True | — |
+| ru | VARCHAR | True | — |
+| method | VARCHAR | True | — |
+| model | VARCHAR | True | — |
+| reviewed | BOOLEAN | True | — |
+
+## `main.v_translation_required`
+
+Type: `VIEW`. Analytical labels, notes and methodology requiring English/Russian translation; full PDF/workbook prose remains optional and preserved in Armenian.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| text_id | VARCHAR | True | — |
+| text_type | VARCHAR | True | — |
+| source_key | VARCHAR | True | — |
+| hy | VARCHAR | True | — |
+| en_official | VARCHAR | True | — |
+
+## `main.v_workbook_text`
+
+Type: `VIEW`. Armenian workbook text cells joined to trilingual translations with cell and file lineage.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| sheet_index | INTEGER | True | — |
+| row_num | INTEGER | True | — |
+| col_num | INTEGER | True | — |
+| cell_ref | VARCHAR | True | — |
+| text_hy | VARCHAR | True | — |
+| en_official | VARCHAR | True | — |
+| text_en | VARCHAR | True | — |
+| text_ru | VARCHAR | True | — |
+| url | VARCHAR | True | — |
+| local_path | VARCHAR | True | — |
+
+## `price.dim_comparison`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| comparison_code | VARCHAR | True | — |
+| calc_type_id | INTEGER | True | — |
+| section_order | INTEGER | True | — |
+| period_code | VARCHAR | True | — |
+| is_cumulative | BOOLEAN | True | — |
+| label_hy | VARCHAR | True | — |
+| label_en | VARCHAR | True | — |
+| label_ru | VARCHAR | True | — |
+
+## `price.dim_indicator`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| indicator_code | VARCHAR | True | — |
+| source_order | INTEGER | True | — |
+| family | VARCHAR | True | — |
+| coicop_code | VARCHAR | True | — |
+| label_hy | VARCHAR | True | — |
+| label_en | VARCHAR | True | — |
+| label_ru | VARCHAR | True | — |
+
+## `price.dim_unit`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| unit_code | VARCHAR | True | — |
+| label_hy | VARCHAR | True | — |
+| label_en | VARCHAR | True | — |
+| label_ru | VARCHAR | True | — |
+| value_kind | VARCHAR | True | — |
+
+## `price.meta_file`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| lang | VARCHAR | True | — |
+| ext | VARCHAR | True | — |
+| url | VARCHAR | True | — |
+| original_filename | VARCHAR | True | — |
+| media_type | VARCHAR | True | — |
+| fetched_at | TIMESTAMP WITH TIME ZONE | True | — |
+| size_bytes | BIGINT | True | — |
+| sha256 | VARCHAR | True | — |
+| local_path | VARCHAR | True | — |
+
+## `price.meta_language`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| lang | VARCHAR | True | — |
+| name_en | VARCHAR | True | — |
+| name_native | VARCHAR | True | — |
+
+## `price.meta_page`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| lang | VARCHAR | True | — |
+| url | VARCHAR | True | — |
+| title | VARCHAR | True | — |
+| fetched_at | TIMESTAMP WITH TIME ZONE | True | — |
+| size_bytes | BIGINT | True | — |
+| sha256 | VARCHAR | True | — |
+| local_path | VARCHAR | True | — |
+
+## `price.meta_sheet`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| sheet_index | INTEGER | True | — |
+| sheet_name | VARCHAR | True | — |
+| comparison_code | VARCHAR | True | — |
+| source_rows | INTEGER | True | — |
+| n_cells | INTEGER | True | — |
+| numeric_cells | INTEGER | True | — |
+| placeholder_zeros | INTEGER | True | — |
+| parsed_observations | INTEGER | True | — |
+| parse_status | VARCHAR | True | — |
+
+## `price.observation_source`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| observation_id | VARCHAR | True | — |
+| file_id | VARCHAR | True | — |
+| lang | VARCHAR | True | — |
+| ext | VARCHAR | True | — |
+| source_value | DOUBLE | True | — |
+| value_difference | DOUBLE | True | — |
+| sheet_index | INTEGER | True | — |
+| row_num | INTEGER | True | — |
+| col_num | INTEGER | True | — |
+| cell_ref | VARCHAR | True | — |
+| source_section | VARCHAR | True | — |
+| source_label | VARCHAR | True | — |
+
+## `price.price_observation`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| observation_id | VARCHAR | True | — |
+| indicator_code | VARCHAR | True | — |
+| comparison_code | VARCHAR | True | — |
+| observation_date | DATE | True | — |
+| period_year | INTEGER | True | — |
+| period_month | INTEGER | True | — |
+| unit_code | VARCHAR | True | — |
+| value | DOUBLE | True | — |
+
+## `price.qc_summary`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| check_name | VARCHAR | True | — |
+| status | VARCHAR | True | — |
+| details | VARCHAR | True | — |
+
+## `price.qc_value_mismatch`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| observation_id | VARCHAR | True | — |
+| file_id | VARCHAR | True | — |
+| source_value | DOUBLE | True | — |
+| canonical_value | DOUBLE | True | — |
+| abs_difference | DOUBLE | True | — |
+
+## `price.qc_xlsx_placeholder_zero`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| sheet_index | INTEGER | True | — |
+| row_num | INTEGER | True | — |
+| col_num | INTEGER | True | — |
+| cell_ref | VARCHAR | True | — |
+| indicator_code | VARCHAR | True | — |
+| observation_date | DATE | True | — |
+
+## `price.raw_xlsx_cell`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| sheet_index | INTEGER | True | — |
+| row_num | INTEGER | True | — |
+| col_num | INTEGER | True | — |
+| cell_ref | VARCHAR | True | — |
+| cell_type | VARCHAR | True | — |
+| value_text | VARCHAR | True | — |
+| value_number | DOUBLE | True | — |
+| value_bool | BOOLEAN | True | — |
+| formula | VARCHAR | True | — |
+| formula_type | VARCHAR | True | — |
+| formula_ref | VARCHAR | True | — |
+| formula_shared_index | VARCHAR | True | — |
+
+## `price.source_note`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| note_id | VARCHAR | True | — |
+| note_type | VARCHAR | True | — |
+| note_hy | VARCHAR | True | — |
+| note_en | VARCHAR | True | — |
+| note_ru | VARCHAR | True | — |
+| source_url | VARCHAR | True | — |
+
+## `price.source_text`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| text_id | VARCHAR | True | — |
+| text_type | VARCHAR | True | — |
+| source_key | VARCHAR | True | — |
+| hy | VARCHAR | True | — |
+| en_official | VARCHAR | True | — |
+
+## `price.translation`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| text_id | VARCHAR | True | — |
+| hy | VARCHAR | True | — |
+| en | VARCHAR | True | — |
+| ru | VARCHAR | True | — |
+| en_official | VARCHAR | True | — |
+| method | VARCHAR | True | — |
+| model | VARCHAR | True | — |
+| prompt_version | VARCHAR | True | — |
+| reviewed | BOOLEAN | True | — |
+
+## `property.dim_calc_type`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| calc_type_id | INTEGER | True | — |
+| code | VARCHAR | True | — |
+| name_hy | VARCHAR | True | — |
+| name_en | VARCHAR | True | — |
+| name_ru | VARCHAR | True | — |
+| unit_code | VARCHAR | True | — |
+
+## `property.dim_series`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| series_id | VARCHAR | True | — |
+| series_kind | VARCHAR | True | — |
+| property_type | VARCHAR | True | — |
+| geography_code | VARCHAR | True | — |
+| unit_code | VARCHAR | True | — |
+| label_hy | VARCHAR | True | — |
+| label_en | VARCHAR | True | — |
+| label_ru | VARCHAR | True | — |
+| label_en_source | VARCHAR | True | — |
+| source_column | INTEGER | True | — |
+
+## `property.dim_unit`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| unit_code | VARCHAR | True | — |
+| name_hy | VARCHAR | True | — |
+| name_en | VARCHAR | True | — |
+| name_ru | VARCHAR | True | — |
+| value_kind | VARCHAR | True | — |
+
+## `property.meta_file`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| document_key | VARCHAR | True | — |
+| source_lang | VARCHAR | True | — |
+| file_kind | VARCHAR | True | — |
+| format | VARCHAR | True | — |
+| period_year | INTEGER | True | — |
+| period_quarter | INTEGER | True | — |
+| title | VARCHAR | True | — |
+| title_en | VARCHAR | True | — |
+| title_hy | VARCHAR | True | — |
+| title_ru | VARCHAR | True | — |
+| url | VARCHAR | True | — |
+| original_filename | VARCHAR | True | — |
+| size_bytes | BIGINT | True | — |
+| sha256 | VARCHAR | True | — |
+| downloaded_at | TIMESTAMP WITH TIME ZONE | True | — |
+| local_path | VARCHAR | True | — |
+
+## `property.meta_language`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| lang | VARCHAR | True | — |
+| site_code | VARCHAR | True | — |
+| name_en | VARCHAR | True | — |
+| name_hy | VARCHAR | True | — |
+| name_ru | VARCHAR | True | — |
+
+## `property.meta_page`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| page_id | VARCHAR | True | — |
+| lang | VARCHAR | True | — |
+| page_kind | VARCHAR | True | — |
+| section_id | INTEGER | True | — |
+| url | VARCHAR | True | — |
+| requested_url | VARCHAR | True | — |
+| title | VARCHAR | True | — |
+| title_en | VARCHAR | True | — |
+| title_hy | VARCHAR | True | — |
+| title_ru | VARCHAR | True | — |
+| fetched_at | TIMESTAMP WITH TIME ZONE | True | — |
+| sha256 | VARCHAR | True | — |
+| local_path | VARCHAR | True | — |
+
+## `property.meta_sheet`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| sheet_index | INTEGER | True | — |
+| sheet_name | VARCHAR | True | — |
+| calc_type_id | INTEGER | True | — |
+| source_rows | INTEGER | True | — |
+| source_columns | INTEGER | True | — |
+| n_cells | INTEGER | True | — |
+| numeric_cells | INTEGER | True | — |
+| parsed_observations | INTEGER | True | — |
+| parse_status | VARCHAR | True | — |
+
+## `property.methodology_weight`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| weight_year | INTEGER | True | — |
+| series_id | VARCHAR | True | — |
+| weight_fraction | DOUBLE | True | — |
+| source_page | INTEGER | True | — |
+
+## `property.observation`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| observation_id | VARCHAR | True | — |
+| series_id | VARCHAR | True | — |
+| calc_type_id | INTEGER | True | — |
+| period_date | DATE | True | — |
+| period_year | INTEGER | True | — |
+| period_quarter | INTEGER | True | — |
+| value | DOUBLE | True | — |
+
+## `property.observation_source`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| observation_id | VARCHAR | True | — |
+| file_id | VARCHAR | True | — |
+| sheet_index | INTEGER | True | — |
+| row_num | INTEGER | True | — |
+| col_num | INTEGER | True | — |
+| cell_ref | VARCHAR | True | — |
+| source_value | DOUBLE | True | — |
+
+## `property.pdf_link`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| page_number | INTEGER | True | — |
+| link_index | INTEGER | True | — |
+| url | VARCHAR | True | — |
+| rectangle | VARCHAR | True | — |
+
+## `property.pdf_text_unit`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| text_id | VARCHAR | True | — |
+| file_id | VARCHAR | True | — |
+| page_number | INTEGER | True | — |
+| unit_index | INTEGER | True | — |
+| unit_kind | VARCHAR | True | — |
+| text_hy | VARCHAR | True | — |
+| text_en | VARCHAR | True | — |
+| text_ru | VARCHAR | True | — |
+| translation_status | VARCHAR | True | — |
+
+## `property.qc_summary`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| check_name | VARCHAR | True | — |
+| status | VARCHAR | True | — |
+| details | VARCHAR | True | — |
+
+## `property.raw_pdf_page`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| page_number | INTEGER | True | — |
+| raw_text | VARCHAR | True | — |
+| n_chars | INTEGER | True | — |
+| n_links | INTEGER | True | — |
+
+## `property.raw_xlsx_cell`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| sheet_index | INTEGER | True | — |
+| row_num | INTEGER | True | — |
+| col_num | INTEGER | True | — |
+| cell_ref | VARCHAR | True | — |
+| cell_type | VARCHAR | True | — |
+| value_text | VARCHAR | True | — |
+| value_number | DOUBLE | True | — |
+| value_bool | BOOLEAN | True | — |
+| formula | VARCHAR | True | — |
+
+## `property.translation`
+
+Type: `BASE TABLE`. 
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| text_id | VARCHAR | True | — |
+| hy | VARCHAR | True | — |
+| en | VARCHAR | True | — |
+| ru | VARCHAR | True | — |
+| method | VARCHAR | True | — |
+| model | VARCHAR | True | — |
+| reviewed | BOOLEAN | True | — |

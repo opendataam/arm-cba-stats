@@ -129,7 +129,7 @@ Each notebook contains read-only SQL, practical examples across the monetary, fi
 - `period_date` uses the first day of the published year, month, quarter or exact date as a sorting key. The original `period_label` is always retained. Unparsed period labels remain available with a null date.
 - Price indices around 100 are not percentage changes; specialist price views provide derived changes. Property calculation modes and units must not be mixed.
 - Only documents linked from the recursively discovered statistics portal at collection time are included. Broken links and parser failures remain visible in `meta_file` and `meta_extraction`.
-- Official English labels are preserved in `en_official`. Other English and Russian outputs are machine-generated locally, marked unreviewed and cached. Manual terminology belongs in `data/translations/overrides.csv`.
+- Official English labels are preserved in `en_official`. Other English and Russian outputs are machine-generated locally, marked unreviewed and cached. Required coverage is limited to analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian. Manual terminology belongs in `data/translations/overrides.csv`.
 
 ## Documentation
 
@@ -177,7 +177,9 @@ Machine translations are not human-reviewed. Official English source text takes 
 
 The only machine-translation backend is the locally installed `translategemma-12b-it` in LM Studio. The client calls `http://127.0.0.1:1234/v1/chat/completions` with temperature zero. No public translation endpoint or external translation API is used.
 
-`source_text` stores significant Armenian page titles, notes, file titles, series/table labels, workbook text and PDF narrative with official English context when a paired source exists. `translation` stores final English and Russian labels, method, model, prompt version and review status. Official English is identified as `official_cba_en`; model outputs as `translategemma_en`, `translategemma_ru` or a documented fallback route.
+`source_text` stores significant Armenian page titles, notes, file titles, series/table labels, workbook text and PDF narrative with official English context when a paired source exists. `v_translation_required` limits mandatory English/Russian coverage to analytical labels, notes and methodology (CBA sections 171, 330, 225, 138 and 231). Full PDF/workbook prose remains available in Armenian and is optional rather than falsely reported as incomplete. `translation` stores final English and Russian labels, method, model, prompt version and review status. Official English is identified as `official_cba_en`; model outputs as `translategemma_en`, `translategemma_ru` or a documented fallback route.
+
+Short strings are translated in numbered batches of at most ten items and 700 source characters; long texts use individually chunked requests. Batch numbering, language and completeness are validated, with automatic fallback to individual requests. Configurable local workers share the same LM Studio model at temperature zero, and memory is saved every 25 completed outputs. The CLI default is four; `--workers` controls parallelism. Short letter-number codes use a separately marked deterministic transliteration fallback when the model cannot produce a valid target-language code.
 
 `data/translations/labels.csv` is the persistent memory. Existing translations from the two specialist projects are imported and reused. `overrides.csv` can contain `hy,en,ru` rows for reviewed terminology; overrides take precedence. `prose.csv` caches documentation translation while protecting code fences and Markdown link targets.
 """,

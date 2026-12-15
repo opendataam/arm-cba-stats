@@ -36,11 +36,11 @@ SELECT * FROM (
     UNION ALL
     SELECT 'translation_english', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' Armenian source strings awaiting English translation'
-    FROM source_text t LEFT JOIN translation tr USING (text_id) WHERE tr.en IS NULL
+    FROM v_translation_required t LEFT JOIN translation tr USING (text_id) WHERE tr.en IS NULL
     UNION ALL
     SELECT 'translation_russian', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' Armenian source strings awaiting Russian translation'
-    FROM source_text t LEFT JOIN translation tr USING (text_id) WHERE tr.ru IS NULL
+    FROM v_translation_required t LEFT JOIN translation tr USING (text_id) WHERE tr.ru IS NULL
     UNION ALL
     SELECT 'source_extraction_failures', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' files with parser errors; see meta_extraction.error'

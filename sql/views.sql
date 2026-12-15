@@ -57,21 +57,21 @@ WHERE position = 1;
 COMMENT ON VIEW v_latest_observation IS 'Latest period for every logical series and comparison basis; endpoints may differ by series.';
 
 CREATE VIEW v_observation_lineage AS
-SELECT o.observation_id, src.file_id, src.lang, src.format, src.source_section,
+SELECT 'generic' AS origin, o.observation_id, src.file_id, src.lang, src.format, src.source_section,
        src.source_label, src.source_period, src.source_value, src.value_difference,
        f.url, f.local_path, f.sha256
 FROM observation o
 JOIN observation_source src USING (observation_id)
 JOIN meta_file f USING (file_id)
 UNION ALL
-SELECT p.observation_id, src.file_id, src.lang, src.ext, src.source_section,
+SELECT 'pricemon' AS origin, p.observation_id, src.file_id, src.lang, src.ext, src.source_section,
        src.source_label, CAST(p.observation_date AS VARCHAR), src.source_value,
        src.value_difference, f.url, 'vendor/arm-cba-pricemon/' || f.local_path AS local_path, f.sha256
 FROM price.price_observation p
 JOIN price.observation_source src USING (observation_id)
 JOIN price.meta_file f USING (file_id)
 UNION ALL
-SELECT p.observation_id, src.file_id, m.source_lang, m.format, NULL,
+SELECT 'propmon' AS origin, p.observation_id, src.file_id, m.source_lang, m.format, NULL,
        s.label_en, CAST(p.period_date AS VARCHAR), src.source_value,
        src.source_value - p.value, m.url, 'vendor/arm-cba-propmon/' || m.local_path AS local_path, m.sha256
 FROM property.observation p
@@ -109,6 +109,20 @@ JOIN v_translation_memory t ON t.hy = trim(regexp_replace(d.raw_text, '[[:space:
 JOIN meta_file f USING (file_id);
 COMMENT ON VIEW v_document_text IS 'Armenian DOC/DOCX text units joined to trilingual translations and source lineage.';
 
+CREATE VIEW v_translation_required AS
+SELECT text_id, text_type, source_key, hy, en_official
+FROM source_text
+WHERE text_type IN ('page_title', 'page_note', 'file_title', 'series_label', 'table_title', 'document_text')
+   OR (
+       text_type = 'pdf_text'
+       AND EXISTS (
+           SELECT 1 FROM meta_file f
+           WHERE f.file_id = split_part(source_text.source_key, '/', 1)
+             AND f.section_id IN (171, 330, 225, 138, 231)
+       )
+   );
+COMMENT ON VIEW v_translation_required IS 'Analytical labels, notes and methodology requiring English/Russian translation; full PDF/workbook prose remains optional and preserved in Armenian.';
+
 CREATE VIEW v_translation_coverage AS
 SELECT t.text_type,
        count(*) AS source_strings,
@@ -116,7 +130,7 @@ SELECT t.text_type,
        count(tr.en) AS english_complete,
        count(tr.ru) AS russian_complete,
        count(*) FILTER (tr.reviewed) AS human_reviewed
-FROM source_text t
+FROM v_translation_required t
 LEFT JOIN translation tr USING (text_id)
 GROUP BY t.text_type
 ORDER BY t.text_type;

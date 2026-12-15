@@ -95,7 +95,7 @@ Complete extracted page text is stored for collected PDFs, including methodology
 Significant Armenian narrative, headings, captions and notes are extracted into `pdf_text_unit` and translated locally. Numeric-only pages remain available in `raw_pdf_page` but are not sent to the language model."""),
     ("translation", """## 28. Translation coverage and provenance
 
-Official English labels are distinguished from model-produced English and Russian. All machine outputs are marked unreviewed. Persistent memories make rebuilds offline and prevent repeated model calls."""),
+Official English labels are distinguished from model-produced English and Russian. Required coverage covers analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian. All machine outputs are marked unreviewed. Persistent memories make rebuilds offline and prevent repeated model calls."""),
     ("quality", """## 29. Quality checks
 
 `ERROR` blocks database replacement; `WARN` makes a source or translation problem visible. Extraction failures, download failures and cross-language numeric mismatches have separate checks."""),
@@ -109,7 +109,8 @@ Change the search text, section identifier, series identifier or date range. Alw
 Run `make notebook` to execute all language versions or `make lab LANG=en` to open this notebook interactively."""),
 ]
 
-SETUP = """from pathlib import Path
+SETUP = """%matplotlib inline
+from pathlib import Path
 import duckdb
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -139,10 +140,14 @@ def generic(section, n=3):
 def plot_generic(section, title, n=3):
     frame = generic(section, n)
     assert not frame.empty, f'No dated observations for section {section}'
-    ax = frame.pivot(index='period_date', columns='series', values='value').plot()
+    fig, ax = plt.subplots()
+    for series_id, group in frame.groupby('series_id', sort=False):
+        label = group['series'].iloc[0] or series_id
+        ax.plot(group['period_label'], group['value'], label=label)
+    ax.legend()
     ax.set_title(title)
     ax.set_xlabel('')
-    plt.show()
+    plt.show(); plt.close('all')
 """
 
 CODE = {
@@ -157,7 +162,7 @@ CODE = {
 '''.format(lang=LANG))
 display(coverage)
 ax = coverage.head(15).plot.barh(x='dataset', y='observations', legend=False)
-ax.invert_yaxis(); ax.set_xlabel('observations'); plt.show()""",
+ax.invert_yaxis(); ax.set_xlabel('observations'); plt.show(); plt.close('all')""",
     "search": """search = 'price'
 show('''
     SELECT dataset_id, dataset_{lang} AS dataset, series_id, series_{lang} AS series
@@ -172,7 +177,7 @@ show('''
       AND observation_date >= DATE '2000-01-01' ORDER BY observation_date
 ''')
 ax = frame.plot(x='observation_date', y='change_pct', legend=False)
-ax.set_title(T['price_history']); plt.show()""",
+ax.set_title(T['price_history']); plt.show(); plt.close('all')""",
     "price_groups": """frame = q('''
     WITH ranked AS (
         SELECT p.*, i.label_{lang} AS label,
@@ -184,7 +189,7 @@ ax.set_title(T['price_history']); plt.show()""",
 '''.format(lang=LANG))
 display(frame)
 ax = frame.plot.barh(x='label', y='change_pct', legend=False)
-ax.invert_yaxis(); ax.set_xlabel('%'); plt.show()""",
+ax.invert_yaxis(); ax.set_xlabel('%'); plt.show(); plt.close('all')""",
     "seasonality": """frame = q('''
     SELECT period_year, period_month, value - 100 AS change_pct
     FROM price.price_observation
@@ -194,13 +199,13 @@ ax.invert_yaxis(); ax.set_xlabel('%'); plt.show()""",
 heat = frame.pivot(index='period_year', columns='period_month', values='change_pct')
 fig, ax = plt.subplots(figsize=(12, 4)); image = ax.imshow(heat, aspect='auto', cmap='RdYlGn_r')
 ax.set_yticks(range(len(heat)), heat.index); ax.set_xticks(range(12), range(1, 13))
-fig.colorbar(image, ax=ax, label='%'); plt.show()""",
+fig.colorbar(image, ax=ax, label='%'); plt.show(); plt.close('all')""",
     "property_index": """frame = q('''
     SELECT period_date, value FROM property.observation
     WHERE series_id = 'index_residential_am' AND calc_type_id = 22 ORDER BY period_date
 ''')
 ax = frame.plot(x='period_date', y='value', legend=False)
-ax.set_title(T['property_index']); plt.show()""",
+ax.set_title(T['property_index']); plt.show(); plt.close('all')""",
     "property_regions": """frame = q('''
     WITH ranked AS (
         SELECT o.*, s.label_{lang} AS label,
@@ -210,7 +215,7 @@ ax.set_title(T['property_index']); plt.show()""",
     ) SELECT series_id, label, period_date, value - 100 AS change_pct FROM ranked WHERE rn = 1
 '''.format(lang=LANG))
 display(frame)
-ax = frame.plot.barh(x='label', y='change_pct', legend=False); ax.invert_yaxis(); plt.show()""",
+ax = frame.plot.barh(x='label', y='change_pct', legend=False); ax.invert_yaxis(); plt.show(); plt.close('all')""",
     "property_transactions": """frame = q('''
     SELECT c.period_date, c.value AS transactions, v.value AS billion_amd,
            v.value / nullif(c.value, 0) * 1000 AS million_amd_per_transaction
@@ -220,7 +225,7 @@ ax = frame.plot.barh(x='label', y='change_pct', legend=False); ax.invert_yaxis()
     WHERE v.series_id = 'value_residential_am' AND c.calc_type_id = 1 ORDER BY c.period_date
 ''')
 display(frame.tail())
-ax = frame.plot(x='period_date', y='million_amd_per_transaction', legend=False); plt.show()""",
+ax = frame.plot(x='period_date', y='million_amd_per_transaction', legend=False); plt.show(); plt.close('all')""",
     "monetary": "plot_generic(50, T['monetary'])",
     "analytical": "plot_generic(198, T['analytical'])",
     "loans": "plot_generic(151, T['loans'])",
@@ -240,7 +245,7 @@ ax = frame.plot(x='period_date', y='million_amd_per_transaction', legend=False);
     WHERE f.file_kind = 'linked_document' GROUP BY ALL
 ''')
 display(frame)
-ax = frame.plot.bar(x='format', y='cells', legend=False); plt.show()""",
+ax = frame.plot.bar(x='format', y='cells', legend=False); plt.show(); plt.close('all')""",
     "cells": """show('''
     WITH selected AS (
         SELECT file_id FROM raw_xlsx_cell GROUP BY file_id
@@ -256,7 +261,7 @@ ax = frame.plot.bar(x='format', y='cells', legend=False); plt.show()""",
     FROM meta_file f JOIN raw_pdf_page p USING (file_id) GROUP BY ALL
 ''')
 display(frame)
-ax = frame.plot.bar(x='lang', y='pages', legend=False); plt.show()""",
+ax = frame.plot.bar(x='lang', y='pages', legend=False); plt.show(); plt.close('all')""",
     "pdf_text": """show('''
     SELECT file_id, page_number, unit_kind, text_hy, text_en, text_ru
     FROM pdf_text_unit ORDER BY file_id, page_number, unit_index LIMIT 20
@@ -264,7 +269,7 @@ ax = frame.plot.bar(x='lang', y='pages', legend=False); plt.show()""",
     "translation": """frame = q('SELECT * FROM v_translation_coverage')
 display(frame)
 ax = frame.plot.bar(x='text_type', y=['source_strings', 'english_complete', 'russian_complete'])
-ax.tick_params(axis='x', rotation=45); plt.show()""",
+ax.tick_params(axis='x', rotation=45); plt.show(); plt.close('all')""",
     "quality": "show('SELECT * FROM qc_summary ORDER BY check_name')",
     "lineage": """show('''
     WITH selected AS (SELECT observation_id FROM v_observation_lineage LIMIT 1)
@@ -272,8 +277,10 @@ ax.tick_params(axis='x', rotation=45); plt.show()""",
 ''')""",
     "custom": """section = 50
 show('''
-    SELECT series_id, label_{lang} AS series, table_label_{lang} AS table_name
-    FROM dim_series WHERE dataset_id = $dataset ORDER BY table_index, row_index
+    SELECT series_id, label_{lang} AS series, table_label_hy AS table_name_hy,
+           coalesce(tm.en_official, table_label_en) AS table_name_en, tm.ru AS table_name_ru
+    FROM dim_series s LEFT JOIN v_translation_memory tm ON tm.hy = s.table_label_hy
+    WHERE dataset_id = $dataset ORDER BY table_index, row_index
 '''.format(lang=LANG), dataset=f'cba_{section}')
 con.close()""",
 }
@@ -297,10 +304,15 @@ CHART_TITLES = {
 }
 
 
+LOCALIZED_NARRATIVE = {
+    "hy": {"title": "# Հայաստանի Կենտրոնական բանկի վիճակագրություն․ SQL և պատկերացում"},
+}
+
+
 def generate(lang: str, translator: ProseTranslator) -> None:
     narrative = {}
     for key, text in SECTIONS:
-        narrative[key] = translator.markdown(text, lang) if lang != "en" else text
+        narrative[key] = LOCALIZED_NARRATIVE.get(lang, {}).get(key) or (translator.markdown(text, lang) if lang != "en" else text)
     cells = [nbformat.v4.new_markdown_cell(narrative["title"])]
     titles = {key: translator.translate(text, lang) for key, text in CHART_TITLES.items()} if lang != "en" else CHART_TITLES
     setup = f"LANG = '{lang}'\nT = {titles!r}\n" + SETUP
@@ -316,7 +328,7 @@ def generate(lang: str, translator: ProseTranslator) -> None:
     })
     target = ROOT / "docs" / lang / "examples.ipynb"
     target.parent.mkdir(parents=True, exist_ok=True)
-    nbformat.write(notebook, target)
+    target.write_bytes(nbformat.writes(notebook).encode("utf-8"))
     print(f"Generated {target.relative_to(ROOT)} with {len(CODE) + 1} code cells")
 
 

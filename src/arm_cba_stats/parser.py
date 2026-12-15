@@ -114,6 +114,15 @@ class SourceParser:
         self.series = []
         self.observations = []
         self.sources = []
+        self.file_sections = {file["file_id"]: file["section_id"] for file in files}
+
+    def translation_required(self, text_type: str, source_key: str) -> bool:
+        if text_type in ("page_title", "page_note", "file_title", "series_label", "table_title", "document_text"):
+            return True
+        if text_type != "pdf_text":
+            return False
+        file_id = source_key.split("/", 1)[0]
+        return self.file_sections.get(file_id) in (171, 330, 225, 138, 231)
 
     def translated(self, hy: str | None, lang: str):
         if not hy:

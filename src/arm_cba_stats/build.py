@@ -191,13 +191,16 @@ def process_pdfs(connection, files, parser: SourceParser) -> None:
                 for page in result["pages"]:
                     armenian_units = [value for value in significant_units(page["raw_text"]) if contains_armenian(value)]
                     for unit_index, value in enumerate(armenian_units, 1):
-                        text_id = parser.register_text("pdf_text", f"{file['file_id']}/{page['page_number']}/{unit_index}", value)
+                        source_key = f"{file['file_id']}/{page['page_number']}/{unit_index}"
+                        text_id = parser.register_text("pdf_text", source_key, value)
+                        required = parser.translation_required("pdf_text", source_key)
+                        complete = parser.translated(value, "en") and parser.translated(value, "ru")
                         units.append({
                             "text_id": text_id, "file_id": file["file_id"], "page_number": page["page_number"],
                             "unit_index": unit_index, "unit_kind": text_kind(value, page["page_number"]),
                             "text_hy": value, "text_en": parser.translated(value, "en"),
                             "text_ru": parser.translated(value, "ru"),
-                            "translation_status": "complete" if parser.translated(value, "en") and parser.translated(value, "ru") else "pending",
+                            "translation_status": "complete" if complete else "pending" if required else "not_required",
                         })
                 insert(connection, "pdf_text_unit", units)
             insert(connection, "meta_extraction", [{"file_id": file["file_id"], "extractor": "pdf",

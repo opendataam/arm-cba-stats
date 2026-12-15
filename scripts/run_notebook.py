@@ -10,7 +10,7 @@ for lang in ("en", "hy", "ru"):
     notebook = nbformat.read(path, as_version=4)
     client = NotebookClient(notebook, timeout=300, kernel_name="python3", resources={"metadata": {"path": str(ROOT)}})
     client.execute()
-    nbformat.write(notebook, path)
+    path.write_bytes(nbformat.writes(notebook).encode("utf-8"))
     charts = sum(
         output.get("output_type") == "display_data" and "image/png" in output.get("data", {})
         for cell in notebook.cells if cell.cell_type == "code" for output in cell.get("outputs", [])

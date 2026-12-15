@@ -9,6 +9,28 @@ from .utils import contains_armenian, sha256_bytes
 log = logging.getLogger(__name__)
 PATH = config.TRANSLATIONS_DIR / "prose.csv"
 FIELDS = ("source_lang", "target_lang", "text_hash", "source_text", "target_text", "model", "route")
+GLOSSARY = {
+    "ru": {
+        "Dataset ID": "Идентификатор набора данных", "Section": "Раздел",
+        "English title": "Название на английском", "Armenian title": "Название на армянском",
+        "Russian title": "Название на русском", "Observations": "Наблюдения", "First": "Начало", "Last": "Конец",
+        "File ID": "Идентификатор файла", "Language": "Язык", "Kind": "Тип", "Format": "Формат",
+        "Status": "Статус", "Bytes": "Байты", "SHA-256 prefix": "Префикс SHA-256", "URL": "URL",
+        "Requested URL": "Исходный URL", "Check": "Проверка", "Details": "Подробности",
+        "Metric": "Показатель", "Count": "Количество", "Object": "Объект", "Contents": "Содержимое",
+        "Column": "Столбец", "Type": "Тип", "Nullable": "Допускает NULL", "Description": "Описание",
+    },
+    "hy": {
+        "Dataset ID": "Տվյալների հավաքածուի ID", "Section": "Բաժին",
+        "English title": "Անվանումը անգլերենով", "Armenian title": "Անվանումը հայերենով",
+        "Russian title": "Անվանումը ռուսերենով", "Observations": "Դիտարկումներ", "First": "Առաջին", "Last": "Վերջին",
+        "File ID": "Ֆայլի ID", "Language": "Լեզու", "Kind": "Տեսակ", "Format": "Ձևաչափ",
+        "Status": "Կարգավիճակ", "Bytes": "Բայթեր", "SHA-256 prefix": "SHA-256 նախածանց", "URL": "URL",
+        "Requested URL": "Հարցման URL", "Check": "Ստուգում", "Details": "Մանրամասներ",
+        "Metric": "Ցուցանիշ", "Count": "Քանակ", "Object": "Օբյեկտ", "Contents": "Բովանդակություն",
+        "Column": "Սյուն", "Type": "Տեսակ", "Nullable": "Թույլ է NULL", "Description": "Նկարագրություն",
+    },
+}
 
 
 class ProseTranslator:
@@ -25,7 +47,7 @@ class ProseTranslator:
         PATH.parent.mkdir(parents=True, exist_ok=True)
         temporary = PATH.with_suffix(".tmp")
         with temporary.open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=FIELDS)
+            writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
             writer.writeheader()
             for key in sorted(self.records):
                 writer.writerow(self.records[key])
@@ -35,6 +57,8 @@ class ProseTranslator:
         if source_lang == target_lang or not text.strip():
             return text
         key = (source_lang, target_lang, text)
+        if source_lang == "en" and text in GLOSSARY.get(target_lang, {}):
+            return GLOSSARY[target_lang][text]
         if key in self.records:
             return self.records[key]["target_text"]
         if self.translator is None:
@@ -46,10 +70,14 @@ class ProseTranslator:
         except RuntimeError:
             if source_lang != "en" or target_lang not in ("hy", "ru"):
                 raise
-            bridge = "ru" if target_lang == "hy" else "hy"
-            bridge_text = self.translator.translate(text, "en", bridge, preserve_format=True)
-            target = self.translator.translate(bridge_text, bridge, target_lang, preserve_format=True)
-            route = f"en_{bridge}_{target_lang}"
+            try:
+                target = self.translator.translate(text, source_lang, target_lang, preserve_format=True, attempts=3)
+                route = "direct_retry"
+            except RuntimeError:
+                bridge = "ru" if target_lang == "hy" else "hy"
+                bridge_text = self.translator.translate(text, "en", bridge, preserve_format=True)
+                target = self.translator.translate(bridge_text, bridge, target_lang, preserve_format=True)
+                route = f"en_{bridge}_{target_lang}"
             log.warning("Used TranslateGemma %s fallback for %s", route, text[:100])
         self.records[key] = {
             "source_lang": source_lang, "target_lang": target_lang,
@@ -78,16 +106,16 @@ class ProseTranslator:
             if not narrative.strip():
                 translated_parts.append(fence)
                 continue
-            translated = self.translate(narrative + fence, target_lang)
-            target_fences = re.findall(r"```.*?```", translated, flags=re.DOTALL)
-            if len(target_fences) == 1:
-                translated = translated.replace(target_fences[0], fence, 1)
-            elif not target_fences:
-                translated = self.translate(narrative, target_lang) + "\n\n" + fence
-            else:
-                raise RuntimeError("Multiple code fences appeared during Markdown translation")
+            translated = self.translate(narrative, target_lang) + "\n\n" + fence
             translated_parts.append(translated)
         translated = "\n\n".join(part.strip() for part in translated_parts if part.strip())
+        cleaned_blocks = []
+        for block in re.split(r"\n\s*\n", translated):
+            stripped = block.strip()
+            if stripped.startswith(("Դուք պրոֆեսիոնալ", "Պիտանի է", "You are a professional", "Produce only", "Вы профессиональный", "Допустим только сам перевод", "Прошу перевести")):
+                continue
+            cleaned_blocks.append(block)
+        translated = "\n\n".join(cleaned_blocks)
         source_urls = re.findall(r"\[[^\]]+\]\(([^)]+)\)", source)
         target_links = list(re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", translated))
         for index in range(len(target_links) - 1, -1, -1):

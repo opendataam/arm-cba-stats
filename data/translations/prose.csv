@@ -1,0 +1,1390 @@
+source_lang,target_lang,text_hash,source_text,target_text,model,route
+en,hy,6d6edb02acfdd4049d93790ae730f78ec85d7cd0117cfe50e78fe9212473ee2b,"
+
+On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","Windows-ում հրամանները կատարեք Git Bash-ի միջոցով: Makefile-ը ավտոմատորեն ընտրում է `.venv/Scripts/python.exe`-ը։ Օգտակար հրամաններից են՝ `make qc`, `make lint`, `make notebook` և `make lab LANG=ru` (կամ `en` կամ `hy`):",translategemma-12b-it,direct
+en,hy,883640ec364f8f334f831181f6428da3f8d80ba8ad8a3f40c16bf820f66b4206,"
+
+Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) for joins. Trilingual labels are presentation fields. `v_latest_observation` returns the latest period per series and comparison basis; `v_observation_lineage` traces values to source URLs, files and checksums.","Միացումները իրականացնելու համար օգտագործեք կայուն ինդենտիֆիկատորներ (`dataset_id`, `series_id`, `comparison_code`, `observation_id`): եռալեզվային լեյբելները՝ ներկայացման դաշտեր են: `v_latest_observation`-ը վերադարձնում է վերջին ժամանակահատվածը յուրաքանչյուր շարքի և համեմատության համար, իսկ `v_observation_lineage`-ը հետագծում է արժեքները մինչև սկզբային URL-ները, ֆայլերը և հաշվարկային գումարները:",translategemma-12b-it,direct
+en,hy,f69de583659d6b6ba5160284be6b2fd1a4c424344630546a69551df3ff59de49,"
+
+`make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` to refresh the website snapshot.
+
+A complete rebuild without network access is:
+
+","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության կանոնները, բառապաշարը և մշակութային առանձնահատկությունները։
+
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով.
+
+`make all`-ը իրականացնում է ռեկուրսիվ կատալոգի հայտնաբերում, ներբեռնում, համակարգում, առաջին շարքային թողարկում, բաց թողված թարգմանությունների լրացում, վերջնական շարքային թողարկում, տեղեկատվության ազգայնացում, նոութբուքի գործարկում և ստուգված պատճենների արտահանում։ `make catalog`-ը շարունակում է պահպանված էջերից. օգտագործեք `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` հայտնաբերման կայքի պատճենը թարմացնելու համար։
+
+Ամբողջական վերակառուցում, առանց ցանցային հասանելիության՝ հետևյալն է.",translategemma-12b-it,direct
+en,hy,9614bf26ebbe139ca7c690dd142ae542eb3f047b2018e55215228dadfb876090,"
+
+`make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` to refresh the website snapshot.
+
+A complete rebuild without network access is:
+
+```bash
+make integrate build docs notebook snapshot qc
+```","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը։
+
+Պիտանի է միայն թարգմանությունը, առանց ավելորդ բացատրությունների կամ վերծայումների։ Խնդրում եմ թարգմանեք հետևյալ անգլերեն տեքստը հայերենով.
+
+`make all` գործառույթը իրականացնում է ռեկուրսիվ կատալոգի հայտնաբերում, ներբեռնում, համակարգում, առաջին շարքային թեստավորում, բաց թողված թարգմանությունների լրացում, վերջնական շարքային թեստավորում, տեղեկատվության ազգայնացում, նոութբուքի գործարկում և ստուգված պատճենների արտահանում։ `make catalog` գործառույթը շարունակում է աշխատանքը պահպանված էջերից. օգտագործեք `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` հրամանը՝ վեբ-կայքի պատճենը թարմացնելու համար։
+
+Ամբողջական վերակառուցում, առանց ցանցային միացման, կատարվում է հետևյալ հրամանի միջոցով.
+
+```bash
+make integrate build docs notebook snapshot qc
+```",translategemma-12b-it,direct
+en,hy,4c3f73d46be986d18a45a30292b5c8c532ac885ede3d68f773332cfa98d49082,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **471,175 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **18,446 significant Armenian source strings**.","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության կանոնները, բառապաշարը և մշակութային առանձնահատկությունները:
+
+Պիտանի է միայն թարգմանությունը, առանց ավելորդ բացատրությունների և վերծխումների: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+# Հայաստանի Կենտրոնական Բանկի ցուցանակետերը DuckDB-ում
+
+**Անգլերեն** | [Հայերեն](README.hy.md) | [Ռուսերեն](README.ru.md)
+
+Համատեղելի և եռալեզվային [DuckDB](https://duckdb.org/) տվագիր, որը հավաքում է Հայաստանի Կենտրոնական բանկի [ցուցանակետերի դաշտավարակ] (https://www.cba.am/en/statistics)-ից:
+
+Այս նախագիծը վերաբացառիկ արխիվավորում է անգլերեն և հայերեն դաշտավարակները, ամբողջական տվյալների արտահանումները փոխարկում է ստանդարտացված ցուցանակետերի, պահպանում է կապված XLS/XLSX/PDF բովանդակությունը և համախմբում է առկա `arm-cba-pricemon` և `arm-cba-propmon` նախագծերը:
+
+Դրա ծագման և վերարտադրելիության դիզայնը հետևում է `arm-tax-stats`-ին:
+
+Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության կանոնները, բառապաշարը և մշակութային առանձնահատկությունները:
+
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+Ներկայիս տարբերակը պարունակում է **352 HTML էջ**, **467 հաջողությամբ ներբեռնված ֆայլ** (256 ամբողջական արտահանում և 211 կապված փաստաթղթ), **471,175 վերլուծաբանական դիտարկում**, **2,282,448 պահպանված էքսելային բջիջ** և **2,468 արդյունահանված PDF էջ**:
+
+Թարգմանության համակարգը ընդգրկում է **18,446 կարևոր հայերեն տեքստային շարք**:",translategemma-12b-it,direct
+en,hy,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
+
+This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
+
+See [sources](sources.md), [database](database.md), [data quality](data_quality.md), [translations](translations.md) and [maintenance](maintenance.md).","Համոզվեք, որ միայն թարգմանությունը էլեկտրոնային տեսքով ներկայացնելու եք, առանց ծանոթագրությունների և մեկնաբանությունների: Խնդրում ենք հետևյալ անգլերեն տեքստը հայերեն թարգմանել:
+
+# Հայաստանի կենտրոնական բանկի վիճակագրություն. SQL և դիտողականացում
+
+Այս գործարկվող նոութբուքը բացում է `data/arm_cba_stats.duckdb` ֆայլը՝ միայն ընթերցման համար: Այն ներառում է ընդհանուր տնտեսական, ֆինանսական և արտաքին առևտրային ցուցիչներ, ամբողջական մասնագիտացված գների և անշարժ գույքի բազաներ, կապված նոութբուքներ, PDF փաստաթղթեր, եռալեզվակազմ թարգմանություններ և աղբյուրների տեղեկություն: Ապահովված արդյունքները թույլ են տալիս դրանք կարդալ առանց գործարկելու; **Run → Run All Cells** ընտրությունը վերարտադրում է բոլոր աղյուսակներն ու գրաֆիկները:
+
+Տես [աղբյուրները](sources.md), [բազաները](database.md), [վիճակագրական տվյալների որակի մասին](data_quality.md), [թարգմանությունները](translations.md) և [մասնագիտացված ծառայության մասին](maintenance.md):",translategemma-12b-it,direct
+en,hy,4d20dd82dfab7a3244816274b047ee360f6403b81973cb2f2ca4585bba6c05f7,"# Data dictionary
+
+The complete generated technical dictionary is in [../data_dictionary.md](../data_dictionary.md). Table names, column names and types are language-independent.","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը:
+
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցումների: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+# Տվյալների բառարան
+
+Ամբողջական, ստեղծված տեխնիկական բառարանը գտնվում է [../data_dictionary.md](../data_dictionary.md) ֆայլում։ Աղոթների անունները, դաշտերի անունները և տեսակները լեզվի հետ անկախ են։",translategemma-12b-it,direct
+en,hy,01acc1ec5f7e9e77cadd1550d6bd76dee6c83889d22f7dd7d9687378cc4d4b64,"# Data quality and interpretation
+
+`qc_summary` is regenerated on every build. `ERROR` prevents replacement of the working database. `WARN` identifies a source or translation issue that must be visible rather than silently discarded. Run `make qc` for the current results.
+
+File checksums and sizes are verified before every build. Generic English and Armenian JSON values are linked at observation level and differences above `1e-8` are reported. Integrated source databases must have no `ERROR` rows in their own `qc_summary` before import.
+
+Do not compare values solely because they share a date. Inspect dataset, series label, specialist comparison basis and unit. Do not sum indices or mix monthly, quarterly and annual periodicities. A missing observation is not zero. Raw workbook zeros remain source values and are not generally treated as missing in the generic layer.
+
+Machine translations are not human-reviewed. Official English source text takes precedence over generated English. The Armenian original remains the authoritative field for translation review.","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը:
+
+Պիտանի է միայն թարգմանությունը, առանց ավելորդ բացատրությունների կամ վերծայումների: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+# Տվյալների որակ և մեկնաբանություն
+
+`qc_summary`-ը ամեն անգամ կառուցվածքի ընթացքում վերագenerվում է։
+`ERROR` սխալը արգելում է աշխատանքային տվագրաֆիկայի փոխարինումը։
+`WARN` նշանակում է այնպիսի աղբյուր կամ թարգմանության խնդիր, որը պետք է երևացող լինի, ոչ թե անձեռակայուն ջնջվի։
+Մարտավարություն `make qc`՝ ընթացիկ արդյունքները տեսնելու համար։
+
+Ֆայլերի հաշվարկային գումարները և չափերը ստուգվում են ամեն անգամ կառուցվածքի ընթացքում։
+Ընդհանուր անգլերեն և հայերեն JSON արժեքները միացված են դիտողական մակարդակի վրա, և 1e-8-ից մեծ տարբերությունները գրանեվում են։
+Միավորված աղբյուր տվագրաֆիկներում չպետք է լինեն `ERROR` շարքեր իրենց սեփական `qc_summary`-ում, մինչև ներմուծումը։
+
+Մի համեմատեք արժեքները միայն այն պատճառով, որ նրանք ունեն նույն ամսաթիվը։
+Ստուգեք տվագրաֆիկայի հավաքածուն, շարքի լեյբլը, մասնագետների համեմատման հիմքը և միավորը։
+
+Մի միացրեք ցուցիչները կամ մի համատեղեք ամսական, եռամսյա և տարեկան պարբերությունները:
+
+Բացակայող տվյալը չէ զրո։
+
+Անմշակ գործապահեստում առկա զրոները մնում են աղբյուրի արժեքներ և, որպես կանոն, այնտեղ չեն համարվում բացակայող տվյալներ:
+
+Մեքենայական թարգմանությունները չեն ենթարկվում մարդկային հսկողության։
+
+Պաշտոնական անգլերեն աղբյուրը առաջնորդում է ստեղծված անգլերեն տեքստի նկատմամբ:
+
+Հայերեն բնօրինակը մնում է հիմնական աղբյուրը թարգմանության որակի գնահատման համար։",translategemma-12b-it,direct
+en,hy,1aacc1a815aeb3602185e4794cb761fdd426bed2a1133ee8efe115bb83448592,"# Database design
+
+The main schema separates provenance, raw content, analytical observations and translations. `dim_dataset` identifies CBA sections. `dim_series` identifies a row within an exported table; `observation` stores one numeric value per series and original period label. `observation_source` retains both language-specific JSON values and their difference from the canonical English value.
+
+`v_observation` unions generic observations with the specialist price and property tables. The `price` and `property` schemas preserve all base tables from their source projects, so specialist dimensions, comparison bases, units and quality tables remain available. `v_latest_observation` and `v_observation_lineage` provide cross-project analysis and provenance.
+
+Raw workbook cells are stored by file, sheet, row and column, with text, numeric, Boolean and formula fields. PDF pages retain complete extracted text and embedded links. Significant Armenian PDF blocks additionally appear in `pdf_text_unit`. Ordered text from legacy DOC and modern DOCX files is preserved in `raw_document_text`; trilingual joins are available through `v_document_text` and `v_workbook_text`.
+
+See the generated [data dictionary](../data_dictionary.md) for every main-schema column and catalog comment. Imported table columns are also listed there; their complete documentation remains in the corresponding `vendor/` project.","# Բազայի ձևավորում
+
+Հիմնական սխեման բաժանում է տվյալների ծագման, արտոնագրված բովանդակության, վերլուծական դիտարկումների և թարգմանությունների մասին հավաքված տեղեկությունները։
+
+`dim_dataset` աղյուսակը նույնացնում է CBA (Common Business Application) բաժինները։
+
+`dim_series` աղյուսակը սահմանում է արտահանված աղյուսակի շարքերը, իսկ `observation` աղյուսակը պահպանում է թվային մեկ արժեք յուրաքանչյուր շարքի համար և ժամանակաշրջանի սկզբնական նշմանը։
+
+`observation_source` աղյուսակը պահպանում է JSON ձևաչափով տվյալները, որոնք բնորոշ են յուրաքանչյուր լեզվի համար, ինչպես նաև դրանց տարբերությունը անգլերեն կանոնական արժեքից։
+
+`v_observation` հարցումը համատեղում է ընդհանուր դիտարկումները ակնառու աղյուսակների հետ, որոնք պարունակում են գներ և անշարժ գույքի բնութագրերը։
+
+Դուք պրոֆեսիոնալ ռուսերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել ռուսերեն տեքստի իմաստն ու բարկավառությունը՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը:
+
+Պետք է միայն թարգմանությունը՝ ոչ մի լրացուցիչ բացատրություններ կամ վերծայումներ: Խնդրում եմ, թարգմանեք հետևյալ ռուսերեն տեքստը հայերեն:
+
+`price` և `property` սխեմաները պահպանում են համապարակ մեկնարկային նախագծերից բոլոր հիմնական աղյուսակները, ինչպեսզի հատուկ չափանիշները, համադրության տվյալների շտեմարանները, չափման և որակի աղյուսակները մնում են հասանելի:
+
+`v_latest_observation` և `v_observation_lineage` սխեմաները ապահովում են նախագծերի միջև վերլուծություն և տվյալների ծագման հետքը:
+
+Աշխատանքային թերթերի չամփոփված բջիջները պահպանվում են ֆայլի, թերթի, դաշտավանդակի և սյանի հասցեով՝ տեքստային, թվային, լոգիկական դաշտերով և բանաձևներով:
+
+PDF էջերը պահպանում են ամբողջությամբ արդյունքը՝ մանրակատվություններով և ներկառուցված հղումներով:
+
+Հայերեն լայն տեքստային բլոկներն առկա են նաև `pdf_text_unit` սխեմայում։
+
+Ստացված տեքստը, որը վերցվել է ինչպես հին DOC ֆայլներից, այնպես էլ ժամանակակից DOCX ֆայլներից, պահպանվում է `raw_document_text` փոփողության մեջ։ Բազմալեզու աջակցություն կարելի է գտնել `v_document_text` և `v_workbook_text` փոփողություններում։
+
+Մանրամասն տեղեկությունների համար դիմեք ստեղծված [դատաֆոնդի բառարանին](../data_dictionary.md), որտեղ կարելի է գտնել հիմնական սխեմայի յուրաքանչյուր դաշտի մասին տեղեկություններ և կատալոգի մեկնաբանություններ։
+
+Նույնպես այնտեղ թվարկված են ներմուծված աղյուսակների դաշտերը. նրանց ամբողջական փաստաթղթումը գտնվում է համապարփակ նախագծի մեջ, որը տեղադրված է `vendor/` դիրեկտորիայում։",translategemma-12b-it,en_ru_hy
+en,hy,dccc95108bed4077f72d846b84eee2b686f32708c72b9c6f955a6376f87d3232,"# Maintenance and reproducibility
+
+Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
+
+Run `make integrate` after intentionally updating either sibling specialist project. Integration copies source code and data into `vendor/`, verifies its database quality checks and records the database checksum. The main build imports base tables into `price` and `property` and never modifies the source databases.
+
+The normal update sequence is `make all`. For an offline rebuild use `make integrate build docs notebook snapshot qc`. If a vendored working DuckDB is absent, integration restores it from the project's ZStandard snapshot or verified Parquet base tables. Translation and documentation memories make repeated builds deterministic apart from source/manifests timestamps and database internals.
+
+When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint`, rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.","Դուք պրոֆեսիոնալ ռուսերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի ռուսերեն տեքստի իմաստն ու դետալները՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը:
+
+Պիտանի է միայն թարգմանությունը, առանց ավելորդ բացատրությունների կամ վերծայումների: Խնդրում ենք թարգմանել հետևյալ ռուսերեն տեքստը հայերեն լեզվով.
+
+# Սպասարկում և համապարփակություն
+
+`make catalog` հրամանագիրը օգտագործեք՝ նոր ենթաէջեր գտնելու համար, ինչպես նաև պահպանված HTML ֆայլերը վերաշարադրելու համար, այնուհետև `make fetch`՝ միայն բացակայող կամ դեռ չբեռնված ֆայլերը ներբեռնելու համար:
+
+Համակարգչային հաղորդագրությունների ծառայության հետ `catalog --refresh` հրամանագիրը օգտագործեք՝ վեբ-կայքի թարմացված պատճեն ստեղծելու համար:
+
+Բեռնողը ստուգում է XLSX/ZIP ֆայլերի կառույցը, JSON/XML համակարգերը, PDF թվային ստորագրությունները և устаревшие OLE XLS ստորագրությունները՝ մինչև ֆայլը փոխարինելու համար դաշտավանդակի մեջ:
+
+Տեղադրեք `antiword`-ը և ավելացրեք այն `PATH` միջավայրային փոփոխականին, որպեսզի կարողանաք արդյունահանել երկու հինգույր DOC ձևաչափով փաստաթղթերի բովանդակությունը: DOCX ձևաչափի ֆայլերից բովանդակություն արդյունահանելու համար լրացուցիչ համակարգային փաթեթներ տեղադրելը անհրաժեշտ չէ։
+
+Առաջնորդված թարմացում կատարելուց հետո մեկական կապված մասնագիտացված նախագծերի համար, կատարեք `make integrate` հրամանը:
+
+Ինտեգրումը պատճենում է աղբյուրային կոդը և տվյալները `vendor/` դիրեկտորիայի մեջ, ստուգում է բազայի որակը և պահպանում է բազայի հաշվարկված գումարը:
+
+Հիմնական ժողովածուն ներմուծում է հիմնական աղյուսակները `price` և `property` բաժիններում, և երբեք չի փոփոխում սկզբնական բազաները։
+
+Սովորական թարմացման գործընթացը `make all` հրամանն է:
+
+Միավորման համար օգտագործեք հետևյալ հրամանը՝ `make integrate build docs notebook snapshot qc`.
+
+Եթե նախագծում առկա չէ DuckDB-ի աշխատանքային տարբերակ, միավորումը վերականգնում է այն նախագծի արխիվից ZStandard ձևաչափով կամ ստուգված Parquet հիմքային աղյուսակներից:
+
+Թարգմանությունների և տեղեկատվության պահպանությունը ապահովում է կրկնակի միավորումների կայունությունը, բացառությամբ ծածկագրի/մանիֆեստների ժամանակային նշումների և ներքին բազայի մասերի:
+
+Եթե փոփոխվում է տվյալների վերլուծության գործընթացը, ավելացրեք որակի ստուգումներ `sql/qc.sql` ֆայլում, ստուգեք `meta_extraction` մոդուլի աշխատանքը, արձակեք `make lint` հրամանը, կրկնապես միավորեք և գործարկեք բոլոր նոտբուքները:
+
+Մի ջնջեք այն աղբյուրների գրանցումները, որոնք չեն մշակվել: Պահպանեք դրանց URL-ները և սխալի մասին հաղորդագրությունը, որպեսզի կարողանաք վերլուծել տվյալների աղբյուրներում առաջացած խնդիրները։",translategemma-12b-it,en_ru_hy
+en,hy,8dd3aad0857bb13c9883adc789f9213d168166b8aa654e9ebbf921496981ebea,"# Sources and collection scope
+
+The root source is the [CBA statistics portal](https://www.cba.am/en/statistics). Discovery recursively follows same-host links under `/en/statistics` and `/hy/statistics`, including intermediate dataset lists. Price statistics (section 27) and residential property statistics (section 277) are not downloaded again: their existing repositories and quality-checked databases are vendored and imported.","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը։
+
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցիչ տեղեկությունների։ Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերենով.
+
+# Աղբյուրներ և տվյալների հավաքման շրջանակ
+
+Հիմնական աղբյուրը [CBA-ի վիճակագրական պորտալն](https://www.cba.am/en/statistics) է։ Տեղեկությունները հավաքվում են ռեկուրսիվ եղանակով՝ հետևելով նույն սպասարկողից գտնված հղումներին `/en/statistics` և `/hy/statistics` բաժիններում, ներառյալ միջանկյալ տվյալների ցուցակները։ Արժեքի վիճակագրությունը (27-րդ բաժին) և բնակելի գույքի վիճակագրությունը (277-րդ բաժին) նորից չեն ներբեռնվում. դրանց առկայ ռեպոզիտորները և որակի հսկման ենթարկված տվագրաֆիկական բազաները օգտագործվում են և ներմուծվում։",translategemma-12b-it,direct
+en,hy,3844a1c3a74665af7def2aea8f445ceeb25f6c9866a72e04d8020c5349088544,"# Translation pipeline
+
+The only machine-translation backend is the locally installed `translategemma-12b-it` in LM Studio. The client calls `http://127.0.0.1:1234/v1/chat/completions` with temperature zero. No public translation endpoint or external translation API is used.
+
+`source_text` stores significant Armenian page titles, notes, file titles, series/table labels, workbook text and PDF narrative with official English context when a paired source exists. `v_translation_required` limits mandatory English/Russian coverage to analytical labels, notes and methodology (CBA sections 171, 330, 225, 138 and 231). Full PDF/workbook prose remains available in Armenian and is optional rather than falsely reported as incomplete. `translation` stores final English and Russian labels, method, model, prompt version and review status. Official English is identified as `official_cba_en`; model outputs as `translategemma_en`, `translategemma_ru` or a documented fallback route.
+
+Short strings are translated in numbered batches of at most ten items and 700 source characters; long texts use individually chunked requests. Batch numbering, language and completeness are validated, with automatic fallback to individual requests. Configurable local workers share the same LM Studio model at temperature zero, and memory is saved every 25 completed outputs. The CLI default is four; `--workers` controls parallelism. Short letter-number codes use a separately marked deterministic transliteration fallback when the model cannot produce a valid target-language code.
+
+`data/translations/labels.csv` is the persistent memory. Existing translations from the two specialist projects are imported and reused. `overrides.csv` can contain `hy,en,ru` rows for reviewed terminology; overrides take precedence. `prose.csv` caches documentation translation while protecting code fences and Markdown link targets.","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը:
+
+Պիտանի է միայն թարգմանությունը, որը ստացվել է տեղադրված `translategemma-12b-it` ծառայության միջոցով LM Studio-ում։
+
+Համակարգը `http://127.0.0.1:1234/v1/chat/completions` հասցեին դիմում է զրոն ջերմաստիճանով։
+
+Ոչ մի հասարակական թարգմանության ծառայություն կամ արտաքին թարգմանության API չի օգտագործվում։
+
+`source_text`-ը պարունակում է կարևոր հայերեն վերնագրեր, նշումներ, ֆայլերի անվանումներ, շարքերի/աղյուսակների լեյբլներ, տեքստային փաստաթղթեր և PDF-ների բովանդակություն, որոնք պաշտոնական անգլերեն համատեքստ ունեն, եթե զույգված աղբյուր կա։
+
+`v_translation_required`-ը սահմանափակիչ է՝ անգլերեն/ռուսերեն թարգմանությունը սահմանափակելով միայն վերլուծական լեյբլներով, նշումներով և մեթոդաբանությամբ (CBA-ի 171, 330, 225, 138 և 231 բաժինները):
+
+Ամբողջական PDF/աշխատանքային ձևաչափը հասանելի է արմենիայով և ընտրելու կարգի է, այլ ոչ թե սխալմամբ համարվում է անավարտ։
+
+`translation`-ը պահպանում է վերջնական անգլերեն և ռուսերեն լեյբելները, մեթոդը, մոդելիին, հաղորդագրության տարբերակը և ստուգման կարգավիճակը։
+
+Պաշտոնական անգլերենը նույնացվում է որպես `official_cba_en`։ Մոդելների արդյունքները հայտնվում են որպես `translategemma_en`, `translategemma_ru` կամ փաստաթղթավորված այլընտրանքային ճանապարհով։
+
+Կարճ տեքստերը թարգմանվում են համարակված խմբերում, առավելագույնը տասը տարր և 700 սկզբնական տողերի քանակությամբ։ Երկար տեքստերը օգտագործում են առանձին բաժանված հարցումներ։
+
+Խմբի համարը, լեզուն և ամբողջականությունը ստուգվում են, իսկ անհրաժեշտության դեպքում ավտոմատ կերպով վերաբացվել է առանձին հարցումների։
+
+Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+
+Պիտանի է միայն թարգմանությունը, առանց որևէ լրացուցիչ ծանոթագրությունների։ Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերենով.
+
+Կազմվող տեղական աշխատակիցները օգտագործում են նույն LM Studio մոդելը՝ զրոն ջերմաստիճանով, և հիշողությունը պահպանվում է ամեն 25 ավարտված արդյունքների համար։
+
+CLI-ի դեֆոլտ արժեքը չորսն է. `--workers` պարամետրը վերահսկում է զուգահեռ գործողությունը։
+
+Կարճ տառաշարային կոդերը օգտագործում են առանձին նշված դեթերմինիստական փոխակերպման մեթոդը, երբ մոդելը չի կարող ստեղծել վավեր լեզվի կոդ։
+
+`data/translations/labels.csv`-ն է մշտական հիշողությունը։
+
+Մայիսյան երկու մասնագիտացված նախագծերից ներմուծված և օգտագործվող թարգմանությունները։
+
+`overrides.csv`-ը կարող է պարունակել `hy,en,ru` տողեր՝ ուսումնասիրված բառապաշարի համար. փոխարինումները առաջնորդություն են ստանում։
+
+`prose.csv`-ը կախքաղում է դրույթների թարգմանությունը՝ պաշտպանելով ծածկագրային բլոկներն ու Markdown հղումների նպատակները։",translategemma-12b-it,direct
+en,hy,27241b0080be6170ecea1f078f87d74b46bbf2e680c457881c6fffca8f5aedae,"## 1. Connection and common helpers
+
+`v_observation` is the unified long-format view. Stable identifiers are used for filtering; the notebook selects labels in its own language. Values are never rescaled. Every chart is based on a SQL result returned as a pandas DataFrame.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացումների: Խնդհանդավ բնօրինակի անգլերեն տեքստը հայերենով:
+
+## 1. Հետկապակցություններ և ընդհանուր օժանդակներ
+
+`v_observation`-ը միասնական, երկարաճիտ դիտարկման ձև է։ Ստաբիլ նույնացուցիչները օգտագործվում են ֆիլտրավորման համար. տեղեկատվության պանակը ընտրում է լեյբելներ իր լեզվով: Արժեքները երբեք չեն վերաշարահամարվել։ Յուրաքանչյուր գրաֆ հիմնված է SQL-ի արդյունքի վրա, որը ներկայացվում է pandas DataFrame-ի տեսքով։",translategemma-12b-it,direct
+en,hy,fc948a8a49b9302adeef7cd5db51e25a2c24bd75f8f3e397d1e869e58e418e0a,"## 10. Property transaction counts and values
+
+Counts and values have different units. The derived average transaction value is value divided by count, multiplied by 1000 to convert billion AMD per transaction into million AMD. It is not an average property price or price per square metre.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլնի: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+## 10. Ամսագրված գործարքների քանակ և արժեքներ
+
+Քանակները և արժեքները տարբեր միավորներ ունեն։ Հաշվարկված միջին գործարքի արժեքը հավասար է արժեքի բաժանմանը քանակով, որն այնուհետև բազմապատկվում է 1000-ով՝ մեկ գործարքի դիմաց մլրդ AMD-ը վերածելու համար մլն AMD-ի։ Այն չէ միջին անշարժ գույքի գին կամ գին մեկ քառանգ մեթրի համար:",translategemma-12b-it,direct
+en,hy,01e3f236dfc7138936e93411c7bf19759651c974cbb3ab7361f19720692ffe37,"## 11. Monetary aggregates
+
+This generic example selects the longest exported rows in section 50 and plots each series separately. The generic layer does not infer units or comparison bases from labels; consult the source metadata before interpreting magnitudes.","Պիտանի է միայն թարգմանությունը, առանց ավելորդ բացատրությունների և վերծխումների: Խնդրում եմ թարգմանեք հետևյալ անգլերեն տեքստը հայերեն:
+
+## 11. Մոնետարական ցուցիչներ
+
+Այս ընդհանուր օրինակը ընտրում է 50-րդ բաժնում արտահանված ամենամեծ թվով դաշտերն ու առանձնացնում է յուրաքանչյուր շարքը: Ընդհանուր հավելվածը չի ենթադրում միավորներ կամ համեմատման հիմքեր լեյբլներից, այնպես որ մագնիտուդները մեկնաբանելիս խորհեք աղբյուրի մետատվյալների վրա:",translategemma-12b-it,direct
+en,hy,cbdc2fc6cac688332511317898bb6655b7ff8212ab4c1d74ef5fb3d186662d77,"## 12. Analytical accounts of the CBA
+
+Section 198 provides monthly analytical accounts. The example again uses individual exported rows and preserves original period labels and value-level JSON lineage.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 12. CBA-ի վերլուծական հաշվետվություններ
+
+198-րդ բաժինը ամսական վերլուծական հաշվետվություններ է մատուցում: Այս օրինակում նույնպես օգտագործվում են առանձին արտահանված տողերը, և պահպանվում են բնօրինակի ժամանակային հատվածների լեյբլները և JSON ձևաչափի ցուցիչները:",translategemma-12b-it,direct
+en,hy,dfb867a39e54ac23ecde0a2347124204213c486c0a9ad59077d43d432e8fbf48,"## 13. Commercial bank loans by sector
+
+Section 151 demonstrates a financial intermediation dataset. Selecting one series per line avoids adding values across sectors or currencies.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցիչ տեղեկությունների: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 13. Առևտրային բանկերի վարկերը՝ ոլորտների առումով
+
+151-րդ բաժինը ներկայացնում է միջնորդական ֆինանսական տվյալներ։ Մեկ շարքի ընտրությունը կանխարգելում է արժեքների գումարումը տարբեր ոլորտներում կամ դրամաշնորհներում:",translategemma-12b-it,direct
+en,hy,492766dcaca88ba7679010731c2a4eb036207f30a559e725c93bd59842d4f7d7,"## 14. Commercial bank deposits by sector
+
+Section 152 is the deposits counterpart. Loans and deposits can be explored with the same generic schema while retaining their distinct dataset identifiers.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 14. Առևտրային բանկերի դեպոզիտներ՝ ոլորտների առումով
+
+152-րդ բաժինը դեպոզիտների համար է նախատեսված։ Վարկերը և դեպոզիտները կարող են ուսումնասիրվել միևնույն ընդհանուր սխեմայի շրջանակում, պահպանելով դրանց առանձին տվյալների նույթագրման եղանակը:",translategemma-12b-it,direct
+en,hy,f9d6c9af974996078f2a935b7fcee6a3dc9e9339315d6b6303396df289e151e2,"## 15. Banking-system balance indicators
+
+Section 60 contains financial-institution indicators. The longest series are chosen only for demonstration, not because they are economically more important.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 15. Բանկային համակարգի հաշվեկշռի ցուցատետրերը
+
+60-րդ բաժնում ներկայացված են ֆինանսական հաստատությունների ցուցատետրերը: Այստեղ ընտրվել են ամենամեծ ժամանակահատվածներով ցուցատետրերը, սակայն դա արվում է միայն նմուշադրման նպատակով, այլ ոչ թե այն պատճառով, որ դրանք տնտեսական առումդությամբ ավելի կարևոր են:",translategemma-12b-it,direct
+en,hy,3eb0cceec0d76a0b765310a2be5b15ac70915a5e8134b6bc257de169944ab100,"## 16. Balance of payments: current and capital accounts
+
+Section 273 is one of the external-sector exports. Period dates derived from year, quarter or month labels use their first day for sorting; `period_label` remains authoritative.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլնի: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+## 16. Արտաքին վճարների հաշտվեցում: ընթացիկ և կապիտալ հաշիվներ
+
+273-րդ բաժանվածքը արտաքին տնտեսական գործունեության մի մասն է։ Ժամանակահատվածները, որոնք ստացվել են տարուց, եռամսյակներից կամ ամիսներից, դասավորման համար օգտագործում են իրենց առաջին օրը. `period_label` մնում է հիմնական աղբյուր:",translategemma-12b-it,direct
+en,hy,ac878261dd64fcd4ea1851e8ec215cc2ffe57e55870fed6dc6a7976d7678919b,"## 17. International investment position
+
+Section 187 illustrates another external position dataset. Levels and transactions should not be interpreted as interchangeable even when their labels are similar.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 17. Միջազգային ներդրումների դիրք
+
+187-րդ բաժանաբաժինը պատկանում է մեկ այլ արտաքին դիրքի տվյալներով: Հարկ է նշել, որ ցուցանիշները և գործարքները չպետք է համարվեն փոխարինելի, նույնիսկ եթե նրանց լեյբլները նման են։",translategemma-12b-it,direct
+en,hy,c6d8b7789f1d767070c82a5d898510042ec8d000de72d04639eabc298d5165de,"## 18. Gross external debt positions
+
+Section 35 is queried independently so its source units and row definitions remain visible. Use the original linked methodology documents for sector and instrument definitions.","Համոզվեք, որ միայն թարգմանությունը էլեկտրոնային տեսքով ներկայացված է, առանց ծանոթագրությունների կամ մեկնաբանությունների: Խնդրում ենք հետևյալ անգլերեն տեքստը հայերեն թարգմանել:
+
+## 18. Հիմնական արտաքին պարտքի ցուցանիշներ
+
+35-րդ բաժանաբաժակը հարցվում է առանձին, այնպես որ դրա սկզբային միավորները և տողերի ընդլայումները մնում են տեսանելի: Բաժանագծի և գործառույթների համար օգտվեք բնօրինակի կապված մեթոդաբարական փաստաթղթերը:",translategemma-12b-it,direct
+en,hy,a209e8074ddc567354ce032d956479fd483e47501f91022b26278886aa4254bd,"## 19. Export and import of goods
+
+Section 43 provides external trade series. The chart displays individual exported rows without imposing a common economic transformation.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցումների: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+## 19. Ապրանքների արտահանում և ներմուծում
+
+43-րդ բաժանաբաժակը պարունակում է արտաքին առևտրային վիճակագրության տվյալներ։ Գրաֆիկը ցույց է տալիս առանձին արտահանված ապրանքների տեսակները, առանց ընդհանուր տնտեսական փոփոխությունների։",translategemma-12b-it,direct
+en,hy,be6a8ceea83244f7f0360951cee420ece4aa13afacdbc41d237a15daa2c9206f,"## 2. Source inventory
+
+The portal is recursively archived in English and Armenian. Complete XLSX/JSON/XML exports and linked XLS/XLSX/PDF/DOC/DOCX documents have separate inventory records. The two specialist projects are integrated from their existing checked snapshots rather than downloaded again.","## 2. Աղբյուրների ցանկ
+
+Պորտալը պարբերաբար արխիվացվում է անգլերեն և հայերեն լեզուներով: Համապարակ մատյանները (XLSX/JSON/XML) և կապված փաստաթղթերը (XLS/XLSX/PDF/DOC/DOCX) ունեն առանձին ցանկում գրանցումներ: Երկու մասնագիտացված նախագծերը համակարգվում են նրանց արդեն գոյություն ունեցող, ստուգված պատճեններից, այլ ոչ թե վերաբեռնվելով:",translategemma-12b-it,direct_retry
+en,hy,5f4efe4bd92b9fbc300e31bc179715e13affc31f68892ce017d44986fa182d70,"## 20. International reserves
+
+Section 245 demonstrates the special-dissemination-standard reserves dataset. Related reserve sections remain separate where the portal publishes different templates or frequencies.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 20. Միջազգային պահուստներ
+
+245-րդ բաժինը ցույց է տվող հատուկ ստանդարտ պահուստների տվյալները: Համապատասխան պահուստների մասին բաժինները առանձնացված են, եթե դրույքը տարբեր ձևաչափեր կամ հաճախականություններ է հրապարակում:",translategemma-12b-it,direct
+en,hy,c93c513148a4f343e1968ef0c395968c8525594bc637860037c52aa70a6e4515,"## 21. Personal remittances
+
+Section 39 contains balance-of-payments remittance inflows. Money-transfer sections based on banking channels are separate sources and should not be summed with this series.","## 21. Անձնական փոխանցումներ
+
+39-րդ բաժինը ներառում է միջազգային վճարների համակարգի մեջ մտնող փոխանցումները։ Բանկային ծառայությունների միջոցով իրականացվող գումարային փոխանցումները առանձին աղբյուր են և չպետք է գումարվել այս շարքի հետ։",translategemma-12b-it,direct
+en,hy,0052c4a298d645b64826ecb904274223824511cd3bd141178f35cde70998adff,"## 22. Real and nominal effective exchange rates
+
+Section 229 contains effective exchange-rate measures. Index direction and base period must be checked in the source labels and methodology before interpretation.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 22. Նշանակալից և նոմինալ արժութային փոխարձակման դիմացքներ
+
+229-րդ բաժնում ներկայացված են արժութային փոխարձակման ցուցիչները: Մեկնաբանությունից առաջ անհրաժեշտ է ստուգել ցուցանիշների ուղղությունը և հիմքային ժամանակահատվածը՝ աղբյուրում տեղադրված լեյբլներում և մեթոդաբանության մեջ:",translategemma-12b-it,direct
+en,hy,88cad391fc0f2bef3b1c455256511ab04b3b0efa1b4f9bee3bd2185d8f4615b6,"## 23. CBA financial-market interest rates
+
+Section 219 demonstrates interest-rate operations. Different instruments and maturities remain separate rows; no attempt is made to average them.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 23. CBA-ի ֆինանսական շուկայի տոկոքային դրույքներ
+
+219-րդ բաժնում ներկայացված են տոկոքային դրույքերի գործողությունները: Անձեռակտես փողերը և տարբեր ժամկետները առանձին շարքերում են; Ոչ մի ջանք չի արվում դրանց միջին թվաբանականը հաշվելու համար:",translategemma-12b-it,direct
+en,hy,9fe8a07afccb88bee074b593770fdde657762997ead55947fd16b5eff877a357,"## 24. Linked workbook preservation
+
+Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This is a lossless document layer, distinct from normalized JSON observations.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 24. Ավելացված աշխատանքային գրքերի պահպանությունը
+
+Շատ հին և մասնագիտական հրապարակումներ կա միայն XLS կամ XLSX ձևով, որոնք տարբեր դիրքավորություններ ունեն: Յուրաքանչյուր լրացված բջիջ պահպանվում է ֆայլի, թեթևակի և հասցեների համաձայն: Սա անվնաս փաստաթղթային շերտ է, որը տարբերվում է նորմալացված JSON տեսակի դիտարկումներից։",translategemma-12b-it,direct
+en,hy,714a73a803b46d3239530313acb5a407350eca61b8d57e914a645c4ab5dfe085,"## 25. Inspect raw workbook cells
+
+The example selects a workbook with textual and numeric cells, then displays its first populated rows. `meta_file` supplies the source URL and checksum; `meta_sheet` supplies extraction accounting.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 25. Վերահսկեք մարտկավանդային աղյուսակի բջիջները:
+
+Այս օրինակում ընտրվում է մի աղյուսակ, որն περιέχει տեքստային և թվային բջիջներ, այնուհետև ցույց է տրվում դրա առաջին լրացված շարքերը: `meta_file`-ը մատուցում է սկզբնական URL-ը և հաշվարկային գումարը, իսկ `meta_sheet`-ը՝ արդյունաբերության հաշվառման տեղեկությունները:",translategemma-12b-it,direct
+en,hy,342e3f6f2337b2019264e590c0b4d35f2b442d6bf8e543c487f4a8ec209e5a7b,"## 26. PDF page inventory
+
+Complete extracted page text is stored for collected PDFs, including methodology and statistical publications. Original PDF bytes remain in `data/raw/files` and in the two vendored projects.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 26. PDF էջերի ցանկ
+
+Ավելացված բոլոր PDF ֆայլերի համար պահպանվում է էջերի ամբողջական տեքստը, ներառյալ մեթոդաբարաշարերը և վիճակագրական հրատարակությունները: Անփոփոխ PDF ֆայլերը պահվում են `data/raw/files` ֆոլդերում և երկու արտաքին նախագծերում:",translategemma-12b-it,direct
+en,hy,2de0515bb7e7b712d67640e86fc75791d9820f32f48b3375a83db6f11b60ca59,"## 27. Trilingual Armenian PDF text
+
+Significant Armenian narrative, headings, captions and notes are extracted into `pdf_text_unit` and translated locally. Numeric-only pages remain available in `raw_pdf_page` but are not sent to the language model.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 27. Համատարած հայերեն PDF տեքստ
+
+Հայերենով գրված կարևորագույն բաժինները, վերնագրերը, լեգենդները և նոտաները արտահանում են `pdf_text_unit` ֆայլում և թարգմանվում են տեղական մոդելի միջոցով: Միայն թվային տվյալներ պարունակող էջերը հասանելի են `raw_pdf_page` ֆայլում, բայց դրանք չեն ուղարկվում լեզուական մոդելին:",translategemma-12b-it,direct
+en,hy,965f9331812961431929943d33ab81037d85ae618e5e17ee2d675bf36e8755fa,"## 28. Translation coverage and provenance
+
+Official English labels are distinguished from model-produced English and Russian. Required coverage covers analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian. All machine outputs are marked unreviewed. Persistent memories make rebuilds offline and prevent repeated model calls.","Համոզվեք, որ միայն թարգմանությունը էլեկտրոնային տեսքով ներկայացված է, ոչինչ ավելին չկա: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերեն լեզվով.
+
+## 28. Թարգմանության ընդունակություն և աղբյուր
+
+Պաշտոնական անգլերեն պիտակները տարբերվում են մոդելի կողմից ստեղծված անգլերեն և ռուսերեն տեքստերից: Անհրաժեշտ ընդունակությունը ներառում է վերլուծական պիտակներ, նոտաներ և մեթոդաբանություն: Համապարակ ամբողջական PDF փաստաթևերը և աշխատանքային ձևները հասանելի են հայերեն լեզվով: Ամբողջ բոլոր մոդելների արտադրած տեքստերը նշված են որպես չներկացված: Հուսալի հիշողությունը թույլատրում է աշխատանքը անցկացնել առանց կապի և կանխարգելում է մոդելի բազմակի գործարկումները:",translategemma-12b-it,direct
+en,hy,4d5cf34e3c42b79199c47e3a096ad6593ae2beb0846160d3c51bf2c7d311af2e,"## 29. Quality checks
+
+`ERROR` blocks database replacement; `WARN` makes a source or translation problem visible. Extraction failures, download failures and cross-language numeric mismatches have separate checks.","## 29. Որակի ստուգումներ
+
+`ERROR` բլոկը արգելափակում է տվագրաֆիկայի փոխարինումը. `WARN`-ը դառնալով, այն դիտողականություն է հաղորդում աղբյուրի կամ թարգմանության հետ կապված խնդիրների մասին: Ավելի լավ է առանձին ստուգումներ իրականացնել արտահանումը ձախողելու, ներդրումը ձախողելու և տարբեր լեզուներում թվային տվյալների անհամապատասխանության դեպքերում:",translategemma-12b-it,direct_retry
+en,hy,b72827ce16794d38646bcd9593cf6fdbc17b944c6ccf6876c6806c14670fd1fe,"## 3. Analytical coverage by dataset
+
+Counts show the number of stored observations, not necessarily the number of economically distinct indicators: comparison bases and language-independent editions can differ. Price and property observations come from their specialist schemas.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդհանդավել եք հետևյալ անգլերեն տեքստը հայերեն:
+
+## 3. Ամբողջական վերլուծություն՝ դեպքում առանձին տվյալների հավաքներով:
+
+Ցուցումները ցույց են տալիս պահպանված դիտարկումների քանակը, որոնք անհրաժեշտ չէ, որ լինեն էականորեն տարբերվող ցուցիչներ: Համեմատման հիմքերը և լեզվից անկախ թողարկումները կարող են տարբերվել: Ապրանքների և գների մասին տեղեկությունները վերցված են համապարակ մանրակազմություններից:",translategemma-12b-it,direct
+en,hy,4227b6b8c2a97f71dacb358c452e9ea4f740a743dd69cc55ba186086c1329fca,"## 30. Trace an analytical value to its source
+
+The lineage view joins generic and specialist provenance. A generic value links to English and Armenian JSON representations; specialist values link to their original JSON/XML/XLSX records. URLs and checksums support direct verification.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացումների: Խնդհանդավել եք հետևյալ անգլերեն տեքստը հայերենի:
+
+## 30. Հետևեք վերլուծական արժեքին դեպի նրա աղբյուրը:
+
+""Հետազոտության պատմությունը"" միավորում է ընդհանուր և մասնագիտացված տեղեկությունները։ Առաջարկվող ընդհանուր արժեքները կապված են անգլերեն և հայերեն JSON ձևաչափերի հետ, իսկ մասնագիտացված արժեքները՝ նրանց բնօրինակ JSON/XML/XLSX ֆայլերի հետ։ URL-ները և ստուգման գումարները թույլ են տալիս անմիջական վավերացում:",translategemma-12b-it,direct
+en,hy,d06c6ef4c98bf6392cfb79a79aa1b6f02c0affba75e3cd470baa7477da058f8f,"## 31. Adapt the queries
+
+Change the search text, section identifier, series identifier or date range. Always inspect units, comparison bases and original labels. Use raw cells and PDF pages for documents whose layouts do not justify automatic time-series normalization.
+
+Run `make notebook` to execute all language versions or `make lab LANG=en` to open this notebook interactively.","Պիտանի է միայն թարգմանությունը, առանց ավելորդ բացատրությունների և վերծխումների: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+## 31. Ավելացրեք փոփոխություններ հարցումներին
+
+Փոփոխեք որոնողական տեքստը, բաժնի նույնացուցչը, շարքի նույնացուցչը կամ ժամանակահատվածը: Միշտ ստուգեք միավորները, համադրման հիմքերը և մူտաբանները: Օգտագործեք բնական վանդակներն ու PDF էջերը այնպիսի փաստաթղթերի համար, որոնց ձևը չի թույլատրում ավտոմատ ժամանակային շարքերի նորմալացում:
+
+`make notebook` հրամանը գործարկեք՝ բոլոր լեզուների տարբերակները կատարելու համար, կամ `make lab LANG=en`՝ այս թղթապանակը ինտերակտիվ ձևով բացելու համար:",translategemma-12b-it,direct
+en,hy,98dae801212c85853d276077ec645d7c59ec16a189022976bf7aeace0f81f67f,"## 4. Trilingual dataset and series search
+
+Use translated labels for discovery, but stable `dataset_id` and `series_id` fields for joins and programmatic filters. Null translations indicate a pending or non-Armenian source label and are visible rather than fabricated.","## 4. Եռալեզվային տվյալների հավաքներ և շարքերի որոնում
+
+Հայտնաբերման համար օգտագործեք թարգմանված լեյբլները, բայց կայուն `dataset_id` (տվյալների հավաքի ID) և `series_id` (շարքի ID) դաշտերը միացումների և ծրագրային զտողների համար։ Null թարգմանությունները ցույց են տալիս, որ լեյբլը դեռևս թարգմանված չէ կամ այն հայերեն չունի, և դրանք երևացող են, ոչ թե ստեղծված։",translategemma-12b-it,direct_retry
+en,hy,18497f827247592f519cd59027d9aa5a1bd9f8ca3de54bf20d68d1c0af0b789b,"## 5. Long-run consumer inflation
+
+The specialist price table stores index values around 100. For year-over-year CPI, `value - 100` is the percentage change. Early high-inflation observations are retained without smoothing; the chart starts in 2000 to keep recent patterns readable.","## 5. Մարտահրավերների լուծումը երկարաժամկետ սպառողական գնագոյացության տեսանկյունից
+
+Արդյունահանման մասնագետի գինների աղյուսակը պահում է ցուցանիշների արժեքները մոտավորապես 100-ի շուրջ։ տարեկան CPI-ի համար `value - 100` արժեքը տոկոսային փոփոխությունն է։ Առաջին, բարձր գնագոյացության դեպքերը պահպանվում են առանց մաքրման. գրաֆիկը սկսվում է 2000 թվականից, որպեսզի վերջին շրջանի միտվածները հասկանալու համար։",translategemma-12b-it,direct_retry
+en,hy,b865eaa8358151f585b3d4a0b74193d3a70b6fd9c7642ea30546212e9f9634ca,"## 6. Latest inflation across COICOP divisions
+
+The 12 consumer-basket divisions are compared on the same year-over-year basis. Latest dates can differ by series, so the query retains each series' actual latest observation date.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլնի: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 6. Վերջին տվյալները՝ COICOP դասակարգերի համար
+
+12 սպառողական խմբերը համեմատվում են նույն թվականի ընթացքում: Վերջին արձանագրության ամսաթվերը կարող են տարբերվել ըստ շարքի, ուստի հարցումը պահպանում է յուրաքանչյուր շարքի իրական վերջին արձանագրության ամսաթիվը:",translategemma-12b-it,direct
+en,hy,4d33eded7499e77b754483afb1f66abea98e6d445edf56c0d1712b532695358d,"## 7. Monthly CPI seasonality
+
+Each cell is CPI change from the previous month. This view reveals recurring calendar patterns but does not replace year-over-year inflation or the cumulative comparison bases.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 7. Ամսական CPI-ի մարտահամաձայնությունը
+
+Յուրաքանչյուր բջջում նշված է CPI-ի փոփոխությունը նախորդ ամսվա համեմատությամբ։ Այս տեսքը ցույց է տալիս կրկնվող օրացուցային ձևեր, սակայն չի փոխարինում տարեկան դրախտավճառներին կամ կուտակային համեմատություններին։",translategemma-12b-it,direct
+en,hy,c39eb757a0bfc21daa4f259702c2289e84ca407047389c05d84e48f75f538ff3,"## 8. Residential property price index
+
+Calculation type 22 is the base index with 2018 = 100, despite the source workbook's percent-style column labels. The database preserves this distinction explicitly.","## 8. Մեկենդանային գույքի գների ցուցիչ
+
+Հաշվարկման տեսակի համարը 22 է, և այն հիմքում ընկած ցուցիչն է, որտեղ 2018 թվականը հավասար է 100-ին, անգամ եթե սկզբային աշխատանքային թերթում տողերը նշված են տոկոսների ձևով: Բազան պահպանում է այս տարբերությունը հատուկ ձևով։",translategemma-12b-it,direct_retry
+en,hy,f07073a57b3229bf1105e2a99eada1eb4a4f7f1046a58e6f213ea83254539c9f,"## 9. Regional apartment price changes
+
+The latest year-over-year indices for apartment series show geographic differences. A common calculation basis is essential; base indices, quarterly changes and cumulative measures must not be mixed.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլնի: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+## 9. Ապարտամենտների գների շրջանային փոփոխություններ
+
+Ապարտամենտների շարքի վերջին տարեկան ցուցանիշները ցույց են տալիս աշխարհագրական տարբերություններ: Անհրաժեշտ է ընդհանուր հաշվարկման հիմք, և հիմնային ցուցանիշները, եռամսյակային փոփոխությունները և կուмуляտիվ չափերը չպետք է խառնվեն:",translategemma-12b-it,direct
+en,hy,a40987a17c558d8f6418f648896592b3acfdbad70e89cccaa6e79101783bf6b2,"## Deliverables
+
+- `data/arm_cba_stats.duckdb` — consolidated database with generic CBA series and complete `price` and `property` schemas;
+- `data/raw/pages/` and `data/raw/files/` — archived HTML and original source files;
+- `data/catalog/` — recursive page/file manifests, checksums, download and extraction diagnostics;
+- `data/translations/` — persistent local TranslateGemma memory and optional terminology overrides;
+- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots;
+- `vendor/arm-cba-pricemon/` and `vendor/arm-cba-propmon/` — integrated source code, raw data and specialist databases;
+- `docs/en/`, `docs/hy/`, `docs/ru/` — localized documentation and executed Jupyter notebooks.","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+Պիտանի է միայն թարգմանությունը, առանց որևէ լրացուցիչ բացատրության կամ վերաբերյալ դիտարկումների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով.
+
+## Արդյունքներ
+
+- `data/arm_cba_stats.duckdb` — համախմբված տվյալների բազա, որն περιέχει ընդհանուր CBA շարքերը և ամբողջական `price` (գին) և `property` (ունեցվածք) սխեմաները;
+- `data/raw/pages/` և `data/raw/files/` — արխիվացված HTML էջեր և բնօրինակ աղբյուրային ֆայլեր;
+- `data/catalog/` — վերաբացառիկ էջերի/ֆայլերի մանifestներ, հաշվարկային գումարներ, ներդրման և արգելքի մասին տեղեկություններ;
+- `data/translations/` — TranslateGemma հիշողության տեղական պահպանակ և ոչնչացված բառապաշարի ցանկեր (ընտրովակ);
+- `data/parquet/` և `data/arm_cba_stats.duckdb.zst` — ստուգված, փոխադրվող տվյալների պատճեններ;
+- `vendor/arm-cba-pricemon/` և `vendor/arm-cba-propmon/` — ինտեգրված աղբյուրային կոդ, բնօրինակ տվյալներ և մասնագիտացված տվյալների բազաներ;
+- `docs/en/`, `docs/hy/`, `docs/ru/` — տեղայնացված փաստաթղթեր և գործարկված Jupyter նամականիշեր:
+
+դասագրքեր.",translategemma-12b-it,direct
+en,hy,0f5e60cb075f4293054ec6674dcaea12dad48d5221f18b130a730aee7e95b423,"## Documentation
+
+[Sources](docs/en/sources.md) · [Database](docs/en/database.md) · [Data quality](docs/en/data_quality.md) · [Translations](docs/en/translations.md) · [Maintenance](docs/en/maintenance.md) · [Inventory](docs/en/inventory.md) · [Data dictionary](docs/data_dictionary.md)
+
+Data source: Central Bank of Armenia, <https://www.cba.am>. Some source pages attribute data to other official publishers. Source-data rights remain with the original publishers. No repository-code licence has been selected.","## Տեղեկություններ
+
+[Աղբյուրներ](docs/en/sources.md) · [Բազա տվյալների](docs/en/database.md) · [Տվյալների որակ](docs/en/data_quality.md) · [Թարգմանություններ](docs/en/translations.md) · [Պահպանություն](docs/en/maintenance.md) · [Ցանկ](docs/en/inventory.md) · [Տվյալների բառարան](docs/data_dictionary.md)
+
+Տվյալների աղբյուրը՝ Հայաստանի կենտրոնական բանկ, <https://www.cba.am>։ Մի քանի աղբյուրներում տվյալները վերագրվում են այլ պաշտոնական հրատարակչություններին։ Աղբյուրային տվյալների իրավունքը պատկանում է բնօրինակ հրատարակչություններին։ Ոչ մի լիցենզիա չէ ընտրվել համակարգի համար։",translategemma-12b-it,direct
+en,hy,f0b1aee99edb42883f726fb857c1264475f0744b867389f5544d8c06b5303df5,"## Important caveats
+
+- Generic analytical observations come from complete JSON exports. Values retain their published units and are never implicitly rescaled. The generic schema does not infer a common unit or comparison basis from heterogeneous labels.
+- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`; they are not falsely coerced into one time-series model. Complete JSON exports supply the normalized generic series.
+- `period_date` uses the first day of the published year, month, quarter or exact date as a sorting key. The original `period_label` is always retained. Unparsed period labels remain available with a null date.
+- Price indices around 100 are not percentage changes; specialist price views provide derived changes. Property calculation modes and units must not be mixed.
+- Only documents linked from the recursively discovered statistics portal at collection time are included. Broken links and parser failures remain visible in `meta_file` and `meta_extraction`.
+- Official English labels are preserved in `en_official`. Other English and Russian outputs are machine-generated locally, marked unreviewed and cached. Required coverage is limited to analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian. Manual terminology belongs in `data/translations/overrides.csv`.","## Մեծ կարևորություն ունեցող նշումներ
+
+- Համընդհանուր վերլուծական դիտարկումները հիմնված են ամբողջական JSON ձևաչափով արտահանումների վրա:
+
+Մատնվող արժեքները պահպանում են այն չափման միավորները, որոնք նշված էին տեղադրման ժամանակ, և երբեք ավտոմատ կերպով չեն փոխակերպվում ընդհանուր մասշտաբի:
+
+Համընդհանուր սխեման չի փորձում որոշել ընդհանուր չափման միավորը կամ համեմատության հիմքը տարբեր տեսակի վերնագրերի համար:
+
+- Հարակից հրապարակումները XLS/XLSX ձևաչափներով ունեն տարբեր կառուցվածք:
+
+Յուրաքանչյուր բջիջ, որը պարունակում է տվյալներ, պահպանվում է `raw_xlsx_cell` դաշտում. դրանք սխալմամբ չեն փոխակերպվում միասնական ժամանակային շարքի մոդել:
+
+Ամբողջական JSON ձևաչափով արտահանումները տրամադրում են նորմալացված ընդհանուր տվյալների շարքեր:
+
+Դուք պրոֆեսիոնալ ռուսերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել ռուսերեն տեքստի իմաստն ու բարկավառությունը՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը:
+
+Պետք է միայն թարգմանությունը տալ, առանց ավելորդ բացատրությունների կամ վերծայումների: Խնդրում եմ՝ թարգմանեք հետևյալ ռուսերեն տեքստը հայերեն:
+
+- `period_date` դաշտը օգտագործում է լույսի առաջին օրը, ամիսը, եռամսյակը կամ նշված ամսաթվերը որպես դասավորման բանալի։
+
+Պարբերության սկզբնական վերնագիրը (`period_label`) միշտ պահպանվում է։
+
+Մշակված չլինած պարբերությունների նշանակումները հասանելի են զրո ամսաթվով։
+
+- Ցուցանիշները, որոնք մոտ են 100-ի, դրանք տոկոսային փոփոխություններ չեն. հատուկ ձևներով ներկայացված ցուցանիշները հաղորդում են հաշվարկված փոփոխությունների արժեքները։
+
+Անշարժ գույքի համար հաշվարկման եղանակները և չափման միավորները պետք է համապատասխանեն իրարին և չպետք է խառնվեն։
+
+- Միայն այն փաստաթղթերը են ներառված, որոնցում կա հղումներ վիճակագրական աշխարհը, որը գտնվել է տվյալների հավաքման ընթացքում իրականացված ռեկուրսիվ որոնությամբ։
+
+Ոչ աշխատող հղումները և վերլուծության սφάλքները մնում են տեսանելի `meta_file` և `meta_extraction` ֆայլերում:
+
+- Համաձայնեցված անգլերեն բառերը պահպանվում են `en_official` բաժնում:
+
+Մյուս անգլալեզու և ռուսալեզու արդյունքները ստեղծվում են տեղականորեն, նշված են որպես չստուգված և կախավորվում են:
+
+Պահանջվող տեղեկությունները ընդգրկում են միայն վերլուծության բացատրություններն, հղումները և մեթոդաբանությունը. ամբողջական տեքստը PDF ձևաչափով կամ աշխատանքային գիրքը դեռ առկա են հայերեն լեզվով:
+
+Տերմինաբանության ուղեցույցները պետք է տեղադրվեն `data/translations/overrides.csv` ֆայլում:",translategemma-12b-it,en_ru_hy
+en,hy,92ee64bd2ff9668287916d91e248e4b2c0f32f51fb47a8297e4604f810d565f6,"## Install and build
+
+Python 3.10+ is required. `make install` uses `uv` when available. The two legacy DOC files also require `antiword` on `PATH`; DOCX and all other formats use project Python dependencies. Translation uses only **`translategemma-12b-it`** through LM Studio's OpenAI-compatible API at `http://127.0.0.1:1234`; no external translation service is called.
+
+","## Տեղադրում և կազմարք
+
+Պահանջվում է Python 3.10+ տարբերակը։ `make install` հրամանը օգտագործում է `uv`-ը, եթե այն առկա է։ Երկու լավաշեմալ DOC ֆայլերը նույնպես պահանջում են `antiword`-ը `PATH`-ում։ DOCX և մյուս բոլոր ձևաչափերը օգտագործում են նախագծի Python-ի կախվածությունները։ Ապրանքաշարժությունը իրականացվում է միայն **`translategemma-12b-it`** մոդելի միջոցով LM Studio-ի OpenAI-ին համատեղ API-ի օգտագործմամբ `http://127.0.0.1:1234` հասցեում։ Ոչ մի արտաքին թարգմանության ծառայություն չէ կանխադրվել։",translategemma-12b-it,direct
+en,hy,f3c976cac3be293e303b5b3fac3105ebb09df8bc4062c2d7092919dcbbbbc41f,"## Install and build
+
+Python 3.10+ is required. `make install` uses `uv` when available. The two legacy DOC files also require `antiword` on `PATH`; DOCX and all other formats use project Python dependencies. Translation uses only **`translategemma-12b-it`** through LM Studio's OpenAI-compatible API at `http://127.0.0.1:1234`; no external translation service is called.
+
+```bash
+make install
+lms server start
+lms load translategemma-12b-it --ttl 7200
+make all
+```","## Տեղադրում և կազմածություն
+
+Պահանջվում է Python 3.10+ տարբերակը: `make install` հրամանը օգտագործում է `uv`-ն, եթե այն առկա է։ Երկու լավաշեմքային DOC ֆայլերը նույնպես պահանջում են `antiword`-ը `PATH`-ում: DOCX և մյուս բոլոր ձևաչափերը օգտագործում են նախագծի Python-ի կախվածությունները։ Ապրանքաշարժությունը միայն **`translategemma-12b-it`** մոդելն է, որը օգտագործվում է LM Studio-ի OpenAI-ին համատեղ API-ի միջով `http://127.0.0.1:1234` հասցեում։ Ոչ մի արտաքին թարգմանության ծառայություն չէ օգտագործվում։
+
+```bash
+make install
+lms server start
+lms load translategemma-12b-it --ttl 7200
+make all
+```",translategemma-12b-it,direct
+en,hy,184ed4aa6196dbcb0e4424c4ca81975b97fcf0fbedfa7cfaf24e9801f366ba3c,"## Jupyter notebooks
+
+- [English examples](docs/en/examples.ipynb)
+- [Հայերեն օրինակներ](docs/hy/examples.ipynb)
+- [Русские примеры](docs/ru/examples.ipynb)
+
+Each notebook contains read-only SQL, practical examples across the monetary, financial, external, real-sector, price and property datasets, source documents, translations and quality checks, with numerous tables and charts. Outputs are stored for direct reading. Run `make notebook` to reproduce all three.","## Jupyter նոթբուքներ
+
+- [Անգլերեն օրինակներ](docs/en/examples.ipynb)
+- [Հայերեն օրինակներ](docs/hy/examples.ipynb)
+- [Ռուսերեն օրինակներ](docs/ru/examples.ipynb)
+
+Յուրաքանչյուր նոթբուք պարունակում է միայն ընթեռնելի SQL կոդ, գործնական օրինակներ տարբեր տվյալների հավաքներից (ֆինանսական, արտաքին, իրական տնտեսություն, գները և ունեցվածք), սկզբնական փաստաթղթերը, թարգմանություններ և որակի ստուգումներ, ինչպես նաև բազմաթիվ պարբերագրեր և գրաֆիկներ: Արդյունքները պահպանվում են անմիջական ընթեռնության համար: `make notebook` հրամանի միջոցով կարող եք վերստեղծել բոլոր երեքը:",translategemma-12b-it,direct
+en,hy,65a696d47bde5dffd769d8fb414eb63c7d815bfbce1726b55b240f9eb002a1b2,"## Main objects
+
+| Object | Contents |
+|---|---|
+| v_observation | Unified generic, price and property long-format observations |
+| observation / dim_series / dim_dataset | Normalized generic CBA exports and trilingual dimensions |
+| price.* | Complete specialist price-statistics tables imported from arm-cba-pricemon |
+| property.* | Complete specialist residential-property tables imported from arm-cba-propmon |
+| meta_page / meta_file / meta_extraction | Source inventory, checksums and explicit parser outcomes |
+| raw_xlsx_cell / raw_pdf_page / raw_document_text | Lossless workbook cells and complete extracted PDF/DOC/DOCX text |
+| observation_source / v_observation_lineage | Value-level source provenance |
+| source_text / translation / pdf_text_unit | Armenian sources, official English context and local English/Russian translations |
+| qc_summary | Build-time completeness, integrity and translation checks |","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+Պիտանի է միայն թարգմանությունը, առանց որևէ լրացուցիչ ծանոթագրության կամ մեկնաբանության։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով.
+
+## Հիմնական առարկաներ:
+
+Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+Պիտանի է միայն թարգմանությունը՝ առանց որևէ լրացուցիչ ծանոթագրության կամ մեկնաբանության: Խնդրում եմ, թարգմանեք հետևյալ անգլերեն տեքստը հայերեն։
+
+| Անուն |Բովանդակություն |
+|---|---|
+| v_observation | Համահավասարեցված ընդհանուր, գին և բնույթի տեսակի դիտարկումներ |
+| observation / dim_series / dim_dataset | Նորմալացված ընդհանուր CBA արտահանումներ և եռաշրջանային չափեր |
+| price.* | Գների մասնագետական վիճակագրության ամբողջական աղյուսակներ, ներմուծվել են arm-cba-pricemon-ից |
+| property.* | Ապահարանի մասնագետական աղյուսակների ամբողջական հավաքներ, ներմուծվել են arm-cba-propmon-ից |
+| meta_page / meta_file / meta_extraction | Մקורային ցանկ, ստուգչային գումարներ և պարսերման արդյունքների մանրակազմություն |
+| raw_xlsx_cell / raw_pdf_page / raw_document_text | Անվավերաշարժելի էլեկտրոնային աղյուսակի բջիջներ և ամբողջական PDF/DOC/DOCX տեքստ, որը արվել է դուրսգրելու միջոցով |
+| observation_source / v_observation_lineage | Աղբյուրների մանրակազմություն՝ ըստ արժեքի |
+
+Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության կանոնները, բառապաշարը և մշակութային առանձնահատկությունները:
+
+Պիտանի է միայն թարգմանությունը, ոչինչ այլ բան՝ ծանոթացումներ կամ մեկնաբանություններ չեն ընդունվում: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+| աղբյուրային_տեքստ / թարգմանություն / PDF_տեքստի_մաս | Հայկական աղբյուրներ, պաշտոնական անգլերեն համատեքստ և տեղական անգլերեն/ռուսերեն թարգմանություններ |
+| qc_համարձակության_մոտեցում | Ամբողջականություն, ամբողջականություն և թարգմանության ստուգումներ՝ կառույցի փուլում |",translategemma-12b-it,direct
+en,hy,7bfd5d7858d90df2d132f6dfd5344a6d20f0a5af0fe0b0e44c1396798207e67d,"## Query
+
+","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+Պիտանի է միայն թարգմանությունը, առանց որևէ լրացուցիչ ծանոթագրության կամ մեկնաբանության։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+## Հարցում",translategemma-12b-it,direct
+en,hy,b4156ddfed1dbebd0df48dfaedd6fa1426cd726f773109f975c64e115c40e859,"## Query
+
+```python
+import duckdb
+
+con = duckdb.connect(""data/arm_cba_stats.duckdb"", read_only=True)
+rows = con.execute(""""""
+    SELECT dataset_en, series_en, observation_date, value
+    FROM v_observation
+    WHERE origin = 'pricemon'
+      AND series_id = 'cpi'
+      AND comparison_code = 'same_period_previous_year'
+    ORDER BY observation_date DESC
+    LIMIT 12
+"""""").fetchall()
+con.close()
+```","Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը:
+
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցիչ տեղեկությունների։ Խնդհանդավ բնօրինակի անգլերեն տեքստը հայերեն թարգմանեք:
+
+## Հարցում
+
+```python
+import duckdb
+
+con = duckdb.connect(""data/arm_cba_stats.duckdb"", read_only=True)
+rows = con.execute(""""""
+    SELECT dataset_en, series_en, observation_date, value
+    FROM v_observation
+    WHERE origin = 'pricemon'
+      AND series_id = 'cpi'
+      AND comparison_code = 'same_period_previous_year'
+    ORDER BY observation_date DESC
+    LIMIT 12
+"""""").fetchall()
+con.close()
+```",translategemma-12b-it,direct
+en,hy,ae10a876226f611b3b3a3cb126cf23fcf0cc4caa905b1f90f513202195d58d1a,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 471175 |
+| Generic | 455976 |
+| Series | 4143 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 18446 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Ցուցումների համառոտ հավաքածու
+
+| Ցուցանիշ | Աξία |
+|---|---|
+| էջեր | 352 |
+| ֆայլեր | 467 |
+| արտահանումներ | 256 |
+| փաստաթղթեր | 211 |
+| գրանցումներ | 471175 |
+| ընդհանուր գրանցումներ | 455976 |
+| շարքեր | 4143 |
+| բջիջներ | 2282448 |
+| PDF էջեր | 2468 |
+| տեքստային միավորներ (Word) | 963 |
+| թարգմանություններ | 18446 |
+
+Յուրաքանչյուր էջ և ֆայլ ունի եզակի նույնացուցիչ, սկզբնական URL-հասցե, ժամանակային դիտարկում, տեղական ճանապարհ և SHA-256 հաշվարկ (եթե առկա է):
+
+`meta_file_page` աղյուսակը պարունակում է ամեն մի էջի մասին տեղեկություններ, որոնք կապված են փաստաթղթի հետ:
+
+`collection.json`, `files.json`, `pages.json`, `fetch_summary.json` և `integrations.json` ֆայլերը մեքենայական ընթեռնող ձևաչափեր են։
+
+Միջոցառման մասնակիցները պետք է լինեն առնվազդյույր 18 տարեկան: Եթե դուք երիտասարդ եք, բացարձակապես անհրաժեշտ է հաշտարարի ներկայությունը:
+Մենք կներևակայիք ձեր մասնակցությանը:
+
+Այս հավաքածուն περιλαμβάνει πλήρεις εξαγωγές σε μορφές XLSX, JSON και XML, όπου είναι δυνατόν, καθώς και συνδέσμους προς παλαιότερες δημοσιεύσεις στις μορφές XLS, XLSX, PDF, DOC και DOCX:
+
+Արխիվացված տվյալները պահպանվում են նույնիսկ այն դեպքերում, երբ ծառայողական ծրագիրը չի կարողանում մեկնաբանել հին կամ վնասված ֆայլ:
+
+Սխալները երբեք չեն անտեսվում:
+
+Եթե άμεση σύνδεση προς `PRESS_RELEASE_2025Q2.pdf` այլևս չգործում է, նույնական հրապարակումը ձեռք է բերվել պաշտոնական արխիվից `old.cba.am`; ոճված `requested_url` դաշտը պահպանում է վեբ-կայքի մူլ սկզբնական հասցեն:
+
+Համակարգչային համակարգում առկա երկու վերջին կետերը XLSX ձևաչափով 108 բաժնում դեռևս առաջացնում են HTTP 500 սխալներ, բայց JSON և XML տվյալները դրանց համար հավաքվում են:",translategemma-12b-it,en_ru_hy
+en,hy,8e125d19546698c67e1b1b7f31f4da48d329edb0a017feda222b401a84cfde88,"Analytical accounts of the CBA, monthly","Անալիտիկ զեկուցներ CBA-ի մասին, ամսական հաճախությամբ։",translategemma-12b-it,direct
+en,hy,abbea274f37597ceb45b117d193bae7095e4c44bb98ccebe8f676bc9527daa40,Armenian title,Հայերեն վերնագիր:,translategemma-12b-it,direct
+en,hy,d15b1ab2a52d31fb67df898afbfa89a1cb20d4f847b51d76f2d01d436a39a2f7,Banking-system balance indicators,Բանկային համակարգի հաշվեկշռման ցուցիչներ։,translategemma-12b-it,direct
+en,hy,4d8000301fccdede067922398f6b85d64c49a3c407b8ba4981196fdd2710562b,Bytes,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության կանոնները, բառապաշարը և մշակութային առանձնահատկությունները։
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+Bytes",translategemma-12b-it,direct
+en,hy,d301ade9f0d2408acf2e90c86f5029777a7d105d13615f2c8c954a374b96f88c,CBA financial-market interest rates,Համայնքային բանկի (CBA) ֆինանսական շուկայի տոկոքային դրույքներ։,translategemma-12b-it,direct
+en,hy,fabf697993c955d88bce23cae5af6828553b28674088b56c0e8e21b4cb474bdc,"CPI, year-over-year change (%)",ԴԱՐՁՈՒՆԸ ՏԱՐԵԹԻՑ ԱՅՆԸ (տոկոսներով),translategemma-12b-it,direct
+en,hy,424cc49850bcf6c80f439cd557516ea05e2209b7dbc3ec6413c2a61818eb7257,Central Bank statistics,Ցենտրալ բանկի վիճակագրություն։,translategemma-12b-it,direct
+en,hy,485371ce13b83e8a5b064c5512e0056f6e32f4bd6c1af07ad38b07d6b8e786eb,Commercial bank deposits by sector,Բանկային դեպոզիտները՝ ոլորտների առումով։,translategemma-12b-it,direct
+en,hy,bbdaa8b61dd6c8b964e7f818cb016350226c9dc648d171e4fe6a328df1d59377,Commercial bank loans by sector,Կոմերցիոն բանկերի կողմից տրված վարկերը՝ ոլորտների առումով։,translategemma-12b-it,direct
+en,hy,45398d4d383b6141df5c65cc712f874da8c33b3109e866ff428f8eeb95bc4069,Current and capital accounts,Դրամական և կապիտալային հաշիվներ։,translategemma-12b-it,direct
+en,hy,8176e8df8d8d55f02e48fc6134f25116ee30d0b2f05f3bac386ad3880dac979a,Dataset ID,Դեյտասետի նույնացուցչական համարը։,translategemma-12b-it,direct
+en,hy,24b581f57cbd4f7736577047a0d0c527e52c081c0d7e0b2588a1521de39aa84f,Effective exchange rates,Էֆեկտիվ փոխարժեքներ։,translategemma-12b-it,direct
+en,hy,56fab3673b103c5653711638229458ea35c3f70e2d0f492c650a5579f194961e,English title,Համերգի անունը:,translategemma-12b-it,direct
+en,hy,040dcadcfa6ab142b84702dfbe9c08bd21f54c53b73103bcde77588fb016080e,Export and import of goods,Մթեցում և ներմուծում։,translategemma-12b-it,direct
+en,hy,2b27ef60fea662b8e72ef5c6553c92e46f2735f16f1932456742911946eb1684,File ID,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք: Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+Պիտանի է միայն թարգմանությունը, առանց որևէ լրացուցիչ ծանոթագրության կամ մեկնաբանության: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+Ֆայլի ID",translategemma-12b-it,direct
+en,hy,a151ceb1711aad529a7704248f03333990022ebbfa07a7f04c004d70c167919f,First,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու երանգները՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը։
+Պետք է միայն թարգմանությունը տալ, առանց ծանոթագրությունների կամ այլ լրացուցումների։ Խնդրում եմ, թարգմանեք հետևյալ անգլերեն տեքստը հայերեն:
+
+First",translategemma-12b-it,direct
+en,hy,2f343666aaa88c44430b12e6ab8a29591a069de76541125e83ff1b5acc367bf2,Format,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը։
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցումների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+Format",translategemma-12b-it,direct
+en,hy,a8b6e4adb65d7c16120f808f371f4bf9fe7b59ec527d3e37bc668e15fb8ac633,Gross external debt positions,Մաքրված արտաքին պարտքի ծավալները։,translategemma-12b-it,direct
+en,hy,221b5d93b743e8f3d2397b6c72f488b75eca13f321a7e034ca5e78d4cbf926b2,International investment position,Միջազգային ներդրումների դիրքորոշում։,translategemma-12b-it,direct
+en,hy,34b5f9327457bf5a4077ef3aa78beec4f24104c8a8032185881c20622a215c5d,International reserves,Միջազգային պահուստներ։,translategemma-12b-it,direct
+en,hy,f5387f9bb6ed70315a77fdcb9335facc27a9bf241f35955bd2755c55e0c016c7,Kind,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+Պիտանի է միայն թարգմանությունը, առանց որևէ լրացուցիչ ծանոթագրության կամ մեկնաբանության։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+Kind.",translategemma-12b-it,direct
+en,hy,a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1,Language,"Language.
+
+Դուք պրոֆեսիոնալ անգլերեն-հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության կանոնները, բառապաշարը և մշակութային առանձնահատկությունները։
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով.
+
+Լեզու",translategemma-12b-it,direct
+en,hy,eb970eb0951c6cdeac1ec0cc723fc91e30b0c26ee6f3b5ee0e574db7f487dc55,Last,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+Պիտանի է միայն թարգմանությունը, առանց որևէ լրացուցիչ բացատրության կամ վերաբերյալ դիտարկումների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+Last",translategemma-12b-it,direct
+en,hy,d7d07c3cda882bf8e93939502176a270428afb7400a1df73c0e3ad1e16dc2703,Monetary aggregates,Մենտային ցուցիչներ։,translategemma-12b-it,direct
+en,hy,f87558869bcf88160fa9759243c01390751a4a5ae7ae28ebf760a4c416351bac,Observations,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը։
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցումների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+Նկատողություններ:",translategemma-12b-it,direct
+en,hy,59871d62ecde9eeb88ca08ef3da3ce7d8ff31512584c87c5639215a6ad74f1b3,Personal remittance inflows,"Անձնական փոխանցումների ընդամենը գումարը, որը երկիր է մտնում։",translategemma-12b-it,direct
+en,hy,8ae37b38fe2e415c8c641c3f2b6e9b42a11245cc8749a51a247cf0464b4c7faf,Requested URL,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+Պիտանի է միայն թարգմանությունը, առանց որևէ լրացուցիչ բացատրության կամ վերաբերյալ դիտարկումների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+Ցանկալված URL-ը։",translategemma-12b-it,direct
+en,hy,96b1a32d00b7c2d158d13208859a71848afae9dd943a39250b50fb1834f51019,"Residential property price index, 2018=100","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
+
+Բնակելի գույքի գինների ինդեքս, 2018 թվական = 100:",translategemma-12b-it,direct
+en,hy,b7a26cf66cf7c9ccdc555e9715053a15729fa4ab0bf172de9cb883d466efb2d6,Russian title,Ռուսական վերնագիր։,translategemma-12b-it,direct
+en,hy,01a4adf8fa436a5d5face753e763d0ac7c6b95708a0d99c21ceb0b21e10cfeb9,SHA-256 prefix,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը սկզբնական անգլերեն տեքստի իմաստն ու բարյացանկությունը ճշտորեն փոխանցելն է՝ հայերեն գրագիտության, բառապաշարի և մշակութային առանձնահատկությունների հետ համահունչ լինելու նպատակով։
+Պետք է միայն թարգմանությունը տալ, առանց ավելորդ բացատրությունների կամ մեկնաբանությունների։ Խնդրում եմ, թարգմանեք հետևյալ անգլերեն տեքստը հայերեն:
+
+SHA-256 prefix",translategemma-12b-it,direct
+en,hy,dfca5da56b8cdb627309e2aa5a45e17b0e3e3e09e729209216b4fb0684ad8bae,Section,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
+Պիտանի է միայն թարգմանությունը, առանց որևէ լրացուցիչ ծանոթագրության կամ մեկնաբանության։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+Բաժին:",translategemma-12b-it,direct
+en,hy,920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355,Status,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները՝ պահպանելով հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների հետ համապատասխանությունը։
+Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների կամ այլ լրացուցումների։ Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերենով:
+
+Status.",translategemma-12b-it,direct
+en,hy,e7a241debad56609ee660a5d2ef258a1aceb7357ff210ac66d7280b3add02a9a,URL,"URL:
+
+Դուք պրոֆեսիոնալ անգլերեն-հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության կանոնները, բառապաշարը և մշակութային առանձնահատկությունները։
+Պիտանի է միայն թարգմանությունը՝ առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների։ Խնդրում եմ, թարգմանեք հետևյալ անգլերեն տեքստը հայերեն:",translategemma-12b-it,direct
+en,ru,6d6edb02acfdd4049d93790ae730f78ec85d7cd0117cfe50e78fe9212473ee2b,"
+
+On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","В операционной системе Windows используйте Git Bash для выполнения команд. Файл Makefile автоматически выбирает исполняемый файл `python.exe`, расположенный в каталоге `.venv/Scripts/`. Полезные команды включают `make qc`, `make lint`, `make notebook` и `make lab LANG=ru` (а также `en` или `hy`).",translategemma-12b-it,direct
+en,ru,883640ec364f8f334f831181f6428da3f8d80ba8ad8a3f40c16bf820f66b4206,"
+
+Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) for joins. Trilingual labels are presentation fields. `v_latest_observation` returns the latest period per series and comparison basis; `v_observation_lineage` traces values to source URLs, files and checksums.","Используйте стабильные идентификаторы (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) для объединения данных. Многоязычные метки – это поля для отображения. Функция `v_latest_observation` возвращает последние данные для каждой серии и каждого типа сравнения; функция `v_observation_lineage` позволяет отследить значения до исходных URL-адресов, файлов и контрольных сумм.",translategemma-12b-it,direct
+en,ru,f69de583659d6b6ba5160284be6b2fd1a4c424344630546a69551df3ff59de49,"
+
+`make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` to refresh the website snapshot.
+
+A complete rebuild without network access is:
+
+","`make all` выполняет рекурсивный поиск каталогов, загрузку данных, интеграцию, первоначальную сборку, добавление недостающих переводов, финальную сборку, локализацию документации, выполнение блокнотов и экспорт проверенных снимков. `make catalog` возобновляет работу из архивных страниц; используйте команду `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` для обновления снимка веб-сайта.
+
+Полная пересборка без доступа к сети:",translategemma-12b-it,direct
+en,ru,9614bf26ebbe139ca7c690dd142ae542eb3f047b2018e55215228dadfb876090,"
+
+`make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` to refresh the website snapshot.
+
+A complete rebuild without network access is:
+
+```bash
+make integrate build docs notebook snapshot qc
+```","`make all` выполняет рекурсивный поиск каталогов, загрузку данных, интеграцию, первоначальную сборку, добавление недостающих переводов, финальную сборку, локализацию документации, выполнение блокнотов и экспорт проверенных снимков. `make catalog` возобновляет работу из архивных страниц; используйте команду `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` для обновления снимка веб-сайта.
+
+Полная пересборка без доступа к сети:
+
+```bash
+make integrate build docs notebook snapshot qc
+```",translategemma-12b-it,direct
+en,ru,4c3f73d46be986d18a45a30292b5c8c532ac885ede3d68f773332cfa98d49082,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **471,175 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **18,446 significant Armenian source strings**.","# DuckDB база данных статистики Центрального банка Армении
+
+**Английский** | [Армянский](README.hy.md) | [Русский](README.ru.md)
+
+Совместимая и многоязычная [DuckDB](https://duckdb.org/) база данных для статистики [Центрального банка Армении](https://www.cba.am/en/statistics).
+
+Этот проект восстанавливает английские и армянские таблицы, преобразует полные экспорты данных в стандартизированные данные, сохраняет связанные файлы XLS/XLSX/PDF и объединяет существующие проекты `arm-cba-pricemon` и `arm-cba-propmon`.
+
+Структура создания и воспроизведения соответствует проекту `arm-tax-stats`.
+
+Допустим только сам перевод, без примечаний и другой дополнительной информации.
+
+Прошу перевести следующий английский текст на армянский язык:
+
+Настоящий документ содержит **352 HTML-страницы**, **467 успешно загруженных файлов** (256 полных экспортов и 211 связанных документов), **471 175 аналитических записей**, **2 282 448 сохраненных ячеек Excel** и **2 468 извлеченных страниц PDF**.
+
+Система перевода включает в себя **18 446 важных фрагментов текста на армянском языке**.",translategemma-12b-it,en_hy_ru
+en,ru,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
+
+This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
+
+See [sources](sources.md), [database](database.md), [data quality](data_quality.md), [translations](translations.md) and [maintenance](maintenance.md).","# Статистика Центрального банка Армении: SQL и визуализация
+
+Этот исполняемый блокнот открывает файл `data/arm_cba_stats.duckdb` только для чтения. Он содержит общие данные о денежной политике, финансах и внешнем секторе, полные специализированные наборы данных о ценах и недвижимости, связанные рабочие книги, PDF-документы, трехязычные переводы и информацию об источнике данных. Сохраненные результаты позволяют просматривать их без выполнения кода; **""Выполнить"" → ""Выполнить все ячейки""** воспроизводит каждую таблицу и график.
+
+См. [источники](sources.md), [базу данных](database.md), [качество данных](data_quality.md), [переводы](translations.md) и [обслуживание](maintenance.md).",translategemma-12b-it,direct
+en,ru,4d20dd82dfab7a3244816274b047ee360f6403b81973cb2f2ca4585bba6c05f7,"# Data dictionary
+
+The complete generated technical dictionary is in [../data_dictionary.md](../data_dictionary.md). Table names, column names and types are language-independent.","# Словарь данных
+
+Полный технический словарь, сгенерированный автоматически, находится в файле [../data_dictionary.md](../data_dictionary.md). Имена таблиц, имена столбцов и их типы не зависят от языка.",translategemma-12b-it,direct
+en,ru,01acc1ec5f7e9e77cadd1550d6bd76dee6c83889d22f7dd7d9687378cc4d4b64,"# Data quality and interpretation
+
+`qc_summary` is regenerated on every build. `ERROR` prevents replacement of the working database. `WARN` identifies a source or translation issue that must be visible rather than silently discarded. Run `make qc` for the current results.
+
+File checksums and sizes are verified before every build. Generic English and Armenian JSON values are linked at observation level and differences above `1e-8` are reported. Integrated source databases must have no `ERROR` rows in their own `qc_summary` before import.
+
+Do not compare values solely because they share a date. Inspect dataset, series label, specialist comparison basis and unit. Do not sum indices or mix monthly, quarterly and annual periodicities. A missing observation is not zero. Raw workbook zeros remain source values and are not generally treated as missing in the generic layer.
+
+Machine translations are not human-reviewed. Official English source text takes precedence over generated English. The Armenian original remains the authoritative field for translation review.","# Качество данных и интерпретация
+
+Файл `qc_summary` генерируется при каждой сборке.
+
+Состояние `ERROR` препятствует замене рабочей базы данных.
+
+Состояние `WARN` указывает на проблему с источником или переводом, которая должна быть видна, а не проигнорирована.
+
+Запустите команду `make qc`, чтобы получить текущие результаты.
+
+Перед каждой сборкой проверяются контрольные суммы и размеры файлов.
+
+Общие значения JSON для английского и армянского языков сопоставляются на уровне отдельных записей, и различия, превышающие значение `1e-8`, регистрируются.
+
+Интегрированные базы данных источников должны не содержать строк с состоянием `ERROR` в собственном файле `qc_summary` перед импортом.
+
+Не сравнивайте значения только потому, что они имеют одинаковую дату.
+
+Проверьте набор данных, метку серии, критерии сравнения специалистов и единицы измерения.
+
+Не суммируйте индексы и не смешивайте данные с разной периодичностью (месячной, квартальной и годовой).
+
+Пропущенное значение не равно нулю.
+
+Нулевые значения в исходном файле остаются исходными значениями и обычно не рассматриваются как пропущенные данные в общем случае.
+
+Слой.
+
+Машинный перевод не проверяется человеком.
+
+Официальный текст на английском языке имеет приоритет над сгенерированным текстом.
+
+Армянский оригинал остается основным документом для проверки перевода.",translategemma-12b-it,direct
+en,ru,1aacc1a815aeb3602185e4794cb761fdd426bed2a1133ee8efe115bb83448592,"# Database design
+
+The main schema separates provenance, raw content, analytical observations and translations. `dim_dataset` identifies CBA sections. `dim_series` identifies a row within an exported table; `observation` stores one numeric value per series and original period label. `observation_source` retains both language-specific JSON values and their difference from the canonical English value.
+
+`v_observation` unions generic observations with the specialist price and property tables. The `price` and `property` schemas preserve all base tables from their source projects, so specialist dimensions, comparison bases, units and quality tables remain available. `v_latest_observation` and `v_observation_lineage` provide cross-project analysis and provenance.
+
+Raw workbook cells are stored by file, sheet, row and column, with text, numeric, Boolean and formula fields. PDF pages retain complete extracted text and embedded links. Significant Armenian PDF blocks additionally appear in `pdf_text_unit`. Ordered text from legacy DOC and modern DOCX files is preserved in `raw_document_text`; trilingual joins are available through `v_document_text` and `v_workbook_text`.
+
+See the generated [data dictionary](../data_dictionary.md) for every main-schema column and catalog comment. Imported table columns are also listed there; their complete documentation remains in the corresponding `vendor/` project.","# Проектирование базы данных
+
+Основная схема разделяет информацию о происхождении данных, исходном контенте, аналитических наблюдениях и переводах.
+
+Таблица `dim_dataset` идентифицирует разделы CBA (Common Business Application).
+
+Таблица `dim_series` определяет строку в экспортированной таблице; таблица `observation` хранит одно числовое значение для каждой серии и исходную метку периода.
+
+Таблица `observation_source` сохраняет как значения JSON, специфичные для каждого языка, так и разницу между ними и каноническим английским значением.
+
+Представление `v_observation` объединяет общие наблюдения с специализированными таблицами цен и характеристик недвижимости.
+
+Схемы `price` и `property` сохраняют все базовые таблицы из соответствующих исходных проектов, поэтому специализированные измерения, базы сравнения, таблицы единиц измерения и качества остаются доступными.
+
+`v_latest_observation` и `v_observation_lineage` обеспечивают кросс-проектный анализ и отслеживание происхождения данных.
+
+Необработанные ячейки рабочих листов хранятся по файлу, листу, строке и столбцу, с текстовыми, числовыми, логическими полями и формулами.
+
+Страницы PDF сохраняют весь извлеченный текст и встроенные ссылки.
+
+Значительные блоки текста на армянском языке также присутствуют в `pdf_text_unit`.
+
+Отсортированный текст из устаревших файлов DOC и современных файлов DOCX сохраняется в `raw_document_text`; многоязычная поддержка доступна через `v_document_text` и `v_workbook_text`.
+
+Обратитесь к сгенерированному [словарю данных](../data_dictionary.md) для получения информации о каждой колонке основной схемы и комментариях к каталогу.
+
+Импортированные столбцы таблиц также перечислены там; их полная документация находится в соответствующем проекте, расположенном в директории `vendor/`.",translategemma-12b-it,direct
+en,ru,dccc95108bed4077f72d846b84eee2b686f32708c72b9c6f955a6376f87d3232,"# Maintenance and reproducibility
+
+Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
+
+Run `make integrate` after intentionally updating either sibling specialist project. Integration copies source code and data into `vendor/`, verifies its database quality checks and records the database checksum. The main build imports base tables into `price` and `property` and never modifies the source databases.
+
+The normal update sequence is `make all`. For an offline rebuild use `make integrate build docs notebook snapshot qc`. If a vendored working DuckDB is absent, integration restores it from the project's ZStandard snapshot or verified Parquet base tables. Translation and documentation memories make repeated builds deterministic apart from source/manifests timestamps and database internals.
+
+When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint`, rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.","# Обслуживание и воспроизводимость
+
+Используйте команду `make catalog`, чтобы обнаруживать новые вложенные страницы, при этом повторно используя сохраненные HTML-файлы, а затем `make fetch`, чтобы загружать только отсутствующие или ранее не загруженные файлы.
+
+Используйте интерфейс командной строки с командой `catalog --refresh` для создания свежего снимка веб-сайта.
+
+Загрузчик проверяет структуру файлов XLSX/ZIP, синтаксис JSON/XML, цифровые подписи PDF и устаревшие подписи OLE XLS перед заменой файла из кэша.
+
+Установите `antiword` и добавьте его в переменную окружения `PATH`, чтобы извлекать содержимое двух устаревших форматов документов DOC; для извлечения содержимого файлов формата DOCX не требуется установка дополнительных системных пакетов.
+
+После намеренного обновления одного из связанных специализированных проектов, выполните команду `make integrate`.
+
+Интеграция копирует исходный код и данные в директорию `vendor/`, проверяет качество базы данных и сохраняет контрольную сумму базы данных.
+
+Основная сборка импортирует базовые таблицы в разделы `price` и `property` и никогда не изменяет исходные базы данных.
+
+Обычная последовательность обновления – это команда `make all`.
+
+Для автономной пересборки используйте команду `make integrate build docs notebook snapshot qc`.
+
+Если рабочая версия DuckDB, включенная в проект, отсутствует, интеграция восстанавливает ее из снимка проекта в формате ZStandard или проверенных базовых таблиц Parquet.
+
+Память переводов и документации обеспечивают детерминированность повторных сборок, за исключением временных меток исходного кода/манифестов и внутренних компонентов базы данных.
+
+При изменении процесса разбора данных, добавьте проверки качества в файл `sql/qc.sql`, проверьте работу модуля `meta_extraction`, запустите команду `make lint`, пересоберите и выполните все блокноты (notebooks).
+
+Не удаляйте записи источников, которые не удалось обработать: сохраняйте их URL-адрес и сообщение об ошибке, чтобы можно было диагностировать проблемы с источниками данных.",translategemma-12b-it,direct
+en,ru,8dd3aad0857bb13c9883adc789f9213d168166b8aa654e9ebbf921496981ebea,"# Sources and collection scope
+
+The root source is the [CBA statistics portal](https://www.cba.am/en/statistics). Discovery recursively follows same-host links under `/en/statistics` and `/hy/statistics`, including intermediate dataset lists. Price statistics (section 27) and residential property statistics (section 277) are not downloaded again: their existing repositories and quality-checked databases are vendored and imported.","# Источники и охват сбора данных
+
+Основным источником является [портал статистики Центрального банка Армении](https://www.cba.am/en/statistics). Поиск осуществляется рекурсивно, следуя ссылкам на те же хосты, расположенные по адресам `/en/statistics` и `/hy/statistics`, включая промежуточные списки наборов данных. Статистические данные о ценах (раздел 27) и статистические данные об объектах недвижимости (раздел 277) не загружаются повторно: существующие репозитории и базы данных, прошедшие проверку качества, используются напрямую и импортируются.",translategemma-12b-it,direct
+en,ru,3844a1c3a74665af7def2aea8f445ceeb25f6c9866a72e04d8020c5349088544,"# Translation pipeline
+
+The only machine-translation backend is the locally installed `translategemma-12b-it` in LM Studio. The client calls `http://127.0.0.1:1234/v1/chat/completions` with temperature zero. No public translation endpoint or external translation API is used.
+
+`source_text` stores significant Armenian page titles, notes, file titles, series/table labels, workbook text and PDF narrative with official English context when a paired source exists. `v_translation_required` limits mandatory English/Russian coverage to analytical labels, notes and methodology (CBA sections 171, 330, 225, 138 and 231). Full PDF/workbook prose remains available in Armenian and is optional rather than falsely reported as incomplete. `translation` stores final English and Russian labels, method, model, prompt version and review status. Official English is identified as `official_cba_en`; model outputs as `translategemma_en`, `translategemma_ru` or a documented fallback route.
+
+Short strings are translated in numbered batches of at most ten items and 700 source characters; long texts use individually chunked requests. Batch numbering, language and completeness are validated, with automatic fallback to individual requests. Configurable local workers share the same LM Studio model at temperature zero, and memory is saved every 25 completed outputs. The CLI default is four; `--workers` controls parallelism. Short letter-number codes use a separately marked deterministic transliteration fallback when the model cannot produce a valid target-language code.
+
+`data/translations/labels.csv` is the persistent memory. Existing translations from the two specialist projects are imported and reused. `overrides.csv` can contain `hy,en,ru` rows for reviewed terminology; overrides take precedence. `prose.csv` caches documentation translation while protecting code fences and Markdown link targets.","# Pipeline перевода
+
+Единственный используемый сервер машинного перевода – это локально установленная модель `translategemma-12b-it` в LM Studio.
+
+Клиент отправляет запрос по адресу `http://127.0.0.1:1234/v1/chat/completions` с параметром temperature, установленным на ноль.
+
+Не используются публичные точки доступа для перевода или внешние API перевода.
+
+Поле `source_text` содержит важные заголовки страниц на армянском языке, примечания, названия файлов, метки серий/таблиц, текст рабочих документов и текстовое содержание PDF-файлов, сопровождаемые официальным английским контекстом, когда это возможно.
+
+Параметр `v_translation_required` ограничивает обязательный охват перевода на английский/русский язык только аналитическими метками, примечаниями и методологией (разделы CBA 171, 330, 225, 138 и 231).
+
+Полная версия PDF-документа/рабочей тетради на армянском языке по-прежнему доступна и является необязательной, а не неполной, как могло быть ошибочно сообщено.
+
+В поле `translation` хранятся окончательные английские и русские метки, метод, модель, версия запроса и статус проверки.
+
+Официальный английский язык идентифицируется как `official_cba_en`; результаты работы модели обозначаются как `translategemma_en`, `translategemma_ru` или указанным альтернативным способом.
+
+Короткие строки переводятся пакетами, пронумерованными и содержащими не более десяти элементов и 700 исходных символов; для длинных текстов используются отдельные запросы.
+
+Номер пакета, язык и полнота проверяются, с автоматическим переходом к отдельным запросам в случае необходимости.
+
+Локальные рабочие процессы, которые можно настроить, используют одну и ту же модель LM Studio с температурой, установленной на ноль, а память сохраняется после каждого 25-го выполненного запроса.
+
+По умолчанию в командной строке используется четыре рабочих процесса; параметр `--workers` управляет параллелизмом.
+
+Для коротких буквенно-цифровых кодов используется отдельный механизм детерминированной транслитерации, который применяется, когда модель не может сгенерировать допустимый код на целевом языке.
+
+Файл `data/translations/labels.csv` является хранилищем постоянной памяти.
+
+Существующие переводы из двух специализированных проектов импортируются и используются повторно.
+
+В файле `overrides.csv` могут содержаться строки с данными, например `hy,en,ru`, для проверенной терминологии; эти данные имеют приоритет.
+
+Файл `prose.csv` используется для кэширования переводов документации, при этом сохраняются форматированные блоки кода и ссылки Markdown.",translategemma-12b-it,direct
+en,ru,27241b0080be6170ecea1f078f87d74b46bbf2e680c457881c6fffca8f5aedae,"## 1. Connection and common helpers
+
+`v_observation` is the unified long-format view. Stable identifiers are used for filtering; the notebook selects labels in its own language. Values are never rescaled. Every chart is based on a SQL result returned as a pandas DataFrame.","## 1. Связи и общие вспомогательные функции
+
+`v_observation` – это унифицированный вид данных в длинном формате. Для фильтрации используются стабильные идентификаторы; блокнот выбирает метки на своем языке. Значения никогда не пересчитываются. Каждый график основан на результате SQL-запроса, представленном в виде объекта pandas DataFrame.",translategemma-12b-it,direct
+en,ru,fc948a8a49b9302adeef7cd5db51e25a2c24bd75f8f3e397d1e869e58e418e0a,"## 10. Property transaction counts and values
+
+Counts and values have different units. The derived average transaction value is value divided by count, multiplied by 1000 to convert billion AMD per transaction into million AMD. It is not an average property price or price per square metre.","## 10. Количество и стоимость сделок с недвижимостью
+
+Количество и стоимость имеют разные единицы измерения. Вычисленное среднее значение сделки – это стоимость, деленная на количество, умноженное на 1000 для преобразования миллиарда драмов Армении за сделку в миллионы драхм. Это не является средней ценой недвижимости или ценой за квадратный метр.",translategemma-12b-it,direct
+en,ru,01e3f236dfc7138936e93411c7bf19759651c974cbb3ab7361f19720692ffe37,"## 11. Monetary aggregates
+
+This generic example selects the longest exported rows in section 50 and plots each series separately. The generic layer does not infer units or comparison bases from labels; consult the source metadata before interpreting magnitudes.","## 11. Денежные агрегаты
+
+Этот общий пример выбирает самые длинные ряды данных из раздела 50 и отображает каждую серию отдельно. Общий слой не определяет единицы измерения или базы сравнения на основе заголовков; перед интерпретацией значений необходимо ознакомиться с исходными метаданными.",translategemma-12b-it,direct
+en,ru,cbdc2fc6cac688332511317898bb6655b7ff8212ab4c1d74ef5fb3d186662d77,"## 12. Analytical accounts of the CBA
+
+Section 198 provides monthly analytical accounts. The example again uses individual exported rows and preserves original period labels and value-level JSON lineage.","## 12. Аналитические отчеты системы CBA
+
+Раздел 198 предоставляет ежемесячные аналитические отчеты. В примере снова используются отдельные экспортированные строки, сохраняются исходные метки периодов и структура данных в формате JSON, отражающая происхождение значений.",translategemma-12b-it,direct
+en,ru,dfb867a39e54ac23ecde0a2347124204213c486c0a9ad59077d43d432e8fbf48,"## 13. Commercial bank loans by sector
+
+Section 151 demonstrates a financial intermediation dataset. Selecting one series per line avoids adding values across sectors or currencies.","## 13. Кредиты коммерческих банков по отраслям
+
+Раздел 151 демонстрирует набор данных о финансовом посредничестве. Выбор одной серии для каждой строки позволяет избежать суммирования значений по различным отраслям или валютам.",translategemma-12b-it,direct
+en,ru,492766dcaca88ba7679010731c2a4eb036207f30a559e725c93bd59842d4f7d7,"## 14. Commercial bank deposits by sector
+
+Section 152 is the deposits counterpart. Loans and deposits can be explored with the same generic schema while retaining their distinct dataset identifiers.","## 14. Вклады в коммерческих банках по секторам
+
+Раздел 152 является аналогом раздела, посвященного депозитам. Кредиты и депозиты можно анализировать с использованием одной и той же общей схемы, при этом сохраняя отдельные идентификаторы наборов данных для каждого из них.",translategemma-12b-it,direct
+en,ru,f9d6c9af974996078f2a935b7fcee6a3dc9e9339315d6b6303396df289e151e2,"## 15. Banking-system balance indicators
+
+Section 60 contains financial-institution indicators. The longest series are chosen only for demonstration, not because they are economically more important.","## 15. Показатели баланса банковской системы
+
+Раздел 60 содержит показатели финансовых учреждений. Самые длинные ряды данных представлены только для демонстрации, а не потому, что они имеют большее экономическое значение.",translategemma-12b-it,direct
+en,ru,3eb0cceec0d76a0b765310a2be5b15ac70915a5e8134b6bc257de169944ab100,"## 16. Balance of payments: current and capital accounts
+
+Section 273 is one of the external-sector exports. Period dates derived from year, quarter or month labels use their first day for sorting; `period_label` remains authoritative.","## 16. Платежный баланс: текущий счет и счета капитала
+
+Раздел 273 относится к экспортным данным в сфере внешней торговли. Даты периода, полученные из обозначений года, квартала или месяца, используются для сортировки, начиная с первого дня; поле `period_label` остается основным источником информации.",translategemma-12b-it,direct
+en,ru,ac878261dd64fcd4ea1851e8ec215cc2ffe57e55870fed6dc6a7976d7678919b,"## 17. International investment position
+
+Section 187 illustrates another external position dataset. Levels and transactions should not be interpreted as interchangeable even when their labels are similar.","## 17. Международное инвестиционное положение
+
+Раздел 187 демонстрирует еще один набор данных, отражающий внешние позиции. Уровни и операции не следует рассматривать как взаимозаменяемые, даже если их названия похожи.",translategemma-12b-it,direct
+en,ru,c6d8b7789f1d767070c82a5d898510042ec8d000de72d04639eabc298d5165de,"## 18. Gross external debt positions
+
+Section 35 is queried independently so its source units and row definitions remain visible. Use the original linked methodology documents for sector and instrument definitions.","## 18. Общий объем внешнего долга
+
+Раздел 35 запрашивается отдельно, поэтому его исходные элементы и определения строк остаются видимыми. Используйте оригинальные методические документы, содержащие определения секторов и инструментов.",translategemma-12b-it,direct
+en,ru,a209e8074ddc567354ce032d956479fd483e47501f91022b26278886aa4254bd,"## 19. Export and import of goods
+
+Section 43 provides external trade series. The chart displays individual exported rows without imposing a common economic transformation.","## 19. Экспорт и импорт товаров
+
+Раздел 43 содержит информацию о внешней торговле. Диаграмма отображает отдельные строки, относящиеся к экспорту, без применения каких-либо общих экономических преобразований.",translategemma-12b-it,direct
+en,ru,be6a8ceea83244f7f0360951cee420ece4aa13afacdbc41d237a15daa2c9206f,"## 2. Source inventory
+
+The portal is recursively archived in English and Armenian. Complete XLSX/JSON/XML exports and linked XLS/XLSX/PDF/DOC/DOCX documents have separate inventory records. The two specialist projects are integrated from their existing checked snapshots rather than downloaded again.","## 2. Инвентаризация источников данных
+
+Портал архивируется рекурсивно на английском и армянском языках. Полные экспорты в форматах XLSX/JSON/XML, а также связанные документы в форматах XLS/XLSX/PDF/DOC/DOCX имеют отдельные записи в инвентаризации. Два специализированных проекта интегрируются из существующих проверенных снимков, а не загружаются повторно.",translategemma-12b-it,direct
+en,ru,5f4efe4bd92b9fbc300e31bc179715e13affc31f68892ce017d44986fa182d70,"## 20. International reserves
+
+Section 245 demonstrates the special-dissemination-standard reserves dataset. Related reserve sections remain separate where the portal publishes different templates or frequencies.","## 20. Международные резервы
+
+Раздел 245 демонстрирует набор данных о международных резервах, представленный в соответствии со специальным стандартом распространения информации. Связанные разделы, посвященные резервам, остаются отдельными, поскольку портал публикует различные шаблоны или частоты обновления.",translategemma-12b-it,direct
+en,ru,c93c513148a4f343e1968ef0c395968c8525594bc637860037c52aa70a6e4515,"## 21. Personal remittances
+
+Section 39 contains balance-of-payments remittance inflows. Money-transfer sections based on banking channels are separate sources and should not be summed with this series.","## 21. Личные денежные переводы
+
+Раздел 39 содержит данные о поступлении денежных средств в рамках платежного баланса. Переводы, осуществляемые через банковские каналы, являются отдельными источниками данных и не должны суммироваться с этой серией.",translategemma-12b-it,direct
+en,ru,0052c4a298d645b64826ecb904274223824511cd3bd141178f35cde70998adff,"## 22. Real and nominal effective exchange rates
+
+Section 229 contains effective exchange-rate measures. Index direction and base period must be checked in the source labels and methodology before interpretation.",В разделе 22 представлены показатели реальных и номинальных эффективных обменных курсов. Перед интерпретацией необходимо проверить направление индекса и базовый период в исходных данных и методике.,translategemma-12b-it,direct
+en,ru,88cad391fc0f2bef3b1c455256511ab04b3b0efa1b4f9bee3bd2185d8f4615b6,"## 23. CBA financial-market interest rates
+
+Section 219 demonstrates interest-rate operations. Different instruments and maturities remain separate rows; no attempt is made to average them.","## 23. Процентные ставки на финансовом рынке, устанавливаемые Центральным банком.
+
+Раздел 219 демонстрирует операции по установлению процентных ставок. Различные инструменты и сроки погашения представлены в отдельных строках; не предпринимается попытка их усреднения.",translategemma-12b-it,direct
+en,ru,9fe8a07afccb88bee074b593770fdde657762997ead55947fd16b5eff877a357,"## 24. Linked workbook preservation
+
+Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This is a lossless document layer, distinct from normalized JSON observations.","## 24. Сохранение связанных рабочих книг
+
+Многие старые и специализированные публикации существуют только в форматах XLS или XLSX с неоднородной структурой. Каждая непустая ячейка сохраняется вместе с информацией о файле, листе и координатах. Это обеспечивает полную сохранность данных документа, что отличается от нормализованных JSON-данных.",translategemma-12b-it,direct
+en,ru,714a73a803b46d3239530313acb5a407350eca61b8d57e914a645c4ab5dfe085,"## 25. Inspect raw workbook cells
+
+The example selects a workbook with textual and numeric cells, then displays its first populated rows. `meta_file` supplies the source URL and checksum; `meta_sheet` supplies extraction accounting.","## 25. Проверка ячеек исходной книги
+
+В этом примере выбирается книга с текстовыми и числовыми ячейками, а затем отображаются ее первые заполненные строки. Объект `meta_file` предоставляет URL-адрес источника и контрольную сумму, а объект `meta_sheet` содержит информацию об извлечении данных.",translategemma-12b-it,direct
+en,ru,342e3f6f2337b2019264e590c0b4d35f2b442d6bf8e543c487f4a8ec209e5a7b,"## 26. PDF page inventory
+
+Complete extracted page text is stored for collected PDFs, including methodology and statistical publications. Original PDF bytes remain in `data/raw/files` and in the two vendored projects.","## 26. Инвентаризация страниц в формате PDF
+
+Полный текст, извлеченный со страниц, сохраняется для всех собранных файлов PDF, включая методические материалы и статистические публикации. Оригинальные байты файлов PDF остаются в каталогах `data/raw/files` и в двух сторонних проектах.",translategemma-12b-it,direct
+en,ru,2de0515bb7e7b712d67640e86fc75791d9820f32f48b3375a83db6f11b60ca59,"## 27. Trilingual Armenian PDF text
+
+Significant Armenian narrative, headings, captions and notes are extracted into `pdf_text_unit` and translated locally. Numeric-only pages remain available in `raw_pdf_page` but are not sent to the language model.","## 27. Текст на армянском языке в формате PDF с поддержкой трех языков
+
+Значительные фрагменты текста на армянском языке, включая заголовки, подписи и примечания, извлекаются в переменную `pdf_text_unit` и переводятся локально. Страницы, содержащие только числовые данные, остаются доступными в переменной `raw_pdf_page`, но не передаются языковой модели.",translategemma-12b-it,direct
+en,ru,965f9331812961431929943d33ab81037d85ae618e5e17ee2d675bf36e8755fa,"## 28. Translation coverage and provenance
+
+Official English labels are distinguished from model-produced English and Russian. Required coverage covers analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian. All machine outputs are marked unreviewed. Persistent memories make rebuilds offline and prevent repeated model calls.","## 28. Объем перевода и источники
+
+Официальные английские тексты отличаются от текстов, сгенерированных моделями, как на английском, так и на русском языках. Обязательный объем охватывает аналитические метки, примечания и методологию; полный текст в формате PDF/рабочая тетрадь доступен на армянском языке. Все результаты работы машинного перевода помечены как не прошедшие проверку. Постоянная память позволяет выполнять повторные сборки без подключения к сети и предотвращает многократные вызовы модели.",translategemma-12b-it,direct
+en,ru,4d5cf34e3c42b79199c47e3a096ad6593ae2beb0846160d3c51bf2c7d311af2e,"## 29. Quality checks
+
+`ERROR` blocks database replacement; `WARN` makes a source or translation problem visible. Extraction failures, download failures and cross-language numeric mismatches have separate checks.","## 29. Проверки качества
+
+Блоки с типом ошибки (`ERROR`) препятствуют замене базы данных; предупреждения (`WARN`) делают проблемы с источником или переводом заметными. Ошибки извлечения, загрузки и несовпадения числовых значений между разными языками имеют отдельные проверки.",translategemma-12b-it,direct
+en,ru,b72827ce16794d38646bcd9593cf6fdbc17b944c6ccf6876c6806c14670fd1fe,"## 3. Analytical coverage by dataset
+
+Counts show the number of stored observations, not necessarily the number of economically distinct indicators: comparison bases and language-independent editions can differ. Price and property observations come from their specialist schemas.","## 3. Анализ данных по наборам данных
+
+Показатели отражают количество сохраненных записей, а не обязательно количество экономически различных показателей: сравнительные базы и издания, независимые от языка, могут отличаться. Данные о ценах и характеристиках объектов поступают из специализированных схем.",translategemma-12b-it,direct
+en,ru,4227b6b8c2a97f71dacb358c452e9ea4f740a743dd69cc55ba186086c1329fca,"## 30. Trace an analytical value to its source
+
+The lineage view joins generic and specialist provenance. A generic value links to English and Armenian JSON representations; specialist values link to their original JSON/XML/XLSX records. URLs and checksums support direct verification.","## 30. Проследите за аналитическим значением до его источника.
+
+Вид ""происхождение"" объединяет общие и специализированные данные о происхождении. Общие значения связаны с английскими и армянскими представлениями в формате JSON; специализированные значения связаны с исходными записями в форматах JSON/XML/XLSX. URL-адреса и контрольные суммы позволяют выполнить прямую проверку.",translategemma-12b-it,direct
+en,ru,d06c6ef4c98bf6392cfb79a79aa1b6f02c0affba75e3cd470baa7477da058f8f,"## 31. Adapt the queries
+
+Change the search text, section identifier, series identifier or date range. Always inspect units, comparison bases and original labels. Use raw cells and PDF pages for documents whose layouts do not justify automatic time-series normalization.
+
+Run `make notebook` to execute all language versions or `make lab LANG=en` to open this notebook interactively.","## 31. Адаптируйте запросы
+
+Измените текст поиска, идентификатор раздела, идентификатор серии или диапазон дат. Всегда проверяйте единицы измерения, базы сравнения и исходные метки. Используйте необработанные ячейки и страницы PDF для документов, чья структура не позволяет применять автоматическую нормализацию временных рядов.
+
+Выполните команду `make notebook`, чтобы запустить все языковые версии, или `make lab LANG=en`, чтобы открыть эту тетрадь в интерактивном режиме.",translategemma-12b-it,direct
+en,ru,98dae801212c85853d276077ec645d7c59ec16a189022976bf7aeace0f81f67f,"## 4. Trilingual dataset and series search
+
+Use translated labels for discovery, but stable `dataset_id` and `series_id` fields for joins and programmatic filters. Null translations indicate a pending or non-Armenian source label and are visible rather than fabricated.","## 4. Многоязычный набор данных и поиск по сериям
+
+Используйте переведенные метки для поиска, но сохраняйте стабильные поля `dataset_id` (идентификатор набора данных) и `series_id` (идентификатор серии) для объединения данных и программных фильтров. Отсутствующие переводы указывают на то, что метка еще не переведена или является источником, отличным от армянского, и отображаются явно, а не создаются искусственно.",translategemma-12b-it,direct
+en,ru,18497f827247592f519cd59027d9aa5a1bd9f8ca3de54bf20d68d1c0af0b789b,"## 5. Long-run consumer inflation
+
+The specialist price table stores index values around 100. For year-over-year CPI, `value - 100` is the percentage change. Early high-inflation observations are retained without smoothing; the chart starts in 2000 to keep recent patterns readable.","## 5. Инфляция потребительских цен в долгосрочной перспективе
+
+Специализированная таблица цен содержит значения индекса, близкие к 100. Для годовой инфляции по индексу потребительских цен (CPI), `value - 100` представляет собой процентное изменение. Данные о периодах с высокой инфляцией сохраняются без сглаживания; график начинается в 2000 году, чтобы сохранить читаемость последних тенденций.",translategemma-12b-it,direct
+en,ru,b865eaa8358151f585b3d4a0b74193d3a70b6fd9c7642ea30546212e9f9634ca,"## 6. Latest inflation across COICOP divisions
+
+The 12 consumer-basket divisions are compared on the same year-over-year basis. Latest dates can differ by series, so the query retains each series' actual latest observation date.","## 6. Последние данные об инфляции по категориям потребительских товаров (COICOP)
+
+Сравнение проводится для всех 12 категорий потребительских товаров на основе годового прироста. Даты последних доступных данных могут различаться в зависимости от категории, поэтому запрос сохраняет фактическую дату последнего наблюдения для каждой категории.",translategemma-12b-it,direct
+en,ru,4d33eded7499e77b754483afb1f66abea98e6d445edf56c0d1712b532695358d,"## 7. Monthly CPI seasonality
+
+Each cell is CPI change from the previous month. This view reveals recurring calendar patterns but does not replace year-over-year inflation or the cumulative comparison bases.","Вот перевод на русский язык:
+
+## 7. Сезонность ежемесячного индекса потребительских цен (ИПЦ)
+
+Каждая ячейка представляет собой изменение ИПЦ по сравнению с предыдущим месяцем. Этот вид отображения позволяет выявить повторяющиеся календарные закономерности, но не заменяет сравнение с аналогичным периодом прошлого года или кумулятивное сравнение.",translategemma-12b-it,direct
+en,ru,c39eb757a0bfc21daa4f259702c2289e84ca407047389c05d84e48f75f538ff3,"## 8. Residential property price index
+
+Calculation type 22 is the base index with 2018 = 100, despite the source workbook's percent-style column labels. The database preserves this distinction explicitly.","## 8. Индекс цен на жилую недвижимость
+
+Тип расчета номер 22 является базовым индексом, где значение для 2018 года равно 100, несмотря на то, что в исходной рабочей книге используются метки столбцов в процентном формате. База данных явно сохраняет это различие.",translategemma-12b-it,direct
+en,ru,f07073a57b3229bf1105e2a99eada1eb4a4f7f1046a58e6f213ea83254539c9f,"## 9. Regional apartment price changes
+
+The latest year-over-year indices for apartment series show geographic differences. A common calculation basis is essential; base indices, quarterly changes and cumulative measures must not be mixed.","## 9. Изменения цен на квартиры по регионам
+
+Последние годовые индексы для квартир демонстрируют географические различия. Необходимо использовать единую основу для расчетов; базовые индексы, квартальные изменения и совокупные показатели не должны смешиваться.",translategemma-12b-it,direct
+en,ru,a40987a17c558d8f6418f648896592b3acfdbad70e89cccaa6e79101783bf6b2,"## Deliverables
+
+- `data/arm_cba_stats.duckdb` — consolidated database with generic CBA series and complete `price` and `property` schemas;
+- `data/raw/pages/` and `data/raw/files/` — archived HTML and original source files;
+- `data/catalog/` — recursive page/file manifests, checksums, download and extraction diagnostics;
+- `data/translations/` — persistent local TranslateGemma memory and optional terminology overrides;
+- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots;
+- `vendor/arm-cba-pricemon/` and `vendor/arm-cba-propmon/` — integrated source code, raw data and specialist databases;
+- `docs/en/`, `docs/hy/`, `docs/ru/` — localized documentation and executed Jupyter notebooks.","## Результаты
+
+- `data/arm_cba_stats.duckdb` – скомпилированная база данных, содержащая общие данные CBA и полные схемы для полей ""цена"" (`price`) и ""имущество"" (`property`);
+- `data/raw/pages/` и `data/raw/files/` – архивированные HTML-страницы и исходные файлы;
+- `data/catalog/` – манифесты страниц/файлов, расчетные суммы, диагностика успешной загрузки и блокировок;
+- `data/translations/` – локализованная версия памяти TranslateGemma и произвольные замены форматов;
+- `data/parquet/` и `data/arm_cba_stats.duckdb.zst` – проверенные копии для передачи;
+- `vendor/arm-cba-pricemon/` и `vendor/arm-cba-propmon/` – интегрированный исходный код, исходные данные и специализированная база данных.
+
+не определено;
+- `docs/en/`, `docs/hy/`, `docs/ru/` – локализованная документация и запущенные Jupyter-блокноты:
+
+учебники.",translategemma-12b-it,en_hy_ru
+en,ru,0f5e60cb075f4293054ec6674dcaea12dad48d5221f18b130a730aee7e95b423,"## Documentation
+
+[Sources](docs/en/sources.md) · [Database](docs/en/database.md) · [Data quality](docs/en/data_quality.md) · [Translations](docs/en/translations.md) · [Maintenance](docs/en/maintenance.md) · [Inventory](docs/en/inventory.md) · [Data dictionary](docs/data_dictionary.md)
+
+Data source: Central Bank of Armenia, <https://www.cba.am>. Some source pages attribute data to other official publishers. Source-data rights remain with the original publishers. No repository-code licence has been selected.","## Документация
+
+[Источники](docs/en/sources.md) · [База данных](docs/en/database.md) · [Качество данных](docs/en/data_quality.md) · [Переводы](docs/en/translations.md) · [Обслуживание](docs/en/maintenance.md) · [Инвентаризация](docs/en/inventory.md) · [Словарь данных](docs/data_dictionary.md)
+
+Источник данных: Центральный банк Армении, <https://www.cba.am>. На некоторых страницах источника указано, что данные предоставлены другими официальными издателями. Авторские права на исходные данные принадлежат первоначальным издателям. Лицензия для кода репозитория не выбрана.",translategemma-12b-it,direct
+en,ru,f0b1aee99edb42883f726fb857c1264475f0744b867389f5544d8c06b5303df5,"## Important caveats
+
+- Generic analytical observations come from complete JSON exports. Values retain their published units and are never implicitly rescaled. The generic schema does not infer a common unit or comparison basis from heterogeneous labels.
+- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`; they are not falsely coerced into one time-series model. Complete JSON exports supply the normalized generic series.
+- `period_date` uses the first day of the published year, month, quarter or exact date as a sorting key. The original `period_label` is always retained. Unparsed period labels remain available with a null date.
+- Price indices around 100 are not percentage changes; specialist price views provide derived changes. Property calculation modes and units must not be mixed.
+- Only documents linked from the recursively discovered statistics portal at collection time are included. Broken links and parser failures remain visible in `meta_file` and `meta_extraction`.
+- Official English labels are preserved in `en_official`. Other English and Russian outputs are machine-generated locally, marked unreviewed and cached. Required coverage is limited to analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian. Manual terminology belongs in `data/translations/overrides.csv`.","## Важные примечания
+
+- Общие аналитические наблюдения основаны на полных экспортах в формате JSON.
+
+Значения сохраняют единицы измерения, указанные при публикации, и никогда не приводятся к общему масштабу автоматически.
+
+Общая схема не пытается определить общую единицу измерения или основу для сравнения из разнородных заголовков.
+
+- Связанные публикации в форматах XLS/XLSX имеют различную структуру.
+
+Каждая ячейка, содержащая данные, сохраняется в поле `raw_xlsx_cell`; они не приводятся ошибочно к единой модели временного ряда.
+
+Полные экспорты в формате JSON предоставляют нормализованные общие ряды данных.
+
+- Поле `period_date` использует первый день опубликованного года, месяца, квартала или точную дату в качестве ключа сортировки.
+
+Исходный заголовок периода (`period_label`) всегда сохраняется.
+
+Необработанные метки периодов остаются доступными с нулевой датой.
+
+- Индексы цен, близкие к 100, не являются процентными изменениями; специализированные представления цен предоставляют вычисленные значения изменений.
+
+Режимы расчета и единицы измерения для объектов недвижимости должны быть согласованы и не смешиваться.
+
+- Включены только документы, на которые есть ссылки из статистического портала, обнаруженного рекурсивным способом во время сбора данных.
+
+Неработающие ссылки и ошибки парсинга остаются видимыми в файлах `meta_file` и `meta_extraction`.
+
+- Официальные английские метки сохраняются в разделе `en_official`.
+
+Другие англоязычные и русскоязычные результаты генерируются локально, отмечены как не прошедшие проверку и кэшируются.
+
+Необходимая информация охватывает только аналитические пояснения, примечания и методологию; полный текст в формате PDF или рабочая тетрадь по-прежнему доступны на армянском языке.
+
+Руководства по терминологии следует размещать в файле `data/translations/overrides.csv`.",translategemma-12b-it,direct
+en,ru,92ee64bd2ff9668287916d91e248e4b2c0f32f51fb47a8297e4604f810d565f6,"## Install and build
+
+Python 3.10+ is required. `make install` uses `uv` when available. The two legacy DOC files also require `antiword` on `PATH`; DOCX and all other formats use project Python dependencies. Translation uses only **`translategemma-12b-it`** through LM Studio's OpenAI-compatible API at `http://127.0.0.1:1234`; no external translation service is called.
+
+","## Установка и сборка
+
+Требуется Python 3.10 или более поздняя версия. Команда `make install` использует `uv`, если она доступна. Для обработки двух устаревших файлов формата DOC также требуется утилита `antiword`, находящаяся в переменной окружения `PATH`; файлы формата DOCX и все остальные форматы используют зависимости Python, определенные для проекта. Перевод осуществляется только через API, совместимый с OpenAI, предоставляемый LM Studio, используя модель **`translategemma-12b-it`** по адресу `http://127.0.0.1:1234`; никакие внешние сервисы перевода не используются.",translategemma-12b-it,direct
+en,ru,f3c976cac3be293e303b5b3fac3105ebb09df8bc4062c2d7092919dcbbbbc41f,"## Install and build
+
+Python 3.10+ is required. `make install` uses `uv` when available. The two legacy DOC files also require `antiword` on `PATH`; DOCX and all other formats use project Python dependencies. Translation uses only **`translategemma-12b-it`** through LM Studio's OpenAI-compatible API at `http://127.0.0.1:1234`; no external translation service is called.
+
+```bash
+make install
+lms server start
+lms load translategemma-12b-it --ttl 7200
+make all
+```","## Установка и сборка
+
+Требуется Python версии 3.10 или выше. Команда `make install` использует `uv`, если она доступна. Два устаревших файла формата DOC также требуют наличия утилиты `antiword` в переменной окружения `PATH`; файлы формата DOCX и все остальные форматы используют зависимости проекта Python. Для перевода используется только модель **`translategemma-12b-it`** через API, совместимый с OpenAI, от LM Studio, по адресу `http://127.0.0.1:1234`; никакие внешние сервисы перевода не используются.
+
+```bash
+make install
+lms server start
+lms load translategemma-12b-it --ttl 7200
+make all
+```",translategemma-12b-it,direct
+en,ru,184ed4aa6196dbcb0e4424c4ca81975b97fcf0fbedfa7cfaf24e9801f366ba3c,"## Jupyter notebooks
+
+- [English examples](docs/en/examples.ipynb)
+- [Հայերեն օրինակներ](docs/hy/examples.ipynb)
+- [Русские примеры](docs/ru/examples.ipynb)
+
+Each notebook contains read-only SQL, practical examples across the monetary, financial, external, real-sector, price and property datasets, source documents, translations and quality checks, with numerous tables and charts. Outputs are stored for direct reading. Run `make notebook` to reproduce all three.","## Блокноты Jupyter
+
+- [Примеры на английском языке](docs/en/examples.ipynb)
+- [Примеры на армянском языке](docs/hy/examples.ipynb)
+- [Примеры на русском языке](docs/ru/examples.ipynb)
+
+Каждый блокнот содержит только для чтения SQL-код, практические примеры, охватывающие различные наборы данных (денежные потоки, финансы, внешние данные, реальный сектор, цены и недвижимость), исходные документы, переводы и проверки качества, а также множество таблиц и графиков. Результаты сохраняются для непосредственного просмотра. Для воспроизведения всех трех блокнотов выполните команду `make notebook`.",translategemma-12b-it,direct
+en,ru,65a696d47bde5dffd769d8fb414eb63c7d815bfbce1726b55b240f9eb002a1b2,"## Main objects
+
+| Object | Contents |
+|---|---|
+| v_observation | Unified generic, price and property long-format observations |
+| observation / dim_series / dim_dataset | Normalized generic CBA exports and trilingual dimensions |
+| price.* | Complete specialist price-statistics tables imported from arm-cba-pricemon |
+| property.* | Complete specialist residential-property tables imported from arm-cba-propmon |
+| meta_page / meta_file / meta_extraction | Source inventory, checksums and explicit parser outcomes |
+| raw_xlsx_cell / raw_pdf_page / raw_document_text | Lossless workbook cells and complete extracted PDF/DOC/DOCX text |
+| observation_source / v_observation_lineage | Value-level source provenance |
+| source_text / translation / pdf_text_unit | Armenian sources, official English context and local English/Russian translations |
+| qc_summary | Build-time completeness, integrity and translation checks |","## Основные объекты
+
+| Объект | Содержимое |
+|---|---|
+| v_observation | Унифицированные, общие данные наблюдений в длинном формате, включающие цены и характеристики объектов. |
+| observation / dim_series / dim_dataset | Нормализованные общие экспорты данных CBA и многоязычные справочники. |
+| price.* | Полные специализированные таблицы со статистикой цен, импортированные из системы arm-cba-pricemon. |
+| property.* | Полные специализированные таблицы с данными о жилой недвижимости, импортированные из системы arm-cba-propmon. |
+| meta_page / meta_file / meta_extraction | Инвентаризация исходных данных, контрольные суммы и результаты работы парсеров. |
+| raw_xlsx_cell / raw_pdf_page / raw_document_text | Ячейки электронных таблиц без потерь качества и полный текст, извлеченный из файлов PDF/DOC/DOCX. |
+| observation_source / v_observation_lineage | Информация об источнике данных на уровне значений. |
+
+| исходный_текст / перевод / текстовая_единица_pdf | Армянские источники, официальный английский контекст и местные англо-русские переводы |
+| краткое_описание_проверки | Проверки полноты, целостности и качества перевода во время сборки. |",translategemma-12b-it,direct_retry
+en,ru,7bfd5d7858d90df2d132f6dfd5344a6d20f0a5af0fe0b0e44c1396798207e67d,"## Query
+
+",## Запрос,translategemma-12b-it,direct
+en,ru,ae10a876226f611b3b3a3cb126cf23fcf0cc4caa905b1f90f513202195d58d1a,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 471175 |
+| Generic | 455976 |
+| Series | 4143 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 18446 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Краткая сводка данных
+
+| Показатель | Значение |
+|---|---|
+| Страницы | 352 |
+| Файлы | 467 |
+| Экспорты | 256 |
+| Документы | 211 |
+| Записи | 471175 |
+| Общие записи | 455976 |
+| Серии | 4143 |
+| Ячейки | 2282448 |
+| Страницы PDF | 2468 |
+| Единицы текста (Word) | 963 |
+| Переводы | 18446 |
+
+Каждая страница и файл имеет уникальный идентификатор, исходный URL-адрес, временную метку получения, локальный путь и хеш SHA-256 (если доступно).
+
+Таблица `meta_file_page` содержит информацию о каждой странице, связанной с документом.
+
+Файлы `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` и `integrations.json` являются машиночитаемыми манифестами.
+
+В коллекцию включены полные экспорты в форматах XLSX, JSON и XML, где это возможно, а также ссылки на устаревшие публикации в форматах XLS, XLSX, PDF, DOC и DOCX.
+
+Исходные данные сохраняются даже в тех случаях, когда парсер не может интерпретировать устаревший или поврежденный файл.
+
+Ошибки никогда не игнорируются.
+
+Когда прямая ссылка на `PRESS_RELEASE_2025Q2.pdf` перестала работать, идентичная публикация была получена из официального архива `old.cba.am`; поле `requested_url` сохраняет исходный адрес веб-сайта.
+
+Два конечных пункта для XLSX в разделе 108 по-прежнему вызывают ошибки HTTP 500 на стороне сервера, но данные JSON и XML для них собираются.",translategemma-12b-it,direct
+en,ru,8e125d19546698c67e1b1b7f31f4da48d329edb0a017feda222b401a84cfde88,"Analytical accounts of the CBA, monthly","Аналитические отчеты о деятельности Центрального Банка, ежемесячно.",translategemma-12b-it,direct
+en,ru,abbea274f37597ceb45b117d193bae7095e4c44bb98ccebe8f676bc9527daa40,Armenian title,Армянский заголовок.,translategemma-12b-it,direct
+en,ru,d15b1ab2a52d31fb67df898afbfa89a1cb20d4f847b51d76f2d01d436a39a2f7,Banking-system balance indicators,Индикаторы финансовой устойчивости банковской системы.,translategemma-12b-it,direct
+en,ru,d301ade9f0d2408acf2e90c86f5029777a7d105d13615f2c8c954a374b96f88c,CBA financial-market interest rates,CBA процентные ставки на финансовом рынке.,translategemma-12b-it,direct
+en,ru,fabf697993c955d88bce23cae5af6828553b28674088b56c0e8e21b4cb474bdc,"CPI, year-over-year change (%)","Индекс потребительских цен, изменение в годовом исчислении (%).",translategemma-12b-it,direct
+en,ru,424cc49850bcf6c80f439cd557516ea05e2209b7dbc3ec6413c2a61818eb7257,Central Bank statistics,Статистические данные Центрального банка.,translategemma-12b-it,direct
+en,ru,485371ce13b83e8a5b064c5512e0056f6e32f4bd6c1af07ad38b07d6b8e786eb,Commercial bank deposits by sector,Вклады в коммерческих банках по отраслям.,translategemma-12b-it,direct
+en,ru,bbdaa8b61dd6c8b964e7f818cb016350226c9dc648d171e4fe6a328df1d59377,Commercial bank loans by sector,Кредиты коммерческих банков по отраслям.,translategemma-12b-it,direct
+en,ru,45398d4d383b6141df5c65cc712f874da8c33b3109e866ff428f8eeb95bc4069,Current and capital accounts,Текущие и финансовые счета.,translategemma-12b-it,direct
+en,ru,8176e8df8d8d55f02e48fc6134f25116ee30d0b2f05f3bac386ad3880dac979a,Dataset ID,Идентификатор набора данных.,translategemma-12b-it,direct
+en,ru,24b581f57cbd4f7736577047a0d0c527e52c081c0d7e0b2588a1521de39aa84f,Effective exchange rates,Эффективные обменные курсы.,translategemma-12b-it,direct
+en,ru,56fab3673b103c5653711638229458ea35c3f70e2d0f492c650a5579f194961e,English title,Английский заголовок.,translategemma-12b-it,direct
+en,ru,040dcadcfa6ab142b84702dfbe9c08bd21f54c53b73103bcde77588fb016080e,Export and import of goods,Экспорт и импорт товаров.,translategemma-12b-it,direct
+en,ru,2b27ef60fea662b8e72ef5c6553c92e46f2735f16f1932456742911946eb1684,File ID,Идентификатор файла.,translategemma-12b-it,direct
+en,ru,a151ceb1711aad529a7704248f03333990022ebbfa07a7f04c004d70c167919f,First,Первый.,translategemma-12b-it,direct
+en,ru,a8b6e4adb65d7c16120f808f371f4bf9fe7b59ec527d3e37bc668e15fb8ac633,Gross external debt positions,Общий объем внешнего долга.,translategemma-12b-it,direct
+en,ru,221b5d93b743e8f3d2397b6c72f488b75eca13f321a7e034ca5e78d4cbf926b2,International investment position,Международное инвестиционное положение.,translategemma-12b-it,direct
+en,ru,34b5f9327457bf5a4077ef3aa78beec4f24104c8a8032185881c20622a215c5d,International reserves,Международные резервы.,translategemma-12b-it,direct
+en,ru,f5387f9bb6ed70315a77fdcb9335facc27a9bf241f35955bd2755c55e0c016c7,Kind,Доброжелательный.,translategemma-12b-it,direct
+en,ru,a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1,Language,Язык.,translategemma-12b-it,direct
+en,ru,eb970eb0951c6cdeac1ec0cc723fc91e30b0c26ee6f3b5ee0e574db7f487dc55,Last,Последний.,translategemma-12b-it,direct
+en,ru,d7d07c3cda882bf8e93939502176a270428afb7400a1df73c0e3ad1e16dc2703,Monetary aggregates,Денежные агрегаты.,translategemma-12b-it,direct
+en,ru,f87558869bcf88160fa9759243c01390751a4a5ae7ae28ebf760a4c416351bac,Observations,Наблюдения.,translategemma-12b-it,direct
+en,ru,59871d62ecde9eeb88ca08ef3da3ce7d8ff31512584c87c5639215a6ad74f1b3,Personal remittance inflows,"Личные денежные переводы, поступающие в страну.",translategemma-12b-it,direct
+en,ru,96b1a32d00b7c2d158d13208859a71848afae9dd943a39250b50fb1834f51019,"Residential property price index, 2018=100","Индекс цен на жилую недвижимость, базовый год – 2018 = 100.",translategemma-12b-it,direct
+en,ru,b7a26cf66cf7c9ccdc555e9715053a15729fa4ab0bf172de9cb883d466efb2d6,Russian title,Русский заголовок,translategemma-12b-it,direct
+en,ru,dfca5da56b8cdb627309e2aa5a45e17b0e3e3e09e729209216b4fb0684ad8bae,Section,Раздел.,translategemma-12b-it,direct
