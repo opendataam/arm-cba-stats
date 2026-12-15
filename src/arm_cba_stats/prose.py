@@ -114,7 +114,7 @@ class ProseTranslator:
             stripped = block.strip()
             if stripped.startswith(("Դուք պրոֆեսիոնալ", "Պիտանի է", "Համոզվեք, որ միայն թարգմանությունը", "You are a professional",
                                     "Produce only", "Вы профессиональный", "Допустим только сам перевод", "Прошу перевести",
-                                    "Вот перевод")):
+                                    "Вот перевод", "Только перевод")):
                 continue
             cleaned_blocks.append(block)
         translated = "\n\n".join(cleaned_blocks)

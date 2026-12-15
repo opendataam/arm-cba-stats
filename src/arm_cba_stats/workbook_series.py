@@ -53,7 +53,8 @@ class Table:
     en_file: str                     # exact original file names of the English and Armenian workbooks
     hy_file: str
     sheet: int
-    layout: str                      # "rows": periods down a column; "columns": periods across a row
+    layout: str                      # "rows": periods down a column; "columns": periods across a row;
+                                     # "blocks": one stacked block per period (monthly volume-and-rate tables)
     frequency: str
     measure: str
     unit: str | None                 # None: per-column currency units (exchange rates)
@@ -118,6 +119,12 @@ TABLES = [
           measure="value", unit="percent", strip_footnotes=True,
           en=Layout(first=4, period_row=3), hy=Layout(first=5, period_row=4, year_row=3),
           levels=(r"^(amd|fx)$",), leaf_pattern=r"^(non financial corporations|households)$"),
+    Table(key="deposit_and_lending_volumes_rates", section=221, en_file="14_Deposit_and_lending_rates_eng.xlsx",
+          hy_file="14_Deposit_and_lending_rates_arm.xlsx", sheet=1, layout="blocks", frequency="monthly",
+          measure="value", unit=None, en=Layout(first=3, period_col=2, label_col=1, first_col=2),
+          hy=Layout(first=3, period_col=2, label_col=1, first_col=2), unit_text=r"\(thousand units\)",
+          levels=(r"^(loans|deposits)$", r"^(non financial corporations|households)$"),
+          leaf_pattern=r"^(amd|usd|eur)$"),
     *_gdp("gdp_production", 28, "GDPprod.a.Eng NACE 2_2008.xls", "GDPprod.a.Arm NACE 2_2008.xls", False),
     *_gdp("gdp_production", 28, "GDPprod.q.Eng.NACE_2008.xlsx", "GDPprod.q.Arm.NACE_2008.xlsx", True),
     *_gdp("gdp_expenditure", 297, "GDPexp.a.Eng_2008.xlsx", "GDPexp.a.Arm_2008.xlsx", False),
@@ -131,6 +138,7 @@ class Series:
     path: list
     code: str | None = None
     unit: str | None = None
+    measure: str | None = None       # overrides Table.measure (block tables mix volumes and rate statistics)
     values: dict = field(default_factory=dict)  # period end date -> (value, raw period, cell reference)
 
     @property
@@ -368,6 +376,116 @@ def columns_table(grid: Grid, layout: Layout, table: Table, periods: dict, roles
     return series, roles
 
 
+# Column offsets inside one maturity group of a block table: volume, then rate statistics.
+BLOCK_STATS = (
+    ("value", "volume", "sum", None),
+    ("minimum", "minimum rate", "%", "min"),
+    ("weighted_average", "weighted average rate", None, "aver"),
+    ("maximum", "maximum rate", None, "max"),
+    ("standard_deviation", "rate standard deviation", None, "stdev"),
+)
+BLOCK_UNITS = {"amd": "thousand_amd", "usd": "thousand_usd", "eur": "thousand_eur"}
+
+
+def block_starts(grid: Grid, layout: Layout, table: Table) -> list[tuple[int, date, str]]:
+    """Rows that hold only a period in layout.period_col: the first row of every block."""
+    parse = PeriodParser(table.frequency)
+    starts = []
+    for row in range(layout.first, grid.max_row + 1):
+        if grid.text(row, layout.label_col):
+            continue
+        text, value, _ = grid.raw(row, layout.period_col)
+        if (text is None and value is None) or any(
+                grid.number(row, col) is not None for col in range(layout.period_col + 1, grid.max_col + 1)):
+            continue
+        parsed = parse(text, value)
+        if parsed is not None:
+            starts.append((row, parsed, text if text is not None else f"{value:g}"))
+    return starts
+
+
+def blocks_table(grid: Grid, layout: Layout, table: Table, english: bool, roles: list | None):
+    """One block per period: a period row, a maturity row, two statistic rows, then labelled data rows.
+
+    Series are keyed by their position in the block structure (labelled row, maturity group, statistic), and
+    labelled with the texts of the first block. Later blocks may spell or encode labels differently: one block of
+    the Armenian workbook stores its row labels in legacy ArmSCII-8 encoding.
+    """
+    starts = block_starts(grid, layout, table)
+    if not starts:
+        raise ValueError("No period blocks found")
+    ends = [row for row, _, _ in starts[1:]] + [grid.max_row + 1]
+    series = {}
+    names = None
+    for (start, period_date, raw_period), end in zip(starts, ends, strict=True):
+        maturity_row = next((row for row in range(start + 1, end) if grid.text(row, layout.first_col)), None)
+        if maturity_row is None:
+            raise ValueError(f"Block at row {start} has no maturity header")
+        stat_rows = (maturity_row + 1, maturity_row + 2)
+        groups = [col for col in range(layout.first_col, grid.max_col + 1) if grid.text(maturity_row, col)]
+        maturities = [clean_label(grid.text(maturity_row, col), table) for col in groups]
+        if english:
+            for col in groups:
+                found = [(grid.text(stat_rows[0], col + offset) or "").casefold() if top else
+                         (grid.text(stat_rows[1], col + offset) or "").casefold()
+                         for offset, (_, _, top, _) in enumerate(BLOCK_STATS)]
+                expected = [top or bottom for _, _, top, bottom in BLOCK_STATS]
+                if found != expected:
+                    raise ValueError(f"Block at row {start}: unexpected statistic headers {found}")
+            if names is not None and maturities != names["maturities"]:
+                raise ValueError(f"Block at row {start}: maturities {maturities} differ from the first block")
+        rows = []
+        for row in range(stat_rows[1] + 1, end):
+            label = clean_label(grid.text(row, layout.label_col), table)
+            if not label or label.startswith(("*", "(")):
+                continue
+            has_values = any(grid.number(row, col) is not None for col in range(layout.first_col, grid.max_col + 1))
+            rows.append((row, label, has_values))
+        if roles is None:
+            roles = classify(rows, table)
+        elif len(roles) != len(rows):
+            raise ValueError(f"Block at row {start} has {len(rows)} labelled rows, expected {len(roles)}")
+        if len(groups) != len((names or {"groups": groups})["groups"]):
+            raise ValueError(f"Block at row {start} has {len(groups)} maturity groups")
+        if names is None:
+            # Label texts of the first block name every series of the table.
+            paths, stack = {}, []
+            for index, ((_, label, _), role) in enumerate(zip(rows, roles, strict=True)):
+                if role[0] == "group":
+                    stack = stack[:role[1]] + [label]
+                elif role[0] == "child":
+                    paths[index] = (*stack, label)
+            statistics = [english_label if english else (clean_label(grid.text(stat_rows[1], groups[0] + offset), table)
+                                                         or clean_label(grid.text(stat_rows[0], groups[0] + offset), table))
+                          for offset, (_, english_label, _, _) in enumerate(BLOCK_STATS)]
+            names = {"paths": paths, "maturities": maturities, "groups": groups, "statistics": statistics}
+        for index, (row, _, _) in enumerate(rows):
+            if index not in names["paths"]:
+                continue
+            path = names["paths"][index]
+            currency = series_meta.normalize(path[-1])
+            for group_index, group in enumerate(groups):
+                volume = grid.number(row, group)
+                for offset, (measure, _, _, _) in enumerate(BLOCK_STATS):
+                    col = group + offset
+                    value = grid.number(row, col)
+                    if value is None or (offset and not volume):
+                        continue  # rates without any volume in the month are not observations
+                    key = (index, group_index, offset)
+                    item = series.get(key)
+                    if item is None:
+                        label = [*path, names["maturities"][group_index], names["statistics"][offset]]
+                        item = Series(position=len(series) + 1, path=label, measure=measure,
+                                      unit=BLOCK_UNITS.get(currency) if offset == 0 else
+                                      "percentage_point" if measure == "standard_deviation" else "percent")
+                        series[key] = item
+                    item.values[period_date] = (value, raw_period, cell_ref(row, col))
+    ordered = [series[key] for key in sorted(series)]
+    for position, item in enumerate(ordered, 1):
+        item.position = position
+    return ordered, roles
+
+
 # ------------------------------------------------------------------------------------------- matching
 
 
@@ -379,17 +497,26 @@ def match_armenian(english: list[Series], armenian: list[Series]) -> dict[int, S
     """Pair series by equal values over common periods, in source order for ties."""
     pairs = {}
     used = set()
+
+    def score(item: Series, candidate: Series) -> float:
+        common = item.values.keys() & candidate.values.keys()
+        if not common:
+            return 0.0
+        return sum(equal(item.values[key][0], candidate.values[key][0]) for key in common) / len(common)
+
     for index, item in enumerate(english):
+        # Both lists follow the source order, so the series at the same index is checked first.
+        if index < len(armenian) and index not in used and score(item, armenian[index]) >= 0.95:
+            pairs[index] = armenian[index]
+            used.add(index)
+            continue
         best, best_score = None, 0.0
         for candidate_index, candidate in enumerate(armenian):
             if candidate_index in used:
                 continue
-            common = item.values.keys() & candidate.values.keys()
-            if not common:
-                continue
-            score = sum(equal(item.values[key][0], candidate.values[key][0]) for key in common) / len(common)
-            if score > best_score + 1e-12:
-                best, best_score = candidate_index, score
+            candidate_score = score(item, candidate)
+            if candidate_score > best_score + 1e-12:
+                best, best_score = candidate_index, candidate_score
         if best is not None and best_score >= 0.95:
             pairs[index] = armenian[best]
             used.add(best)
@@ -432,7 +559,11 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
     hy_grid = load_grid(connection, hy_file["file_id"], table.sheet) if hy_file else None
     hy_series = []
     unparsed = 0
-    if table.layout == "rows":
+    if table.layout == "blocks":
+        en_series, roles = blocks_table(en_grid, table.en, table, True, None)
+        if hy_grid is not None:
+            hy_series, _ = blocks_table(hy_grid, table.hy, table, False, roles)
+    elif table.layout == "rows":
         en_series, unparsed = rows_table(en_grid, table.en, table, True)
         if hy_grid is not None:
             hy_series, _ = rows_table(hy_grid, table.hy, table, False)
@@ -461,14 +592,17 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         label_hy = armenian.label if armenian else None
         identity = series_meta.normalize(item.label)
         occurrences[identity] = occurrences.get(identity, 0) + 1
-        series_id = series_meta.series_id(table.section, table.frequency, table.measure, table.key, item.label,
-                                          occurrences[identity])
+        series_id = series_meta.series_id(table.section, table.frequency, item.measure or table.measure, table.key,
+                                          item.label, occurrences[identity])
         text_id = parser.register_text("series_label", f"workbook/{table.key}/{item.position}", label_hy, item.label)
         unit = item.unit or table.unit
-        position = f"column {cell_ref(1, item.position)[:-1]}" if table.layout == "rows" else f"row {item.position}"
+        measure = item.measure or table.measure
+        position = (f"column {cell_ref(1, item.position)[:-1]}" if table.layout == "rows"
+                    else f"series {item.position} of the period blocks" if table.layout == "blocks"
+                    else f"row {item.position}")
         new_series.append({
             "series_id": series_id, "dataset_id": dataset_id, "source_kind": "workbook",
-            "source_file_id": en_file["file_id"], "frequency": table.frequency, "measure_code": table.measure,
+            "source_file_id": en_file["file_id"], "frequency": table.frequency, "measure_code": measure,
             "unit_code": unit, "unit_basis": "label",
             "unit_note": f"Stated in workbook {en_file['original_filename']}, sheet '{en_sheet}'",
             "table_index": table.sheet, "row_index": item.position,

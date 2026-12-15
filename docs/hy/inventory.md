@@ -116,7 +116,7 @@
 | cba_215 | 215 | The number of resident individuals (including individual entrepreneurs) who have received loans from Armenian banks and credit organizations, according to the data from the credit registry of the Central Bank of Armenia | ՀՀ բանկերից և վարկային կազմակերպություններից վարկեր ստացած ռեզիդենտ ֆիզիկական անձանց (այդ թվում անհատ ձեռնարկատերերի) քանակներ՝ ըստ ՀՀ ԿԲ վարկային ռեգիստրի տվյալների | Количество резидентов-физических лиц (включая индивидуальных предпринимателей), получивших кредиты от банков и кредитных организаций Республики Армения, согласно данным Кредитного реестра ЦБ РА. | 0 | — | — |
 | cba_217 | 217 | Financial Market Interest Rates | Ֆինանսական շուկայի տոկոսադրույքներ | Процентные ставки на финансовом рынке | 0 | — | — |
 | cba_219 | 219 | Interest rates of the CBA operations in financial markets | Ֆինանսական շուկայում ՀՀ ԿԲ գործառնությունների տոկոսադրույքներ | Процентные ставки по операциям Центрального банка Республики Армения на финансовом рынке | 438 | 2004-03-08 | 2026-11-03 |
-| cba_221 | 221 | Financial market interest rates (monthly) | Ֆինանսական շուկայի տոկոսադրույքները (ամսական) | Процентные ставки на финансовых рынках (ежемесячно) | 16758 | 2000-01-31 | 2026-10-31 |
+| cba_221 | 221 | Financial market interest rates (monthly) | Ֆինանսական շուկայի տոկոսադրույքները (ամսական) | Процентные ставки на финансовых рынках (ежемесячно) | 63282 | 2000-01-31 | 2026-10-31 |
 | cba_223 | 223 | International reserves and foreign currency liquidity data | Միջազգային պահուստների և արտարժույթային իրացվելիության ստանդարտ աղյուսակ | Стандартная таблица международных резервов и валютной ликвидности | 0 | — | — |
 | cba_225 | 225 | Real Sector | Իրական հատված | Реальный сектор экономики | 0 | — | — |
 | cba_227 | 227 | Average and end of period exchange rates of several foreign currencies against AMD | Դրամի նկատմամբ որոշ արժույթների միջին և ժամանակահատվածի վերջի դրությամբ փոխարժեքներ | Средние и конечные курсы обмена некоторых валют к армянскому драму | 5792 | 1999-01-31 | 2026-11-30 |
@@ -653,19 +653,19 @@
 | cross_language_value_mismatch | WARN | 5 values differing by more than 1e-8 |
 | duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
-| edge_zero_observations | WARN | 26213 leading zeros, 24753 trailing zeros and 36621 values of all-zero series flagged in observation.value_status |
+| edge_zero_observations | WARN | 26373 leading zeros, 24849 trailing zeros and 36630 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 425277 canonical observations |
-| generic_series | OK | 3623 series in 45 datasets |
+| generic_observations | OK | 471801 canonical observations |
+| generic_series | OK | 4103 series in 45 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
-| generic_series_units | OK | 0 generic series without unit and scale; 871 from source labels, 2518 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
+| generic_series_units | OK | 0 generic series without unit and scale; 1351 from source labels, 2518 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
 | integrated_project_qc | OK | 2 vendored source databases verified with no ERROR quality checks |
 | integrated_property_observations | OK | 1940 observations imported from arm-cba-propmon |
 | raw_pdf_pages | OK | 2468 extracted PDF pages |
 | raw_word_documents | OK | 963 extracted DOC/DOCX text units |
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
-| source_cell_lineage | OK | 850554 generic value-level source links |
+| source_cell_lineage | OK | 943595 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
@@ -674,4 +674,4 @@
 | unknown_unit_codes | OK | 0 unit codes used in v_observation but missing from dim_unit |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
-| workbook_tables | OK | 24 of 24 declared workbook tables normalized into 358 series; 358 matched to Armenian workbooks |
+| workbook_tables | OK | 25 of 25 declared workbook tables normalized into 838 series; 838 matched to Armenian workbooks |

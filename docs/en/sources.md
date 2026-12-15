@@ -10,13 +10,13 @@ The root source is the [CBA statistics portal](https://www.cba.am/en/statistics)
 | Files | 467 |
 | Exports | 256 |
 | Documents | 211 |
-| Observations | 440476 |
-| Generic | 425277 |
-| Series | 3748 |
+| Observations | 487000 |
+| Generic | 471801 |
+| Series | 4228 |
 | Cells | 2282448 |
 | Pdf Pages | 2468 |
 | Word Units | 963 |
-| Translations | 18072 |
+| Translations | 18553 |
 
 Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
 

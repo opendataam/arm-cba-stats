@@ -27,6 +27,7 @@ MEASURE_ABBR = {
     "value": "val", "weight": "wgt", "base_index": "idx", "same_period_previous_year_cumulative": "yoyc",
     # Measures of workbook tables (workbook_series.py).
     "end_of_period": "eop", "period_average": "avg", "share_of_total": "shr", "same_period_previous_year": "yoy",
+    "minimum": "min", "weighted_average": "wav", "maximum": "max", "standard_deviation": "std",
 }
 CHANGE_MEASURES = {"same_period_previous_year_cumulative"}
 
@@ -38,11 +39,13 @@ UNITS = {
     "billion_amd": ("AMD", 1e9, "monetary_amount", "մլրդ ՀՀ դրամ", "Billion Armenian dram", "млрд армянских драмов"),
     "usd": ("USD", 1.0, "monetary_amount", "ԱՄՆ դոլար", "US dollar", "доллар США"),
     "thousand_usd": ("USD", 1e3, "monetary_amount", "հազար ԱՄՆ դոլար", "Thousand US dollars", "тыс. долларов США"),
+    "thousand_eur": ("EUR", 1e3, "monetary_amount", "հազար եվրո", "Thousand euro", "тыс. евро"),
     "million_usd": ("USD", 1e6, "monetary_amount", "մլն ԱՄՆ դոլար", "Million US dollars", "млн долларов США"),
     "amd_per_usd": ("AMD/USD", 1.0, "exchange_rate", "ՀՀ դրամ / ԱՄՆ դոլար", "Armenian dram per US dollar",
                     "армянских драмов за доллар США"),
     "percent": ("%", 1.0, "percentage", "տոկոս", "Percent", "процент"),
     "percent_change": ("%", 1.0, "percentage_change", "տոկոսային փոփոխություն", "Percent change", "изменение, %"),
+    "percentage_point": ("p.p.", 1.0, "percentage_point", "տոկոսային կետ", "Percentage point", "процентный пункт"),
     "index_2010_100": ("index", 1.0, "index_level", "ինդեքս, 2010 = 100", "Index, 2010 = 100", "индекс, 2010 = 100"),
     "index_2015_100": ("index", 1.0, "index_level", "ինդեքս, 2015 = 100", "Index, 2015 = 100", "индекс, 2015 = 100"),
     "piece": ("piece", 1.0, "count", "հատ", "Number", "штук"),
