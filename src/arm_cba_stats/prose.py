@@ -112,7 +112,9 @@ class ProseTranslator:
         cleaned_blocks = []
         for block in re.split(r"\n\s*\n", translated):
             stripped = block.strip()
-            if stripped.startswith(("Դուք պրոֆեսիոնալ", "Պիտանի է", "You are a professional", "Produce only", "Вы профессиональный", "Допустим только сам перевод", "Прошу перевести")):
+            if stripped.startswith(("Դուք պրոֆեսիոնալ", "Պիտանի է", "Համոզվեք, որ միայն թարգմանությունը", "You are a professional",
+                                    "Produce only", "Вы профессиональный", "Допустим только сам перевод", "Прошу перевести",
+                                    "Вот перевод")):
                 continue
             cleaned_blocks.append(block)
         translated = "\n\n".join(cleaned_blocks)
@@ -133,6 +135,9 @@ class ProseTranslator:
                 technical = re.fullmatch(r"#{1,6}\s*`?[a-z][a-z0-9_]*`?", source_lines[0])
                 if technical:
                     translated_lines[0] = source_lines[0]
+                elif not first.lstrip().startswith("#"):
+                    # The model dropped the heading line: restore it instead of promoting body text.
+                    translated_lines[0:0] = [self.translate(source_lines[0], target_lang), ""]
                 elif missing_script:
                     translated_lines[0] = self.translate(source_lines[0], target_lang)
                 translated = "\n".join(translated_lines)

@@ -79,6 +79,14 @@ def sanitize_translation(value, target_lang: str, preserve_format: bool = False)
         for source, target in latin.items():
             result = re.sub(rf"(?<=\d[-–—]){source}", target, result)
             result = re.sub(rf"(?<=\d[-–—]){source.lower()}", target.lower(), result)
+    if target_lang == "ru":
+        # TranslateGemma often renders the Armenian dram as a "drachma".
+        result = re.sub(r"(?<![А-Яа-яЁё])([Дд])рахм", r"\1рам", result)
+        stripped = result.strip()
+        if (not preserve_format and len(stripped) <= 150 and stripped.endswith(".") and not stripped.endswith("..")
+                and ". " not in stripped and "\n" not in stripped):
+            # Labels and titles are not sentences: drop the period the model appends.
+            result = stripped[:-1]
     return result.strip() if preserve_format else clean_text(result)
 
 
