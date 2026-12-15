@@ -152,7 +152,7 @@
 | cba_301 | 301 | Guaranteed Attracted Funds Of the RA Banking System | ՀՀ բանկային համակարգի երաշխավորված ներգրավված միջոցներ | Гарантированные привлеченные средства банковской системы Республики Армения | 0 | — | — |
 | cba_303 | 303 | Monthly transfers received from abroad in the name of individuals through RA banks and made abroad by individuals from RA | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրներից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված ամսական փոխանցումներ | Ежемесячные переводы физических лиц из-за рубежа и в Республику Армения, осуществляемые через банки | 0 | — | — |
 | cba_306 | 306 | RA Banking System Capital adequacy and liqudity normativs | ՀՀ բանկային համակարգի կապիտալի համարժեքության և իրացվելիության նորմատիվները | Нормативы эквивалентности и ликвидности капитала банковской системы Армении | 0 | — | — |
-| cba_307 | 307 | Gross Domestic Product, according to the methodology of system of national accounts (SNA 1993) | Համախառն ներքին արդյունք (Աղբյուրը` ՀՀ Վիճակագրական Կոմիտե), ըստ Ազգային հաշիվների համակարգ 1993թ. ձեռնարկի մեթոդաբանության | Валовой внутренний продукт (ВВП) (Источник: Статистический комитет Армении), согласно системе национальных счетов, методологии руководства 1993 года | 0 | — | — |
+| cba_307 | 307 | Gross Domestic Product, according to the methodology of system of national accounts (SNA 1993) | Համախառն ներքին արդյունք (Աղբյուրը` ՀՀ Վիճակագրական Կոմիտե), ըստ Ազգային հաշիվների համակարգ 1993թ. ձեռնարկի մեթոդաբանության | Валовой внутренний продукт (ВВП) (Источник: Статистический комитет Армении), согласно системе национальных счетов, методологии руководства 1993 года | 11557 | 2000-03-31 | 2014-12-31 |
 | cba_309 | 309 | Money Transfers | Դրամական փոխանցումներ | Денежные переводы | 0 | — | — |
 | cba_313 | 313 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by currencies | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ արժույթների | Входящие и исходящие денежные переводы физических лиц через банки Армении, осуществляемые из-за рубежа и наоборот, с разбивкой по валютам | 0 | — | — |
 | cba_315 | 315 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by quantities | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումների քանակներ ըստ երկրների | Объемы денежных переводов физических лиц из-за рубежа в Республику Армения и из Республики Армения за границу, осуществленные через банки, по странам | 0 | — | — |
@@ -653,19 +653,19 @@
 | cross_language_value_mismatch | WARN | 5 values differing by more than 1e-8 |
 | duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
-| edge_zero_observations | WARN | 26373 leading zeros, 24849 trailing zeros and 36630 values of all-zero series flagged in observation.value_status |
+| edge_zero_observations | WARN | 26389 leading zeros, 24849 trailing zeros and 36630 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 471801 canonical observations |
-| generic_series | OK | 4103 series in 45 datasets |
+| generic_observations | OK | 483358 canonical observations |
+| generic_series | OK | 4974 series in 46 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
-| generic_series_units | OK | 0 generic series without unit and scale; 1351 from source labels, 2518 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
+| generic_series_units | OK | 0 generic series without unit and scale; 2222 from source labels, 2518 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
 | integrated_project_qc | OK | 2 vendored source databases verified with no ERROR quality checks |
 | integrated_property_observations | OK | 1940 observations imported from arm-cba-propmon |
 | raw_pdf_pages | OK | 2468 extracted PDF pages |
 | raw_word_documents | OK | 963 extracted DOC/DOCX text units |
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
-| source_cell_lineage | OK | 943595 generic value-level source links |
+| source_cell_lineage | OK | 966709 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
@@ -674,4 +674,4 @@
 | unknown_unit_codes | OK | 0 unit codes used in v_observation but missing from dim_unit |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
-| workbook_tables | OK | 25 of 25 declared workbook tables normalized into 838 series; 838 matched to Armenian workbooks |
+| workbook_tables | OK | 52 of 52 declared workbook tables normalized into 1709 series; 1709 matched to Armenian workbooks |

@@ -16,6 +16,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from itertools import pairwise
 
 from . import series_meta
 from .parser import number, period
@@ -54,7 +55,8 @@ class Table:
     hy_file: str
     sheet: int
     layout: str                      # "rows": periods down a column; "columns": periods across a row;
-                                     # "blocks": one stacked block per period (monthly volume-and-rate tables)
+                                     # "blocks": one stacked block per period (monthly volume-and-rate tables);
+                                     # "grouped": a group of component columns per period (GDP income approach)
     frequency: str
     measure: str
     unit: str | None                 # None: per-column currency units (exchange rates)
@@ -74,7 +76,8 @@ def _rows(key, en_file, hy_file, header, first, hy_header=None, hy_first=None, *
                  hy=Layout(first=hy_first or first, header_rows=hy_header or header), **kwargs)
 
 
-def _gdp(prefix, section, en_file, hy_file, quarterly):
+def _gdp(prefix, section, en_file, hy_file, quarterly, chain_linked=((4, 2015),)):
+    """GDP workbook: current prices, structure, real growth and (quarterly) chain-linked indices per sheet."""
     frequency = "quarterly" if quarterly else "annual"
     layout = Layout(first=4, period_row=3, label_col=2, code_col=1, first_col=3)
     sheets = [
@@ -84,7 +87,9 @@ def _gdp(prefix, section, en_file, hy_file, quarterly):
          r"real growth rates, to corresponding quarter" if quarterly else r"real growth rates, to previous year"),
     ]
     if quarterly:
-        sheets.append((4, "chain_linked_index", "base_index", "index_2015_100", r"2015=100"))
+        for sheet, base in chain_linked:
+            name = "chain_linked_index" if base == 2015 else f"chain_linked_index_{base}"
+            sheets.append((sheet, name, "base_index", f"index_{base}_100", rf"{base}=100"))
     return [Table(key=f"{prefix}/{frequency}/{name}", section=section, en_file=en_file, hy_file=hy_file, sheet=sheet,
                   layout="columns", frequency=frequency, measure=measure, unit=unit, en=layout, hy=layout,
                   unit_text=unit_text)
@@ -129,6 +134,31 @@ TABLES = [
     *_gdp("gdp_production", 28, "GDPprod.q.Eng.NACE_2008.xlsx", "GDPprod.q.Arm.NACE_2008.xlsx", True),
     *_gdp("gdp_expenditure", 297, "GDPexp.a.Eng_2008.xlsx", "GDPexp.a.Arm_2008.xlsx", False),
     *_gdp("gdp_expenditure", 297, "GDPexp.q.Eng_2008.xlsx", "GDPexp.q.Arm_2008.xlsx", True),
+    # Section 307: historical GDP compiled under SNA 1993, kept apart from the current SNA 2008 tables.
+    *_gdp("gdp_production_sna1993_nace11", 307, "GDPprod.a.Eng_NACE_1.1_1993.xls", "GDPprod.a.Arm NACE 1.1_1993.xls",
+          False),
+    *_gdp("gdp_production_sna1993_nace11", 307, "GDPprod.q.Eng_NACE_1.1_1993.xls", "GDPprod.q.Arm_NACE_1.1_1993.xls",
+          True, ((4, 2008),)),
+    *_gdp("gdp_production_sna1993_nace2", 307, "GDPprod.a.Eng_NACE_2_1993.xls", "GDPprod.a.Arm NACE 2_1993.xls", False),
+    *_gdp("gdp_production_sna1993_nace2", 307, "GDPprod.q.Eng_NACE_2_1993.xls", "GDPprod.q.Arm.NACE_2_1993.xls", True,
+          ((4, 2008),)),
+    *_gdp("gdp_expenditure_sna1993", 307, "GDPexp.a.Eng_1993.xls", "GDPexp.a.Arm_1993.xls", False),
+    *_gdp("gdp_expenditure_sna1993", 307, "GDPexp.q.Eng_1993.xls", "GDPexp.q.Arm_1993.xls", True,
+          ((4, 2009), (5, 2010), (6, 2011))),
+    *[Table(key=f"gdp_income_sna1993_{classification}/annual/{name}", section=307, en_file=en_file, hy_file=hy_file,
+            sheet=sheet, layout="grouped", frequency="annual", measure=measure, unit=unit,
+            en=Layout(first=7, period_row=3, header_rows=(4, 5, 6), label_col=2, code_col=1, first_col=3),
+            hy=Layout(first=7 + shift, period_row=3 + shift, header_rows=(4 + shift, 5 + shift, 6 + shift),
+                      label_col=2, code_col=1, first_col=3),
+            unit_text=unit_text)
+      for classification, en_file, hy_file, shift in (
+          ("nace11", "GDP_Income.Eng_Nace_1.1.xls", "gdp_income_Nace_1.xls", 0),
+          ("nace2", "GDP_Income.Eng_Nace_2.xls", "gdp_income_Nace_2.xls", 1),
+      )
+      for sheet, name, measure, unit, unit_text in (
+          (1, "current_prices", "value", "million_amd", r"at current prices, million armenian dram"),
+          (2, "structure", "share_of_total", "percent", r"percent as of gross value added"),
+      )],
 ]
 
 
@@ -486,6 +516,67 @@ def blocks_table(grid: Grid, layout: Layout, table: Table, english: bool, roles:
     return ordered, roles
 
 
+def grouped_table(grid: Grid, layout: Layout, table: Table, english: bool) -> list[Series]:
+    """Rows are items; every period heads a group of equally wide component columns (income-approach GDP)."""
+    parse = PeriodParser(table.frequency)
+    starts = []
+    for col in range(layout.first_col, grid.max_col + 1):
+        text, value, _ = grid.raw(layout.period_row, col)
+        if text is None and value is None:
+            continue
+        parsed = parse(text, value)
+        if parsed is None:
+            raise ValueError(f"Unrecognised period in {cell_ref(layout.period_row, col)}")
+        starts.append((col, parsed, text if text is not None else f"{value:g}"))
+    if len(starts) < 2:
+        raise ValueError("Fewer than two period groups")
+    width = starts[1][0] - starts[0][0]
+    if any(right[0] - left[0] != width for left, right in pairwise(starts)):
+        raise ValueError("Period groups have different widths")
+
+    def components(start: int) -> list[list[str]]:
+        paths, previous = [], {}
+        for offset in range(width):
+            col = start + offset
+            path = []
+            for level, row in enumerate(layout.header_rows):
+                label = clean_label(grid.text(row, col), table)
+                parent_starts = any(clean_label(grid.text(upper, col), table) for upper in layout.header_rows[:level])
+                if label is None and not parent_starts and offset:
+                    label = previous.get(row)
+                previous[row] = label
+                if label and (not path or path[-1] != label):
+                    path.append(label)
+            paths.append(path)
+        return paths
+
+    names = components(starts[0][0])
+    if english:
+        for start, _, _ in starts[1:]:
+            if components(start) != names:
+                raise ValueError(f"Column group at {cell_ref(layout.period_row, start)} has different component headers")
+    series = {}
+    for row in range(layout.first, grid.max_row + 1):
+        label = clean_label(grid.text(row, layout.label_col), table)
+        if not label:
+            continue
+        code = clean_text(grid.text(row, layout.code_col)) if layout.code_col else None
+        for start, period_date, raw_period in starts:
+            for offset in range(width):
+                value = grid.number(row, start + offset)
+                if value is None:
+                    continue
+                item = series.get((row, offset))
+                if item is None:
+                    item = Series(position=0, path=[label, *names[offset]], code=code)
+                    series[(row, offset)] = item
+                item.values[period_date] = (value, raw_period, cell_ref(row, start + offset))
+    ordered = [series[key] for key in sorted(series)]
+    for position, item in enumerate(ordered, 1):
+        item.position = position
+    return ordered
+
+
 # ------------------------------------------------------------------------------------------- matching
 
 
@@ -559,7 +650,11 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
     hy_grid = load_grid(connection, hy_file["file_id"], table.sheet) if hy_file else None
     hy_series = []
     unparsed = 0
-    if table.layout == "blocks":
+    if table.layout == "grouped":
+        en_series = grouped_table(en_grid, table.en, table, True)
+        if hy_grid is not None:
+            hy_series = grouped_table(hy_grid, table.hy, table, False)
+    elif table.layout == "blocks":
         en_series, roles = blocks_table(en_grid, table.en, table, True, None)
         if hy_grid is not None:
             hy_series, _ = blocks_table(hy_grid, table.hy, table, False, roles)
@@ -599,6 +694,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         measure = item.measure or table.measure
         position = (f"column {cell_ref(1, item.position)[:-1]}" if table.layout == "rows"
                     else f"series {item.position} of the period blocks" if table.layout == "blocks"
+                    else f"series {item.position} of the period column groups" if table.layout == "grouped"
                     else f"row {item.position}")
         new_series.append({
             "series_id": series_id, "dataset_id": dataset_id, "source_kind": "workbook",
