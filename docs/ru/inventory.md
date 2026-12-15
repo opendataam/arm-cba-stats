@@ -105,7 +105,7 @@
 | cba_185 | 185 | Commercial banks' deposits by sectors of economy | ՀՀ առևտրային բանկերի ավանդներն ըստ տնտեսության հատվածների | Вклады в коммерческих банках Армении по секторам экономики | 0 | — | — |
 | cba_186 | 186 | Interest rates on deposits attracted by commercial banks | ՀՀ առևտրային բանկերի կողմից ներգրավված ավանդների տոկոսադրույքներ | Процентные ставки по депозитам, привлекаемым коммерческими банками Армении | 0 | — | — |
 | cba_187 | 187 | International Investment Position | Միջազգային ներդրումային դիրք | Международная инвестиционная позиция | 20201 | 1998-12-31 | 2026-06-30 |
-| cba_194 | 194 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by countries | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրներից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ երկրների | Информация о денежных переводах, поступающих из-за рубежа на физические лица через банки Армении, а также о переводах, отправленных физическими лицами из Армении за границу, с разбивкой по странам. | 0 | — | — |
+| cba_194 | 194 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by countries | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրներից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ երկրների | Информация о денежных переводах, поступающих из-за рубежа на физические лица через банки Армении, а также о переводах, отправленных физическими лицами из Армении за границу, с разбивкой по странам. | 111666 | 2013-01-31 | 2026-10-31 |
 | cba_196 | 196 | Statistical Publications | Վիճակագրական հրապարակումներ | Статистические публикации | 0 | — | — |
 | cba_197 | 197 | Advance Release Calendar | Հրապարակումների ժամանակացույց | Календарь публикаций | 0 | — | — |
 | cba_198 | 198 | Analytical Accounts of the CBA, monthly | ՀՀ ԿԲ ամփոփ ցուցանիշներ, ամսական | Основные показатели Центрального банка Армении, ежемесячно | 6813 | 1995-01-31 | 2026-10-31 |
@@ -126,8 +126,8 @@
 | cba_235 | 235 | Payment cards transactions | Վճարային քարտերով կատարված գործառնություններ | Операции, совершенные с использованием платежных карт | 0 | — | — |
 | cba_237 | 237 | Payment cards circulation in Armenia | ՀՀ բանկերի կողմից թողարկված վճարային քարտերը | Платежные карты, выпущенные банками Республики Армения | 0 | — | — |
 | cba_245 | 245 | International reserves | Միջազգային պահուստներ | Международные резервы | 0 | — | — |
-| cba_247 | 247 | Total quantities of money transfers by individuals sent to and received from abroad through commercial banks of RA by countries | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումների քանակներ ըստ երկրների | Объемы денежных переводов физических лиц из-за рубежа в Республику Армения и из Республики Армения за границу, осуществленные через банки, по странам | 0 | — | — |
-| cba_251 | 251 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA via fast money transfer system | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արագ դրամական համակարգերով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ երկրների | Объемы денежных переводов, осуществляемых физическими лицами через банки Армении с использованием быстрых платежных систем из-за рубежа и в Армению, по странам. | 0 | — | — |
+| cba_247 | 247 | Total quantities of money transfers by individuals sent to and received from abroad through commercial banks of RA by countries | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումների քանակներ ըստ երկրների | Объемы денежных переводов физических лиц из-за рубежа в Республику Армения и из Республики Армения за границу, осуществленные через банки, по странам | 54917 | 2013-01-31 | 2026-10-31 |
+| cba_251 | 251 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA via fast money transfer system | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արագ դրամական համակարգերով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ երկրների | Объемы денежных переводов, осуществляемых физическими лицами через банки Армении с использованием быстрых платежных систем из-за рубежа и в Армению, по странам. | 27878 | 2013-01-31 | 2026-10-31 |
 | cba_253 | 253 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by region and the city of Yerevan | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ մարզերի և Երևան քաղաքի | Информация о денежных переводах, поступающих из-за рубежа и осуществляемых физическими лицами через банки Армении, а также о переводах, отправляемых за границу физическими лицами из Армении, с разбивкой по областям и городу Ереван. | 0 | — | — |
 | cba_255 | 255 | Survey for Financial System Participants | Մակրոտնտեսական ցուցանիշների սպասումների վերաբերյալ ֆինանսական շուկայի մասնակիցների հարցում | Опрос участников финансовых рынков относительно ожиданий макроэкономических показателей | 0 | — | — |
 | cba_257 | 257 | Survey for Financial System Participants | Մակրոտնտեսական ցուցանիշների սպասումների վերաբերյալ ֆինանսական շուկայի մասնակիցների հարցում | Опрос участников финансовых рынков относительно ожиданий макроэкономических показателей | 0 | — | — |
@@ -650,15 +650,15 @@
 
 | Check | Status | Details |
 |---|---|---|
-| cross_language_value_mismatch | WARN | 5 values differing by more than 1e-8 |
+| cross_language_value_mismatch | WARN | 9 values differing by more than 1e-8 |
 | duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
-| edge_zero_observations | WARN | 26389 leading zeros, 24849 trailing zeros and 36630 values of all-zero series flagged in observation.value_status |
+| edge_zero_observations | WARN | 26715 leading zeros, 25398 trailing zeros and 36630 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 483358 canonical observations |
-| generic_series | OK | 4974 series in 46 datasets |
+| generic_observations | OK | 677819 canonical observations |
+| generic_series | OK | 7158 series in 49 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
-| generic_series_units | OK | 0 generic series without unit and scale; 2222 from source labels, 2518 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
+| generic_series_units | OK | 0 generic series without unit and scale; 4094 from source labels, 2830 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
 | integrated_project_qc | OK | 2 vendored source databases verified with no ERROR quality checks |
 | integrated_property_observations | OK | 1940 observations imported from arm-cba-propmon |
@@ -667,7 +667,7 @@
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
 | scale_adjusted_observations | WARN | 948 observations in 9 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv) |
 | series_label_collisions | WARN | 28 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
-| source_cell_lineage | OK | 966709 generic value-level source links |
+| source_cell_lineage | OK | 1355475 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
@@ -677,4 +677,4 @@
 | unknown_unit_codes | OK | 0 unit codes used in v_observation but missing from dim_unit |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
-| workbook_tables | OK | 52 of 52 declared workbook tables normalized into 1709 series; 1709 matched to Armenian workbooks |
+| workbook_tables | OK | 60 of 60 declared workbook tables normalized into 3893 series; 3893 matched to Armenian workbooks |

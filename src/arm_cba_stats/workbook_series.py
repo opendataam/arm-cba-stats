@@ -11,6 +11,7 @@ the cross-language QC check compares them.
 """
 
 import calendar
+import difflib
 import json
 import logging
 import re
@@ -31,6 +32,16 @@ HY_MONTHS = {
     "հուլիս": 7, "օգոստոս": 8, "սեպտեմբեր": 9, "հոկտեմբեր": 10, "նոյեմբեր": 11, "դեկտեմբեր": 12,
 }
 UNIT_MARKER = re.compile(r"^\(?\s*%\s*\)?$")
+
+
+def month_number(word: str) -> int | None:
+    """Month of an English or Armenian month name, tolerating a typo in longer names ("Օգոոստոս")."""
+    month = EN_MONTHS.get(word) or HY_MONTHS.get(word)
+    if month or len(word) < 5:
+        return month
+    names = [*EN_MONTHS, *HY_MONTHS]
+    close = difflib.get_close_matches(word, names, n=1, cutoff=0.85)
+    return (EN_MONTHS.get(close[0]) or HY_MONTHS.get(close[0])) if close else None
 FOOTNOTE = re.compile(r"(?<=[^\d\s(=])\s*\d$")
 
 
@@ -67,6 +78,10 @@ class Table:
     leaf_pattern: str | None = None  # columns layout: leaves that inherit the group path
     strip_footnotes: bool = False
     amount_row: int = 0              # exchange rates: row with the number of foreign-currency units
+    unit_cell: tuple | None = None   # (row, col) whose text unit_text must match, instead of the title rows
+    ignore_headers: str | None = None  # header texts that are not part of a series label, e.g. "Annual"
+    unit_basis: str = "label"        # how the unit was established when the declaration overrides the sheet
+    unit_note: str | None = None     # evidence for a unit that differs from the sheet's own label
 
 
 def _rows(key, en_file, hy_file, header, first, hy_header=None, hy_first=None, **kwargs):
@@ -94,6 +109,51 @@ def _gdp(prefix, section, en_file, hy_file, quarterly, chain_linked=((4, 2015),)
                   layout="columns", frequency=frequency, measure=measure, unit=unit, en=layout, hy=layout,
                   unit_text=unit_text)
             for sheet, name, measure, unit, unit_text in sheets]
+
+
+def _transfers():
+    """Money transfers of individuals through Armenian banks by country (sections 194, 247 and 251)."""
+    monthly = Layout(first=6, period_row=4, year_row=3, header_rows=(4, 5), label_col=1, first_col=2)
+    annual = Layout(first=6, period_row=3, header_rows=(4, 5), label_col=1, first_col=2)
+    banks_en, banks_hy = "5_Money_transfers_of_individuals_by_countries-eng.xlsx", "5_Money_transfers_of_individuals_by_countries-arm.xlsx"
+    count_en = "5_Money_transfers_of_individuals_by_countries-quantities_eng.xlsx"
+    count_hy = "5_Money_transfers_of_individuals_by_countries-quantities_arm.xlsx"
+    systems_en, systems_hy = "Through money transfer systems_by_countries_eng.xlsx", "Through money transfer systems_by_countries_arm.xlsx"
+    annual_header = r"^(annual|տարեկան)$"
+    common = {"layout": "grouped", "measure": "value"}
+    return [
+        Table(key="money_transfers_by_country/monthly/thousand_usd", section=194, en_file=banks_en, hy_file=banks_hy,
+              sheet=1, frequency="monthly", unit="thousand_usd", en=monthly, hy=monthly, unit_cell=(3, 1),
+              unit_text=r"\(thousand usd\)", **common),
+        Table(key="money_transfers_by_country/annual/thousand_usd", section=194, en_file=banks_en, hy_file=banks_hy,
+              sheet=2, frequency="annual", unit="thousand_usd", en=annual, hy=annual, unit_cell=(3, 1),
+              unit_text=r"\(thousand usd\)", ignore_headers=annual_header, **common),
+        Table(key="money_transfers_by_country/monthly/million_amd", section=194, en_file=banks_en, hy_file=banks_hy,
+              sheet=3, frequency="monthly", unit="million_amd", en=monthly, hy=monthly, unit_cell=(3, 1),
+              unit_text=r"\(mln amd\)", **common),
+        Table(key="money_transfers_by_country/annual/million_amd", section=194, en_file=banks_en, hy_file=banks_hy,
+              sheet=4, frequency="annual", unit="million_amd", en=annual, hy=annual, unit_cell=(3, 1),
+              unit_text=r"\(thousand usd\)", ignore_headers=annual_header, unit_basis="cross_check",
+              unit_note="Sheet 'annual in AMD' is labelled (thousand USD), but every annual value equals the sum of the "
+                        "monthly values of sheet 'monthly in AMD' in million AMD (e.g. Australia inflow 2013: 1337.51).",
+              **common),
+        Table(key="money_transfers_by_country_quantity/monthly", section=247, en_file=count_en, hy_file=count_hy,
+              sheet=1, frequency="monthly", unit="piece", en=monthly, hy=monthly, unit_cell=(4, 1),
+              unit_text=r"^quantity$", **common),
+        Table(key="money_transfers_by_country_quantity/annual", section=247, en_file=count_en, hy_file=count_hy,
+              sheet=2, frequency="annual", unit="piece", en=annual, hy=annual, unit_cell=(4, 1),
+              unit_text=r"^quantity$", ignore_headers=annual_header, **common),
+        Table(key="money_transfer_systems_by_country/monthly", section=251, en_file=systems_en, hy_file=systems_hy,
+              sheet=1, frequency="monthly", unit="thousand_usd",
+              en=Layout(first=6, period_row=4, year_row=3, header_rows=(5,), label_col=1, first_col=2),
+              hy=Layout(first=6, period_row=4, year_row=3, header_rows=(5,), label_col=1, first_col=2),
+              unit_cell=(4, 1), unit_text=r"\(thousand usd\)", **common),
+        Table(key="money_transfer_systems_by_country/annual", section=251, en_file=systems_en, hy_file=systems_hy,
+              sheet=2, frequency="annual", unit="thousand_usd",
+              en=Layout(first=6, period_row=4, header_rows=(5,), label_col=1, first_col=2),
+              hy=Layout(first=6, period_row=4, header_rows=(5,), label_col=1, first_col=2),
+              unit_cell=(4, 1), unit_text=r"\(thousand usd\)", **common),
+    ]
 
 
 TABLES = [
@@ -134,6 +194,7 @@ TABLES = [
     *_gdp("gdp_production", 28, "GDPprod.q.Eng.NACE_2008.xlsx", "GDPprod.q.Arm.NACE_2008.xlsx", True),
     *_gdp("gdp_expenditure", 297, "GDPexp.a.Eng_2008.xlsx", "GDPexp.a.Arm_2008.xlsx", False),
     *_gdp("gdp_expenditure", 297, "GDPexp.q.Eng_2008.xlsx", "GDPexp.q.Arm_2008.xlsx", True),
+    *_transfers(),
     # Section 307: historical GDP compiled under SNA 1993, kept apart from the current SNA 2008 tables.
     *_gdp("gdp_production_sna1993_nace11", 307, "GDPprod.a.Eng_NACE_1.1_1993.xls", "GDPprod.a.Arm NACE 1.1_1993.xls",
           False),
@@ -250,8 +311,7 @@ class PeriodParser:
                 return period_end(parsed_year, month, self.frequency)
             return None
         words = re.findall(r"[^\W\d_]+|\d{4}", text.casefold())
-        month = next((EN_MONTHS.get(word) or HY_MONTHS.get(word) for word in words
-                      if EN_MONTHS.get(word) or HY_MONTHS.get(word)), None)
+        month = next((month_number(word) for word in words if month_number(word)), None)
         if month is None:
             return None
         explicit = next((int(word) for word in words if word.isdigit()), None) or year
@@ -520,14 +580,22 @@ def grouped_table(grid: Grid, layout: Layout, table: Table, english: bool) -> li
     """Rows are items; every period heads a group of equally wide component columns (income-approach GDP)."""
     parse = PeriodParser(table.frequency)
     starts = []
+    year = None
     for col in range(layout.first_col, grid.max_col + 1):
+        if layout.year_row:
+            year_value = grid.number(layout.year_row, col)
+            if year_value is not None and 1900 < year_value < 2100:
+                year = int(year_value)
         text, value, _ = grid.raw(layout.period_row, col)
         if text is None and value is None:
             continue
-        parsed = parse(text, value)
+        parsed = parse(text, value, year if layout.year_row and text is not None else None)
         if parsed is None:
+            if layout.period_row in layout.header_rows:
+                continue  # a component header that shares the row with the period labels
             raise ValueError(f"Unrecognised period in {cell_ref(layout.period_row, col)}")
-        starts.append((col, parsed, text if text is not None else f"{value:g}"))
+        raw_period = text if text is not None else f"{value:g}"
+        starts.append((col, parsed, f"{year} {raw_period}" if layout.year_row and text is not None else raw_period))
     if len(starts) < 2:
         raise ValueError("Fewer than two period groups")
     width = starts[1][0] - starts[0][0]
@@ -540,8 +608,9 @@ def grouped_table(grid: Grid, layout: Layout, table: Table, english: bool) -> li
             col = start + offset
             path = []
             for level, row in enumerate(layout.header_rows):
-                label = clean_label(grid.text(row, col), table)
-                parent_starts = any(clean_label(grid.text(upper, col), table) for upper in layout.header_rows[:level])
+                label = None if row == layout.period_row and offset == 0 else header(row, col)
+                parent_starts = any(header(upper, col) for upper in layout.header_rows[:level]
+                                    if not (upper == layout.period_row and offset == 0))
                 if label is None and not parent_starts and offset:
                     label = previous.get(row)
                 previous[row] = label
@@ -549,6 +618,12 @@ def grouped_table(grid: Grid, layout: Layout, table: Table, english: bool) -> li
                     path.append(label)
             paths.append(path)
         return paths
+
+    def header(row: int, col: int) -> str | None:
+        label = clean_label(grid.text(row, col), table)
+        if label and table.ignore_headers and re.search(table.ignore_headers, series_meta.normalize(label)):
+            return None
+        return label
 
     names = components(starts[0][0])
     if english:
@@ -593,11 +668,15 @@ def match_armenian(english: list[Series], armenian: list[Series]) -> dict[int, S
         common = item.values.keys() & candidate.values.keys()
         if not common:
             return 0.0
-        return sum(equal(item.values[key][0], candidate.values[key][0]) for key in common) / len(common)
+        matches = sum(equal(item.values[key][0], candidate.values[key][0]) for key in common)
+        # 95% equal values, or a single differing value in a short series: the difference is then
+        # reported by the cross-language QC check instead of leaving the series without Armenian labels.
+        return matches / len(common) if matches / len(common) >= 0.95 or (len(common) >= 5 and matches == len(common) - 1) \
+            else matches / len(common) * 0.5
 
     for index, item in enumerate(english):
         # Both lists follow the source order, so the series at the same index is checked first.
-        if index < len(armenian) and index not in used and score(item, armenian[index]) >= 0.95:
+        if index < len(armenian) and index not in used and score(item, armenian[index]) >= 0.5:
             pairs[index] = armenian[index]
             used.add(index)
             continue
@@ -608,7 +687,7 @@ def match_armenian(english: list[Series], armenian: list[Series]) -> dict[int, S
             candidate_score = score(item, candidate)
             if candidate_score > best_score + 1e-12:
                 best, best_score = candidate_index, candidate_score
-        if best is not None and best_score >= 0.95:
+        if best is not None and best_score >= 0.5:
             pairs[index] = armenian[best]
             used.add(best)
     return pairs
@@ -645,28 +724,33 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         hy_file = None
     en_grid = load_grid(connection, en_file["file_id"], table.sheet)
     en_title = title(en_grid)
-    if table.unit_text and not re.search(table.unit_text, series_meta.normalize(en_title).replace("-", " ")):
-        raise ValueError(f"Title {en_title!r} does not confirm the declared unit ({table.unit_text})")
+    unit_source = en_grid.text(*table.unit_cell) if table.unit_cell else en_title
+    if table.unit_text and not re.search(table.unit_text, series_meta.normalize(unit_source).replace("-", " ")):
+        raise ValueError(f"Unit text {unit_source!r} does not confirm the declared unit ({table.unit_text})")
     hy_grid = load_grid(connection, hy_file["file_id"], table.sheet) if hy_file else None
     hy_series = []
     unparsed = 0
+    hy_error = None
     if table.layout == "grouped":
         en_series = grouped_table(en_grid, table.en, table, True)
-        if hy_grid is not None:
-            hy_series = grouped_table(hy_grid, table.hy, table, False)
     elif table.layout == "blocks":
         en_series, roles = blocks_table(en_grid, table.en, table, True, None)
-        if hy_grid is not None:
-            hy_series, _ = blocks_table(hy_grid, table.hy, table, False, roles)
     elif table.layout == "rows":
         en_series, unparsed = rows_table(en_grid, table.en, table, True)
-        if hy_grid is not None:
-            hy_series, _ = rows_table(hy_grid, table.hy, table, False)
     else:
         en_periods = column_periods(en_grid, table.en, table)
         unparsed = len(set(value_columns(en_grid, table.en)) - set(en_periods))
         en_series, roles = columns_table(en_grid, table.en, table, en_periods, None)
-        if hy_grid is not None:
+    try:
+        if hy_grid is None:
+            pass
+        elif table.layout == "grouped":
+            hy_series = grouped_table(hy_grid, table.hy, table, False)
+        elif table.layout == "blocks":
+            hy_series, _ = blocks_table(hy_grid, table.hy, table, False, roles)
+        elif table.layout == "rows":
+            hy_series, _ = rows_table(hy_grid, table.hy, table, False)
+        else:
             hy_periods = column_periods(hy_grid, table.hy, table)
             hy_columns = value_columns(hy_grid, table.hy)
             en_columns = [col for col in value_columns(en_grid, table.en) if col in en_periods]
@@ -674,6 +758,10 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
                 # Single-letter Armenian month headers: align value columns by order with the English table.
                 hy_periods = {hy_col: en_periods[en_col] for hy_col, en_col in zip(hy_columns, en_columns, strict=True)}
             hy_series, _ = columns_table(hy_grid, table.hy, table, hy_periods, roles)
+    except (ValueError, KeyError, IndexError) as error:
+        # The Armenian workbook only supplies labels and a value cross-check; keep the English series.
+        hy_series, hy_error = [], f"Armenian workbook not used: {error}"
+        log.warning("%s: %s", table.key, hy_error)
     if unparsed:
         raise ValueError(f"{unparsed} value rows or columns have an unrecognised period")
     pairs = match_armenian(en_series, hy_series)
@@ -700,8 +788,8 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
             "series_id": series_id, "dataset_id": dataset_id, "source_kind": "workbook", "table_key": table.key,
             "table_label_ru": parser.translated(hy_title, "ru"),
             "source_file_id": en_file["file_id"], "frequency": table.frequency, "measure_code": measure,
-            "unit_code": unit, "unit_basis": "label",
-            "unit_note": f"Stated in workbook {en_file['original_filename']}, sheet '{en_sheet}'",
+            "unit_code": unit, "unit_basis": table.unit_basis,
+            "unit_note": table.unit_note or f"Stated in workbook {en_file['original_filename']}, sheet '{en_sheet}'",
             "table_index": table.sheet, "row_index": item.position,
             "label_hy": label_hy, "label_en": item.label, "label_ru": parser.translated(label_hy, "ru"),
             "label_text_id": text_id, "table_label_hy": hy_title, "table_label_en": en_title,
@@ -737,7 +825,8 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
     parser.series.extend(new_series)
     parser.observations.extend(new_observations)
     parser.sources.extend(new_sources)
-    return {"series": len(new_series), "observations": len(new_observations), "hy_matched": len(pairs)}
+    return {"series": len(new_series), "observations": len(new_observations), "hy_matched": len(pairs),
+            "error": hy_error}
 
 
 def parse_workbooks(connection, files: list[dict], parser) -> list[dict]:

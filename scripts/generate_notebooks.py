@@ -74,7 +74,7 @@ Section 43 provides external trade series. The chart displays individual exporte
 Section 51 contains monthly international reserves. Section 245 publishes the identical export and is marked as its duplicate. Related reserve sections remain separate where the portal publishes different templates or frequencies."""),
     ("remittances", """## 21. Personal remittances
 
-Section 39 contains balance-of-payments remittance inflows. Money-transfer sections based on banking channels are separate sources and should not be summed with this series."""),
+Section 39 contains balance-of-payments remittance inflows. Money-transfer sections based on banking channels are separate sources and should not be summed with this series. The second chart shows inflows through Armenian banks by sending country for the latest year, from the section 194 workbook."""),
     ("exchange", """## 22. Real and nominal effective exchange rates
 
 Section 229 contains effective exchange-rate measures. Index direction and base period must be checked in the source labels and methodology before interpretation."""),
@@ -257,7 +257,20 @@ ax = frame.plot(x='period_date', y='million_amd_per_transaction', legend=False);
     "debt": "plot_generic(35, T['debt'], 'quarterly')",
     "trade": "plot_generic(43, T['trade'], 'monthly')",
     "reserves": "plot_generic(51, T['reserves'], 'monthly')",
-    "remittances": "plot_generic(39, T['remittances'], 'quarterly')",
+    "remittances": """plot_generic(39, T['remittances'], 'quarterly')
+frame = q('''
+    WITH countries AS (
+        SELECT o.period_date, split_part(s.label_{lang}, ' / ', 1) AS country, o.value / 1000 AS million_usd
+        FROM observation o JOIN dim_series s USING (series_id)
+        WHERE s.table_key = 'money_transfers_by_country/annual/thousand_usd' AND s.label_en LIKE '% / Inflow'
+          AND s.label_en NOT LIKE '%non-commercial%' AND s.label_en NOT LIKE 'Total /%' AND s.label_en NOT LIKE 'Others /%'
+    )
+    SELECT country, million_usd FROM countries
+    WHERE period_date = (SELECT max(period_date) FROM countries)
+    ORDER BY million_usd DESC LIMIT 10
+'''.format(lang=LANG))
+ax = frame.plot.barh(x='country', y='million_usd', legend=False); ax.invert_yaxis(); ax.set_ylabel('')
+ax.set_title(T['remittances_countries']); plt.show(); plt.close('all')""",
     "exchange": "plot_generic(229, T['exchange'], 'monthly', 'base_index')",
     "interest": "plot_generic(219, T['interest'], 'irregular', steps=True)",
     "exchange_rates": """frame = q('''
@@ -357,6 +370,7 @@ CHART_TITLES = {
     "trade": "Export and import of goods",
     "reserves": "International reserves",
     "remittances": "Personal remittance inflows",
+    "remittances_countries": "Inflows through Armenian banks by sending country, latest year (million USD)",
     "exchange": "Effective exchange rates",
     "interest": "CBA financial-market interest rates",
     "exchange_rates": "AMD exchange rates, monthly average",

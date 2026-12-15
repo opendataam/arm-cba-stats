@@ -154,6 +154,19 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 Վերարտադրելի տվյալների հավաքիչ և եռալեզու [DuckDB](https://duckdb.org/) տվյալների բազա Հայաստանի Կենտրոնական բանկի [վիճակագրական պորտալի](https://www.cba.am/en/statistics) համար։ Նախագիծը ռեկուրսիվ կերպով արխիվացնում է պորտալի անգլերեն և հայերեն տարբերակները, ամբողջական արտահանումները փոխարկում է նորմալացված դիտարկումների, պահպանում է կապակցված XLS/XLSX/PDF ֆայլերի բովանդակությունը և ինտեգրում է արդեն գոյություն ունեցող `arm-cba-pricemon` և `arm-cba-propmon` նախագծերը։ Ծագման և վերարտադրելիության մոտեցումը հետևում է `arm-tax-stats`-ին։
 
 Ընթացիկ պատկերը պարունակում է **352 HTML էջ**, **467 հաջողությամբ ներբեռնված ֆայլ** (256 ամբողջական արտահանում և 211 կապակցված փաստաթուղթ), **498,557 վերլուծական դիտարկում**, **2,282,448 պահպանված Excel բջիջ** և **2,468 դուրս բերված PDF էջ**։ Թարգմանության գործընթացն ընդգրկում է **19,451 նշանակալի հայերեն աղբյուրային տող**։",manual,manual
+en,hy,263d1716cd822bfca2766954782968dd99e441c1c0833e19345f9fe710e58d0d,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **693,018 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **21,643 significant Armenian source strings**.","# Հայաստանի Կենտրոնական բանկի վիճակագրությունը DuckDB-ում
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+Վերարտադրելի տվյալների հավաքիչ և եռալեզու [DuckDB](https://duckdb.org/) տվյալների բազա Հայաստանի Կենտրոնական բանկի [վիճակագրական պորտալի](https://www.cba.am/en/statistics) համար։ Նախագիծը ռեկուրսիվ կերպով արխիվացնում է պորտալի անգլերեն և հայերեն տարբերակները, ամբողջական արտահանումները փոխարկում է նորմալացված դիտարկումների, պահպանում է կապակցված XLS/XLSX/PDF ֆայլերի բովանդակությունը և ինտեգրում է արդեն գոյություն ունեցող `arm-cba-pricemon` և `arm-cba-propmon` նախագծերը։ Ծագման և վերարտադրելիության մոտեցումը հետևում է `arm-tax-stats`-ին։
+
+Ընթացիկ պատկերը պարունակում է **352 HTML էջ**, **467 հաջողությամբ ներբեռնված ֆայլ** (256 ամբողջական արտահանում և 211 կապակցված փաստաթուղթ), **693,018 վերլուծական դիտարկում**, **2,282,448 պահպանված Excel բջիջ** և **2,468 դուրս բերված PDF էջ**։ Թարգմանության գործընթացն ընդգրկում է **21,643 նշանակալի հայերեն աղբյուրային տող**։",manual,manual
 en,hy,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
 
 This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
@@ -476,6 +489,11 @@ en,hy,c93c513148a4f343e1968ef0c395968c8525594bc637860037c52aa70a6e4515,"## 21. P
 Section 39 contains balance-of-payments remittance inflows. Money-transfer sections based on banking channels are separate sources and should not be summed with this series.","## 21. Անձնական փոխանցումներ
 
 39-րդ բաժինը ներառում է միջազգային վճարների համակարգի մեջ մտնող փոխանցումները։ Բանկային ծառայությունների միջոցով իրականացվող գումարային փոխանցումները առանձին աղբյուր են և չպետք է գումարվել այս շարքի հետ։",translategemma-12b-it,direct
+en,hy,c846e993727b95178e889cc7be015ca46fc6baefeeb20d2b86cc77cea72077a3,"## 21. Personal remittances
+
+Section 39 contains balance-of-payments remittance inflows. Money-transfer sections based on banking channels are separate sources and should not be summed with this series. The second chart shows inflows through Armenian banks by sending country for the latest year, from the section 194 workbook.","## 21. Անհատական տրանսֆերտներ
+
+39-րդ բաժինը պարունակում է վճարային հաշվեկշռի անհատական տրանսֆերտների ներհոսքը։ Բանկային ուղիներով դրամական փոխանցումների բաժինները առանձին աղբյուրներ են և չպետք է գումարվեն այս շարքի հետ։ Երկրորդ գրաֆիկը ցույց է տալիս հայկական բանկերի միջոցով ներհոսքն ըստ ուղարկող երկրների վերջին տարվա համար՝ 194-րդ բաժնի գրքից։",manual,manual
 en,hy,0052c4a298d645b64826ecb904274223824511cd3bd141178f35cde70998adff,"## 22. Real and nominal effective exchange rates
 
 Section 229 contains effective exchange-rate measures. Index direction and base period must be checked in the source labels and methodology before interpretation.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
@@ -1337,6 +1355,55 @@ The collection includes complete XLSX, JSON and XML exports where offered, plus 
 Երբ `PRESS_RELEASE_2025Q2.pdf` ֆայլի հետ կապը խափանվեց, նույնական հրապարակումը ձեռք է առվել պաշտոնական `old.cba.am` արխիվում; `requested_url` դաշտն պահպանում է սկզբնական վեբ-էջի հասցեն:
 
 Երկու section-108 XLSX ծառայությունները մնում են HTTP 500 սխալներ, մինչդեռ նրանց JSON և XML տվյալները ձեռք են առվում։",translategemma-12b-it,direct
+en,hy,d105430c6926f42d516c5c153dcca865ba00adfce9ae3343b782118552f60289,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 693018 |
+| Generic | 677819 |
+| Series | 7283 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 21643 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Միջնորդային հաշվառում
+
+| Показатель | Արժեք |
+|---|---|
+| Էջեր | 352 |
+| Ֆայլեր | 467 |
+| Բեռնվելուներ | 256 |
+| Աղյուսակներ | 211 |
+| Նկատումներ | 693018 |
+| Համընդհանուր | 677819 |
+| Սերիաներ | 7283 |
+| Բջիջներ | 2282448 |
+| PDF էջեր | 2468 |
+| Word բլոկներ | 963 |
+| Անգլերեն թարգմանություններ | 21643 |
+
+Յուրաքանչյուր էջ և ֆայլ ունի կայուն նույնացուցիչ, մူտաբնական URL, հավաքագրման ժամանակ, տեղական գտնվելու վայր և SHA-256 (եթե առկա է):
+
+`meta_file_page`-ը պահպանում է յուրաքանչյուր էջը, որը կապված է մեկ փաստաթղթի հետ:
+
+`collection.json`, `files.json`, `pages.json`, `fetch_summary.json` և `integrations.json` ֆայլերը հանդիսանում են մեքենայական ընթեռնող ձևով ներկայացված տեղեկություններ:
+
+Հավաքածուն ներառում է ամբողջական XLSX, JSON և XML ձևաչափերով արտահանումներ, որոնք հասանելի են, ինչպես նաև կապված լինող հնացած XLS, XLSX, PDF, DOC և DOCX ֆայլեր:
+
+Արագույնները պահպանվում են, նույնիսկ այն դեպքում, երբ մի վերլուծիչ չի կարողանում մեկնաբանել հնացած կամ վնասված ֆայլ:
+
+Երբեք չենթարկվեք անձեռք առման գործընթացներին։
+
+Երբ `PRESS_RELEASE_2025Q2.pdf` ֆայլի հետ կապը խափանվեց, նույնական հրապարակումը ձեռք է առվել պաշտոնական `old.cba.am` արխիվում; `requested_url` դաշտն պահպանում է սկզբնական վեբ-էջի հասցեն:
+
+Երկու section-108 XLSX ծառայությունները մնում են HTTP 500 սխալներ, մինչդեռ նրանց JSON և XML տվյալները ձեռք են առվում։",translategemma-12b-it,direct
 en,hy,97eea5e7c38b2cc97c2f7a15c983299acc87ec8ce28e09efacebb656e835e4e7,"## Translations
 
 Machine translations are not human-reviewed. Official English source text takes precedence over generated English. The Armenian original remains the authoritative field for translation review.","## Թարգմանություններ
@@ -1367,11 +1434,21 @@ en,hy,b88aff5de90c6aa518345fc5e843572102d934144a53d4ddcb870d73e4ce38e3,"## Workb
 Exchange rates (section 227), interest rates (221), GDP by production and expenditure (28 and 297) and historical GDP compiled under SNA 1993 by production, expenditure and income (307) have no complete JSON export. The tables declared in `workbook_series.py` are read from `raw_xlsx_cell` and stored in the same `dim_series` and `observation` tables with `source_kind = 'workbook'` and `source_file_id` pointing to the English workbook. Each declaration fixes the table layout, frequency, measure and unit, and the unit is checked against the sheet title. Armenian labels come from the Armenian workbook, whose series are matched by equal values. `observation_source.source_section` holds `sheet!cell` for both language versions, and `meta_workbook_table` records the outcome of every table.","## Excel գրքերից շարքեր
 
 Փոխարժեքների (227-րդ բաժին), տոկոսադրույքների (221), արտադրական ու օգտագործման եղանակներով ՀՆԱ-ի (28 և 297) և ԱՀՀ 1993-ով կազմված պատմական ՀՆԱ-ի՝ արտադրական, օգտագործման և եկամուտների եղանակներով (307), համար ամբողջական JSON արտահանում չկա։ `workbook_series.py`-ում հայտարարված աղյուսակները կարդացվում են `raw_xlsx_cell`-ից և պահվում նույն `dim_series` և `observation` աղյուսակներում՝ `source_kind = 'workbook'` արժեքով և անգլերեն գրքին հղվող `source_file_id`-ով։ Յուրաքանչյուր հայտարարություն սահմանում է աղյուսակի կառուցվածքը, հաճախականությունը, ցուցանիշը և միավորը, իսկ միավորը ստուգվում է թերթի վերնագրի հետ։ Հայերեն պիտակները վերցվում են հայերեն գրքից, որի շարքերը համադրվում են արժեքների համընկնմամբ։ `observation_source.source_section`-ը երկու լեզվական տարբերակների համար պարունակում է `sheet!cell`, իսկ `meta_workbook_table`-ը գրանցում է յուրաքանչյուր աղյուսակի մշակման արդյունքը։",manual,manual
+en,hy,6b519d3924681beaff0846cdc9ddd109c12b5cc7981ee58e5f4e1d0a66613d2d,"## Workbook series
+
+Exchange rates (section 227), interest rates (221), GDP by production and expenditure (28 and 297), historical GDP compiled under SNA 1993 by production, expenditure and income (307) and money transfers of individuals by country (194, 247 and 251) have no complete JSON export. The tables declared in `workbook_series.py` are read from `raw_xlsx_cell` and stored in the same `dim_series` and `observation` tables with `source_kind = 'workbook'` and `source_file_id` pointing to the English workbook. Each declaration fixes the table layout, frequency, measure and unit, and the unit is checked against the sheet title. Armenian labels come from the Armenian workbook, whose series are matched by equal values. `observation_source.source_section` holds `sheet!cell` for both language versions, and `meta_workbook_table` records the outcome of every table.","## Excel գրքերից շարքեր
+
+Փոխարժեքների (227-րդ բաժին), տոկոսադրույքների (221), արտադրական ու օգտագործման եղանակներով ՀՆԱ-ի (28 և 297), ԱՀՀ 1993-ով կազմված պատմական ՀՆԱ-ի՝ արտադրական, օգտագործման և եկամուտների եղանակներով (307), և ֆիզիկական անձանց դրամական փոխանցումների՝ ըստ երկրների (194, 247 և 251), համար ամբողջական JSON արտահանում չկա։ `workbook_series.py`-ում հայտարարված աղյուսակները կարդացվում են `raw_xlsx_cell`-ից և պահվում նույն `dim_series` և `observation` աղյուսակներում՝ `source_kind = 'workbook'` արժեքով և անգլերեն գրքին հղվող `source_file_id`-ով։ Յուրաքանչյուր հայտարարություն սահմանում է աղյուսակի կառուցվածքը, հաճախականությունը, ցուցանիշը և միավորը, իսկ միավորը ստուգվում է թերթի վերնագրի հետ։ Հայերեն պիտակները վերցվում են հայերեն գրքից, որի շարքերը համադրվում են արժեքների համընկնմամբ։ `observation_source.source_section`-ը երկու լեզվական տարբերակների համար պարունակում է `sheet!cell`, իսկ `meta_workbook_table`-ը գրանցում է յուրաքանչյուր աղյուսակի մշակման արդյունքը։",manual,manual
 en,hy,a7c80147a8dfd8651c46aaa13e2ea13b87fb69cb33b6d4c857d309e2c1391a23,"## Workbook series
 
 Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. Section 299 (GDP by income approach) links the production-approach workbook, so no current income-approach series exists; historical income-approach workbooks of section 307 and the monthly volume-and-rate blocks of `14_Deposit_and_lending_rates` remain raw cells only.","## Excel գրքերից շարքեր
 
 Excel գրքերից շարքերը կառուցվում են միայն հայտարարված աղյուսակների համար, և ձախողումները տեսանելի են. `meta_workbook_table`-ը և `workbook_tables` ստուգումը հաղորդում են բացակայող ֆայլի, թերթի, որի վերնագիրն այլևս չի հաստատում հայտարարված միավորը, կամ չճանաչված ժամանակաշրջանի մասին։ Անգլերեն և հայերեն գրքերի արժեքները համեմատվում են ըստ բջիջների `cross_language_value_mismatch`-ում. այժմ ֆինանսական շուկայի տոկոսադրույքների գրքի երկու լեզվական տարբերակները տարբերվում են մի քանի բջիջներում։ 299-րդ բաժինը (ՀՆԱ եկամուտների եղանակով) հղում է արտադրական եղանակի գրքին, ուստի եկամուտների եղանակով ընթացիկ շարքեր չկան. 307-րդ բաժնի եկամուտների եղանակի պատմական գրքերը և `14_Deposit_and_lending_rates`-ի ծավալների ու տոկոսադրույքների ամսական բլոկները մնում են միայն որպես չմշակված բջիջներ։",manual,manual
+en,hy,ec4a93c9b99cb80b6fb76129e43d272818e3a6bf92e06ccf18050e8ad75f554a,"## Workbook series
+
+Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. The monthly blocks of `14_Deposit_and_lending_rates` give new loan and deposit volumes in thousands of the row currency and the minimum, weighted average and maximum rate and its standard deviation by sector, currency and maturity. Rate statistics of a month without volume are not stored, and series are keyed by their position in the block because one Armenian block stores its labels in legacy ArmSCII-8 encoding. In the money-transfer workbooks, the 'annual in AMD' sheet of section 194 is labelled thousand USD but holds million AMD, so its unit is declared with `unit_basis = 'cross_check'`; Armenian month names with typos are matched approximately; and the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in one year. Section 299 (GDP by income approach) links the production-approach workbook, so the income approach exists only in the historical SNA 1993 workbooks of section 307 (2003–2013), where each year heads a group of income components. Section 307 tables are separate series from the current SNA 2008 tables of sections 28 and 297; do not splice them without checking the methodology.","## Excel գրքերից շարքեր
+
+Excel գրքերից շարքերը կառուցվում են միայն հայտարարված աղյուսակների համար, և ձախողումները տեսանելի են. `meta_workbook_table`-ը և `workbook_tables` ստուգումը հաղորդում են բացակայող ֆայլի, թերթի, որի վերնագիրն այլևս չի հաստատում հայտարարված միավորը, կամ չճանաչված ժամանակաշրջանի մասին։ Անգլերեն և հայերեն գրքերի արժեքները համեմատվում են ըստ բջիջների `cross_language_value_mismatch`-ում. այժմ ֆինանսական շուկայի տոկոսադրույքների գրքի երկու լեզվական տարբերակները տարբերվում են մի քանի բջիջներում։ `14_Deposit_and_lending_rates`-ի ամսական բլոկները տալիս են նոր վարկերի և ավանդների ծավալները տողի արժույթի հազար միավորով, ինչպես նաև նվազագույն, միջին կշռված և առավելագույն տոկոսադրույքը և դրա ստանդարտ շեղումը՝ ըստ հատվածների, արժույթների և ժամկետների։ Առանց ծավալի ամսվա տոկոսադրույքների վիճակագրությունը չի պահվում, իսկ շարքերը որոշվում են բլոկում իրենց դիրքով, քանի որ հայերեն բլոկներից մեկում պիտակները գրված են հնացած ArmSCII-8 կոդավորմամբ։ Դրամական փոխանցումների գրքերում 194-րդ բաժնի «annual in AMD» թերթը պիտակավորված է հազար ԱՄՆ դոլարով, սակայն պարունակում է մլն ՀՀ դրամ, ուստի դրա միավորը հայտարարված է `unit_basis = 'cross_check'`-ով. սխալներով գրված հայերեն ամիսների անվանումները ճանաչվում են մոտավոր համընկնմամբ, իսկ հայերեն տարեկան թերթը մեկ տարվա համար այլ կերպ է բաշխում 5,25 մլն ՀՀ դրամը Լիբանանի և այլ երկրների միջև։ 299-րդ բաժինը (ՀՆԱ եկամուտների եղանակով) հղում է արտադրական եղանակի գրքին, ուստի եկամուտների եղանակը հասանելի է միայն 307-րդ բաժնի ԱՀՀ 1993-ով կազմված պատմական գրքերում (2003–2013), որտեղ յուրաքանչյուր տարվա համար հատկացված է եկամուտների բաղադրիչների սյունակների խումբ։ 307-րդ բաժնի աղյուսակներն առանձին շարքեր են և կապված չեն 28-րդ և 297-րդ բաժինների ԱՀՀ 2008-ով կազմված ընթացիկ աղյուսակների հետ. մի միացրեք դրանք առանց մեթոդաբանությունը ստուգելու։",manual,manual
 en,hy,5f33a132c72ea2ee8839351e25f077ced03ef52dcc250b023e4eab622e2f3078,"## Workbook series
 
 Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. The monthly blocks of `14_Deposit_and_lending_rates` give new loan and deposit volumes in thousands of the row currency and the minimum, weighted average and maximum rate and its standard deviation by sector, currency and maturity. Rate statistics of a month without volume are not stored, and series are keyed by their position in the block because one Armenian block stores its labels in legacy ArmSCII-8 encoding. Section 299 (GDP by income approach) links the production-approach workbook, so no current income-approach series exists; historical income-approach workbooks of section 307 remain raw cells only.","## Excel գրքերից շարքեր
@@ -1420,6 +1497,7 @@ en,hy,2f343666aaa88c44430b12e6ab8a29591a069de76541125e83ff1b5acc367bf2,Format,"�
 
 Format",translategemma-12b-it,direct
 en,hy,a8b6e4adb65d7c16120f808f371f4bf9fe7b59ec527d3e37bc668e15fb8ac633,Gross external debt positions,Մաքրված արտաքին պարտքի ծավալները։,translategemma-12b-it,direct
+en,hy,10866be9ef1f4256f79f26d176d170bccfc2578f13b2cd73bc42defebcc75655,"Inflows through Armenian banks by sending country, latest year (million USD)","Հայկական բանկերի միջոցով ներհոսքն ըստ ուղարկող երկրների, վերջին տարի (մլն ԱՄՆ դոլար)",manual,manual
 en,hy,221b5d93b743e8f3d2397b6c72f488b75eca13f321a7e034ca5e78d4cbf926b2,International investment position,Միջազգային ներդրումների դիրքորոշում։,translategemma-12b-it,direct
 en,hy,34b5f9327457bf5a4077ef3aa78beec4f24104c8a8032185881c20622a215c5d,International reserves,Միջազգային պահուստներ։,translategemma-12b-it,direct
 en,hy,f5387f9bb6ed70315a77fdcb9335facc27a9bf241f35955bd2755c55e0c016c7,Kind,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև հետևել հայերեն գրականության, բառապաշարի և մշակութային առանձնահատկությունների։
@@ -1597,6 +1675,19 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 Воспроизводимый сборщик данных и трёхъязычная база [DuckDB](https://duckdb.org/) для [статистического портала](https://www.cba.am/en/statistics) Центрального банка Армении. Проект рекурсивно архивирует английскую и армянскую версии портала, преобразует полные выгрузки данных в нормализованные наблюдения, сохраняет содержимое связанных файлов XLS/XLSX/PDF и включает существующие проекты `arm-cba-pricemon` и `arm-cba-propmon`. Подход к происхождению данных и воспроизводимости повторяет `arm-tax-stats`.
 
 Текущий снимок содержит **352 HTML-страницы**, **467 успешно загруженных файлов** (256 полных выгрузок и 211 связанных документов), **498 557 аналитических наблюдений**, **2 282 448 сохранённых ячеек книг Excel** и **2 468 извлечённых страниц PDF**. Конвейер перевода охватывает **19 451 значимые армянские строки источника**.",manual,manual
+en,ru,263d1716cd822bfca2766954782968dd99e441c1c0833e19345f9fe710e58d0d,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **693,018 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **21,643 significant Armenian source strings**.","# Статистика Центрального банка Армении в DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+Воспроизводимый сборщик данных и трёхъязычная база [DuckDB](https://duckdb.org/) для [статистического портала](https://www.cba.am/en/statistics) Центрального банка Армении. Проект рекурсивно архивирует английскую и армянскую версии портала, преобразует полные выгрузки данных в нормализованные наблюдения, сохраняет содержимое связанных файлов XLS/XLSX/PDF и включает существующие проекты `arm-cba-pricemon` и `arm-cba-propmon`. Подход к происхождению данных и воспроизводимости повторяет `arm-tax-stats`.
+
+Текущий снимок содержит **352 HTML-страницы**, **467 успешно загруженных файлов** (256 полных выгрузок и 211 связанных документов), **693 018 аналитических наблюдений**, **2 282 448 сохранённых ячеек книг Excel** и **2 468 извлечённых страниц PDF**. Конвейер перевода охватывает **21 643 значимые армянские строки источника**.",manual,manual
 en,ru,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
 
 This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
@@ -1874,6 +1965,11 @@ en,ru,c93c513148a4f343e1968ef0c395968c8525594bc637860037c52aa70a6e4515,"## 21. P
 Section 39 contains balance-of-payments remittance inflows. Money-transfer sections based on banking channels are separate sources and should not be summed with this series.","## 21. Личные денежные переводы
 
 Раздел 39 содержит данные о поступлении денежных средств в рамках платежного баланса. Переводы, осуществляемые через банковские каналы, являются отдельными источниками данных и не должны суммироваться с этой серией.",translategemma-12b-it,direct
+en,ru,c846e993727b95178e889cc7be015ca46fc6baefeeb20d2b86cc77cea72077a3,"## 21. Personal remittances
+
+Section 39 contains balance-of-payments remittance inflows. Money-transfer sections based on banking channels are separate sources and should not be summed with this series. The second chart shows inflows through Armenian banks by sending country for the latest year, from the section 194 workbook.","## 21. Личные переводы
+
+Раздел 39 содержит поступления личных переводов по платёжному балансу. Разделы о денежных переводах через банки — отдельные источники, их нельзя суммировать с этим рядом. Второй график показывает поступления через армянские банки по странам-отправителям за последний год по книге раздела 194.",manual,manual
 en,ru,939391e31a7725e40dde427bbc092d9ae1ce648b896103e392770a53620b2c4d,## 22. Real and nominal effective exchange rates,## 22. Реальный и номинальный эффективные обменные курсы,manual,manual
 en,ru,0052c4a298d645b64826ecb904274223824511cd3bd141178f35cde70998adff,"## 22. Real and nominal effective exchange rates
 
@@ -2623,6 +2719,55 @@ The collection includes complete XLSX, JSON and XML exports where offered, plus 
 Когда прямая ссылка на `PRESS_RELEASE_2025Q2.pdf` перестала работать, идентичная публикация была получена из официального архива `old.cba.am`; поле `requested_url` сохраняет исходный адрес веб-сайта.
 
 Два конечных пункта для XLSX в разделе 108 по-прежнему вызывают ошибки HTTP 500 на стороне сервера, но данные JSON и XML для них собираются.",translategemma-12b-it,direct
+en,ru,d105430c6926f42d516c5c153dcca865ba00adfce9ae3343b782118552f60289,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 693018 |
+| Generic | 677819 |
+| Series | 7283 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 21643 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Краткая сводка данных
+
+| Показатель | Значение |
+|---|---|
+| Страницы | 352 |
+| Файлы | 467 |
+| Экспорты | 256 |
+| Документы | 211 |
+| Записи | 693018 |
+| Общие записи | 677819 |
+| Серии | 7283 |
+| Ячейки | 2282448 |
+| Страницы PDF | 2468 |
+| Единицы текста (Word) | 963 |
+| Переводы | 21643 |
+
+Каждая страница и файл имеет уникальный идентификатор, исходный URL-адрес, временную метку получения, локальный путь и хеш SHA-256 (если доступно).
+
+Таблица `meta_file_page` содержит информацию о каждой странице, связанной с документом.
+
+Файлы `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` и `integrations.json` являются машиночитаемыми файлами манифестов.
+
+В коллекцию включены полные экспорты в форматах XLSX, JSON и XML, где это возможно, а также ссылки на устаревшие публикации в форматах XLS, XLSX, PDF, DOC и DOCX.
+
+Исходные данные сохраняются даже в тех случаях, когда парсер не может интерпретировать устаревший или поврежденный файл.
+
+Ошибки никогда не игнорируются.
+
+Когда прямая ссылка на `PRESS_RELEASE_2025Q2.pdf` перестала работать, идентичная публикация была получена из официального архива `old.cba.am`; поле `requested_url` сохраняет исходный адрес веб-сайта.
+
+Два конечных пункта для XLSX в разделе 108 по-прежнему вызывают ошибки HTTP 500 на стороне сервера, но данные JSON и XML для них собираются.",translategemma-12b-it,direct
 en,ru,97eea5e7c38b2cc97c2f7a15c983299acc87ec8ce28e09efacebb656e835e4e7,"## Translations
 
 Machine translations are not human-reviewed. Official English source text takes precedence over generated English. The Armenian original remains the authoritative field for translation review.","## Переводы
@@ -2653,11 +2798,21 @@ en,ru,b88aff5de90c6aa518345fc5e843572102d934144a53d4ddcb870d73e4ce38e3,"## Workb
 Exchange rates (section 227), interest rates (221), GDP by production and expenditure (28 and 297) and historical GDP compiled under SNA 1993 by production, expenditure and income (307) have no complete JSON export. The tables declared in `workbook_series.py` are read from `raw_xlsx_cell` and stored in the same `dim_series` and `observation` tables with `source_kind = 'workbook'` and `source_file_id` pointing to the English workbook. Each declaration fixes the table layout, frequency, measure and unit, and the unit is checked against the sheet title. Armenian labels come from the Armenian workbook, whose series are matched by equal values. `observation_source.source_section` holds `sheet!cell` for both language versions, and `meta_workbook_table` records the outcome of every table.","## Ряды из книг Excel
 
 Для курсов валют (раздел 227), процентных ставок (221), ВВП производственным методом и методом использования (28 и 297) и исторического ВВП по СНС 1993 производственным методом, методом использования и методом доходов (307) полной JSON-выгрузки нет. Таблицы, объявленные в `workbook_series.py`, читаются из `raw_xlsx_cell` и сохраняются в те же таблицы `dim_series` и `observation` с `source_kind = 'workbook'` и `source_file_id`, указывающим на английскую книгу. Каждое объявление фиксирует структуру таблицы, частоту, тип показателя и единицу измерения, а единица сверяется с заголовком листа. Армянские подписи берутся из армянской книги, ряды которой сопоставляются по совпадению значений. `observation_source.source_section` содержит `sheet!cell` для обеих языковых версий, а `meta_workbook_table` фиксирует результат разбора каждой таблицы.",manual,manual
+en,ru,6b519d3924681beaff0846cdc9ddd109c12b5cc7981ee58e5f4e1d0a66613d2d,"## Workbook series
+
+Exchange rates (section 227), interest rates (221), GDP by production and expenditure (28 and 297), historical GDP compiled under SNA 1993 by production, expenditure and income (307) and money transfers of individuals by country (194, 247 and 251) have no complete JSON export. The tables declared in `workbook_series.py` are read from `raw_xlsx_cell` and stored in the same `dim_series` and `observation` tables with `source_kind = 'workbook'` and `source_file_id` pointing to the English workbook. Each declaration fixes the table layout, frequency, measure and unit, and the unit is checked against the sheet title. Armenian labels come from the Armenian workbook, whose series are matched by equal values. `observation_source.source_section` holds `sheet!cell` for both language versions, and `meta_workbook_table` records the outcome of every table.","## Ряды из книг Excel
+
+Для курсов валют (раздел 227), процентных ставок (221), ВВП производственным методом и методом использования (28 и 297), исторического ВВП по СНС 1993 производственным методом, методом использования и методом доходов (307) и денежных переводов физических лиц по странам (194, 247 и 251) полной JSON-выгрузки нет. Таблицы, объявленные в `workbook_series.py`, читаются из `raw_xlsx_cell` и сохраняются в те же таблицы `dim_series` и `observation` с `source_kind = 'workbook'` и `source_file_id`, указывающим на английскую книгу. Каждое объявление фиксирует структуру таблицы, частоту, тип показателя и единицу измерения, а единица сверяется с заголовком листа. Армянские подписи берутся из армянской книги, ряды которой сопоставляются по совпадению значений. `observation_source.source_section` содержит `sheet!cell` для обеих языковых версий, а `meta_workbook_table` фиксирует результат разбора каждой таблицы.",manual,manual
 en,ru,a7c80147a8dfd8651c46aaa13e2ea13b87fb69cb33b6d4c857d309e2c1391a23,"## Workbook series
 
 Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. Section 299 (GDP by income approach) links the production-approach workbook, so no current income-approach series exists; historical income-approach workbooks of section 307 and the monthly volume-and-rate blocks of `14_Deposit_and_lending_rates` remain raw cells only.","## Ряды из книг Excel
 
 Ряды из книг Excel строятся только для объявленных таблиц, а сбои видны явно: `meta_workbook_table` и проверка `workbook_tables` сообщают об отсутствующем файле, о листе, заголовок которого больше не подтверждает объявленную единицу, или о периоде, который не удалось разобрать. Значения английской и армянской книг сравниваются по ячейкам в `cross_language_value_mismatch`; сейчас в книге ставок финансового рынка две языковые версии расходятся в нескольких ячейках. Раздел 299 (ВВП методом доходов) ссылается на книгу производственного метода, поэтому актуальных рядов по методу доходов нет; исторические книги метода доходов раздела 307 и помесячные блоки объёмов и ставок из `14_Deposit_and_lending_rates` остаются только в виде сырых ячеек.",manual,manual
+en,ru,ec4a93c9b99cb80b6fb76129e43d272818e3a6bf92e06ccf18050e8ad75f554a,"## Workbook series
+
+Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. The monthly blocks of `14_Deposit_and_lending_rates` give new loan and deposit volumes in thousands of the row currency and the minimum, weighted average and maximum rate and its standard deviation by sector, currency and maturity. Rate statistics of a month without volume are not stored, and series are keyed by their position in the block because one Armenian block stores its labels in legacy ArmSCII-8 encoding. In the money-transfer workbooks, the 'annual in AMD' sheet of section 194 is labelled thousand USD but holds million AMD, so its unit is declared with `unit_basis = 'cross_check'`; Armenian month names with typos are matched approximately; and the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in one year. Section 299 (GDP by income approach) links the production-approach workbook, so the income approach exists only in the historical SNA 1993 workbooks of section 307 (2003–2013), where each year heads a group of income components. Section 307 tables are separate series from the current SNA 2008 tables of sections 28 and 297; do not splice them without checking the methodology.","## Ряды из книг Excel
+
+Ряды из книг Excel строятся только для объявленных таблиц, а сбои видны явно: `meta_workbook_table` и проверка `workbook_tables` сообщают об отсутствующем файле, о листе, заголовок которого больше не подтверждает объявленную единицу, или о периоде, который не удалось разобрать. Значения английской и армянской книг сравниваются по ячейкам в `cross_language_value_mismatch`; сейчас в книге ставок финансового рынка две языковые версии расходятся в нескольких ячейках. Помесячные блоки `14_Deposit_and_lending_rates` дают объёмы новых кредитов и депозитов в тысячах единиц валюты строки, а также минимальную, средневзвешенную и максимальную ставку и её стандартное отклонение по секторам, валютам и срокам. Статистики ставок за месяц без объёма не сохраняются, а ряды определяются по позиции в блоке, потому что в одном армянском блоке подписи записаны в устаревшей кодировке ArmSCII-8. В книгах денежных переводов лист «annual in AMD» раздела 194 подписан в тысячах долларов США, но содержит миллионы драмов, поэтому его единица объявлена с `unit_basis = 'cross_check'`; армянские названия месяцев с опечатками распознаются приблизительно; а армянский годовой лист за один год иначе распределяет 5,25 млн драмов между Ливаном и другими странами. Раздел 299 (ВВП методом доходов) ссылается на книгу производственного метода, поэтому метод доходов есть только в исторических книгах раздела 307 по СНС 1993 (2003–2013), где каждому году отведена группа столбцов с компонентами доходов. Таблицы раздела 307 — отдельные ряды, не связанные с текущими таблицами по СНС 2008 разделов 28 и 297; не склеивайте их без проверки методологии.",manual,manual
 en,ru,5f33a132c72ea2ee8839351e25f077ced03ef52dcc250b023e4eab622e2f3078,"## Workbook series
 
 Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. The monthly blocks of `14_Deposit_and_lending_rates` give new loan and deposit volumes in thousands of the row currency and the minimum, weighted average and maximum rate and its standard deviation by sector, currency and maturity. Rate statistics of a month without volume are not stored, and series are keyed by their position in the block because one Armenian block stores its labels in legacy ArmSCII-8 encoding. Section 299 (GDP by income approach) links the production-approach workbook, so no current income-approach series exists; historical income-approach workbooks of section 307 remain raw cells only.","## Ряды из книг Excel
@@ -2692,6 +2847,7 @@ en,ru,040dcadcfa6ab142b84702dfbe9c08bd21f54c53b73103bcde77588fb016080e,Export an
 en,ru,2b27ef60fea662b8e72ef5c6553c92e46f2735f16f1932456742911946eb1684,File ID,Идентификатор файла.,translategemma-12b-it,direct
 en,ru,a151ceb1711aad529a7704248f03333990022ebbfa07a7f04c004d70c167919f,First,Первый.,translategemma-12b-it,direct
 en,ru,a8b6e4adb65d7c16120f808f371f4bf9fe7b59ec527d3e37bc668e15fb8ac633,Gross external debt positions,Общий объем внешнего долга.,translategemma-12b-it,direct
+en,ru,10866be9ef1f4256f79f26d176d170bccfc2578f13b2cd73bc42defebcc75655,"Inflows through Armenian banks by sending country, latest year (million USD)","Поступления через банки Армении по странам-отправителям, последний год (млн долларов США)",manual,manual
 en,ru,221b5d93b743e8f3d2397b6c72f488b75eca13f321a7e034ca5e78d4cbf926b2,International investment position,Международное инвестиционное положение.,translategemma-12b-it,direct
 en,ru,34b5f9327457bf5a4077ef3aa78beec4f24104c8a8032185881c20622a215c5d,International reserves,Международные резервы.,translategemma-12b-it,direct
 en,ru,f5387f9bb6ed70315a77fdcb9335facc27a9bf241f35955bd2755c55e0c016c7,Kind,Доброжелательный.,translategemma-12b-it,direct
