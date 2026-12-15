@@ -33,6 +33,18 @@ GLOSSARY = {
 }
 
 
+INSTRUCTION_PREFIXES = (
+    "Դուք պրոֆեսիոնալ", "Պիտանի է", "Համոզվեք, որ միայն թարգմանությունը", "You are a professional", "Produce only",
+    "Вы профессиональный", "Допустим только сам перевод", "Прошу перевести", "Вот перевод", "Только перевод",
+)
+
+
+def drop_instructions(text: str) -> str:
+    """Remove paragraphs in which the model repeats its instructions instead of translating."""
+    blocks = [block for block in re.split(r"\n\s*\n", text) if not block.strip().startswith(INSTRUCTION_PREFIXES)]
+    return "\n\n".join(blocks)
+
+
 class ProseTranslator:
     def __init__(self):
         self.records = {}
@@ -109,15 +121,7 @@ class ProseTranslator:
             translated = self.translate(narrative, target_lang) + "\n\n" + fence
             translated_parts.append(translated)
         translated = "\n\n".join(part.strip() for part in translated_parts if part.strip())
-        cleaned_blocks = []
-        for block in re.split(r"\n\s*\n", translated):
-            stripped = block.strip()
-            if stripped.startswith(("Դուք պրոֆեսիոնալ", "Պիտանի է", "Համոզվեք, որ միայն թարգմանությունը", "You are a professional",
-                                    "Produce only", "Вы профессиональный", "Допустим только сам перевод", "Прошу перевести",
-                                    "Вот перевод", "Только перевод")):
-                continue
-            cleaned_blocks.append(block)
-        translated = "\n\n".join(cleaned_blocks)
+        translated = drop_instructions(translated)
         source_urls = re.findall(r"\[[^\]]+\]\(([^)]+)\)", source)
         target_links = list(re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", translated))
         for index in range(len(target_links) - 1, -1, -1):
@@ -137,9 +141,9 @@ class ProseTranslator:
                     translated_lines[0] = source_lines[0]
                 elif not first.lstrip().startswith("#"):
                     # The model dropped the heading line: restore it instead of promoting body text.
-                    translated_lines[0:0] = [self.translate(source_lines[0], target_lang), ""]
+                    translated_lines[0:0] = [drop_instructions(self.translate(source_lines[0], target_lang)), ""]
                 elif missing_script:
-                    translated_lines[0] = self.translate(source_lines[0], target_lang)
+                    translated_lines[0] = drop_instructions(self.translate(source_lines[0], target_lang))
                 translated = "\n".join(translated_lines)
         navigation = "**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)"
         if navigation in source:
