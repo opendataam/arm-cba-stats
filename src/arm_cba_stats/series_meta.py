@@ -1,0 +1,188 @@
+"""Frequency, measure, unit and zero-edge semantics for generic CBA export series.
+
+CBA JSON exports name every table "<measure>, <frequency>" and append the unit to the row label
+("M2 mln, AMD", "Current account, Net, USD"). This module turns that text into explicit codes.
+Units are taken from the English or Armenian label when the label states them. Labels that give
+only a currency, or no unit at all, are resolved by documented dataset rules in
+data/metadata/unit_rules.csv; anything still unresolved stays NULL and is reported by QC.
+"""
+
+import csv
+import re
+
+from . import config
+from .utils import clean_text, stable_id
+
+UNIT_RULES_PATH = config.DATA_DIR / "metadata" / "unit_rules.csv"
+
+FREQUENCIES = {"day": "daily", "month": "monthly", "quarter": "quarterly", "year": "annual", "not defined": "irregular"}
+FREQUENCY_ABBR = {"daily": "d", "monthly": "m", "quarterly": "q", "annual": "a", "irregular": "x"}
+MEASURES = {
+    "value": "value",
+    "weight": "weight",
+    "base index": "base_index",
+    "compared to the same period of the previous year, cumulative": "same_period_previous_year_cumulative",
+}
+MEASURE_ABBR = {"value": "val", "weight": "wgt", "base_index": "idx", "same_period_previous_year_cumulative": "yoyc"}
+CHANGE_MEASURES = {"same_period_previous_year_cumulative"}
+
+# unit_code: (base_unit, multiplier, value_kind, label_hy, label_en, label_ru)
+UNITS = {
+    "amd": ("AMD", 1.0, "monetary_amount", "ՀՀ դրամ", "Armenian dram", "армянский драм"),
+    "thousand_amd": ("AMD", 1e3, "monetary_amount", "հազար ՀՀ դրամ", "Thousand Armenian dram", "тыс. армянских драмов"),
+    "million_amd": ("AMD", 1e6, "monetary_amount", "մլն ՀՀ դրամ", "Million Armenian dram", "млн армянских драмов"),
+    "billion_amd": ("AMD", 1e9, "monetary_amount", "մլրդ ՀՀ դրամ", "Billion Armenian dram", "млрд армянских драмов"),
+    "usd": ("USD", 1.0, "monetary_amount", "ԱՄՆ դոլար", "US dollar", "доллар США"),
+    "thousand_usd": ("USD", 1e3, "monetary_amount", "հազար ԱՄՆ դոլար", "Thousand US dollars", "тыс. долларов США"),
+    "million_usd": ("USD", 1e6, "monetary_amount", "մլն ԱՄՆ դոլար", "Million US dollars", "млн долларов США"),
+    "amd_per_usd": ("AMD/USD", 1.0, "exchange_rate", "ՀՀ դրամ / ԱՄՆ դոլար", "Armenian dram per US dollar",
+                    "армянских драмов за доллар США"),
+    "percent": ("%", 1.0, "percentage", "տոկոս", "Percent", "процент"),
+    "percent_change": ("%", 1.0, "percentage_change", "տոկոսային փոփոխություն", "Percent change", "изменение, %"),
+    "index_2010_100": ("index", 1.0, "index_level", "ինդեքս, 2010 = 100", "Index, 2010 = 100", "индекс, 2010 = 100"),
+    "piece": ("piece", 1.0, "count", "հատ", "Number", "штук"),
+    "thousand_piece": ("piece", 1e3, "count", "հազար հատ", "Thousand", "тыс. штук"),
+    "ratio": ("ratio", 1.0, "ratio", "գործակից", "Ratio", "коэффициент"),
+    # Units of the integrated specialist schemas, so that every v_observation.unit_code is in dim_unit.
+    "percent_index": ("%", 1.0, "index_percent", "Գների ինդեքս (%)", "Price index (%)", "Индекс цен (%)"),
+    "index_2018_100": ("index", 1.0, "index_level", "ինդեքս, 2018 = 100", "Index, 2018 = 100", "индекс, 2018 = 100"),
+}
+
+# Armenian letters that the source occasionally types inside English words ("thօսsand", "mlո", "օ/w").
+HOMOGLYPHS = str.maketrans({"օ": "o", "Օ": "O", "ս": "u", "ո": "n"})
+SCALE_EN = ((r"\b(?:bln|billion)\b", "billion"), (r"\b(?:mln|million)\b", "million"), (r"\bthousand\b", "thousand"))
+SCALE_HY = (("մլրդ", "billion"), ("մլն", "million"), ("հազար", "thousand"))
+
+
+def unit_records() -> list[dict]:
+    return [{"unit_code": code, "base_unit": base, "multiplier": multiplier, "value_kind": kind,
+             "label_hy": label_hy, "label_en": label_en, "label_ru": label_ru}
+            for code, (base, multiplier, kind, label_hy, label_en, label_ru) in UNITS.items()]
+
+
+def normalize(text: str | None) -> str:
+    """Casefolded, whitespace-normalized text; Armenian homoglyphs are repaired only inside Latin words."""
+    text = clean_text(text) or ""
+    text = re.sub(r"\S+", lambda match: match.group(0).translate(HOMOGLYPHS)
+                  if re.search(r"[A-Za-z]", match.group(0)) else match.group(0), text)
+    return text.casefold()
+
+
+def table_semantics(table_label: str | None) -> tuple[str | None, str | None]:
+    """Return (measure_code, frequency) for an export table label such as 'value, quarter'."""
+    label = normalize(table_label)
+    if ", " not in label:
+        return None, None
+    measure, frequency = label.rsplit(", ", 1)
+    return MEASURES.get(measure), FREQUENCIES.get(frequency)
+
+
+def series_id(section_id: int, frequency: str | None, measure: str | None, table_label: str | None,
+              row_label: str | None, occurrence: int) -> str:
+    """Content-based identifier: unchanged when CBA inserts, removes or reorders other rows."""
+    key = stable_id("series", section_id, normalize(table_label), normalize(row_label), occurrence)[:10]
+    return f"cba_{section_id}_{FREQUENCY_ABBR.get(frequency, 'u')}_{MEASURE_ABBR.get(measure, 'unk')}_{key}"
+
+
+def _scale_en(text: str) -> str | None:
+    for pattern, scale in SCALE_EN:
+        if re.search(pattern, text):
+            return scale
+    return None
+
+
+def _currency_en(text: str) -> str | None:
+    if re.search(r"\bus dollars?\b|\busd\s*\)?\s*$", text):
+        return "usd"
+    if re.search(r"\bamd\s*$", text):
+        return "amd"
+    if re.search(r"\(item\)|\bpieces?\s*$", text):
+        return "piece"
+    return None
+
+
+def _scale_hy(text: str) -> str | None:
+    for token, scale in SCALE_HY:
+        if token in text:
+            return scale
+    return None
+
+
+def _currency_hy(text: str) -> str | None:
+    if "ամն դոլար" in text:
+        return "usd"
+    if "հհ դրամ" in text:
+        return "amd"
+    if re.search(r"\bհատ\b", text) or text.endswith(" հատ"):
+        return "piece"
+    return None
+
+
+def parse_unit(label_en: str | None, label_hy: str | None, measure: str | None) -> str | None:
+    """Unit stated by the source labels, or None when the labels do not state both scale and unit."""
+    en = normalize(label_en)
+    hy = normalize(label_hy)
+    if measure == "base_index" or re.search(r"\bindex\b", en):
+        match = re.search(r"((?:19|20)\d{2})\s*=\s*100", en)
+        if match:
+            return f"index_{match.group(1)}_100"
+    if re.search(r"(?:\(%\)|%)\s*$", en) or re.search(r"(?:\(%\)|%)\s*$", hy):
+        return "percent_change" if measure in CHANGE_MEASURES else "percent"
+    if re.search(r"\bamd\s*/\s*usd\b", en):
+        return "amd_per_usd"
+    if re.match(r"^percentage\b", en):
+        return "percent"
+    if re.search(r"\bmultiplier\b", en):
+        return "ratio"
+    scale = _scale_en(en) or _scale_hy(hy)
+    currency = _currency_en(en) or _currency_hy(hy)
+    if currency == "piece":
+        return "thousand_piece" if scale == "thousand" else "piece"
+    if scale and currency:
+        return f"{scale}_{currency}"
+    return None
+
+
+def load_unit_rules() -> list[dict]:
+    if not UNIT_RULES_PATH.exists():
+        return []
+    with UNIT_RULES_PATH.open(encoding="utf-8", newline="") as stream:
+        rules = [row for row in csv.DictReader(stream) if row.get("dataset_id") and not row["dataset_id"].startswith("#")]
+    for rule in rules:
+        if rule["unit_code"] not in UNITS:
+            raise ValueError(f"Unknown unit_code {rule['unit_code']!r} in {UNIT_RULES_PATH}")
+        if rule["unit_basis"] not in ("cross_check", "inferred"):
+            raise ValueError(f"Unit rules must use unit_basis cross_check or inferred: {rule}")
+    return rules
+
+
+def resolve_unit(dataset_id: str, label_en: str | None, label_hy: str | None, measure: str | None,
+                 rules: list[dict]) -> tuple[str | None, str | None, str | None]:
+    """Return (unit_code, unit_basis, unit_note). Source labels always take precedence over rules."""
+    unit = parse_unit(label_en, label_hy, measure)
+    if unit:
+        if unit not in UNITS:
+            raise ValueError(f"Parsed unit {unit!r} for {label_en!r} is missing from UNITS")
+        return unit, "label", None
+    for rule in rules:
+        if rule["dataset_id"] != dataset_id:
+            continue
+        if rule.get("label_regex") and not re.search(rule["label_regex"], normalize(label_en)):
+            continue
+        return rule["unit_code"], rule["unit_basis"], rule["evidence"]
+    return None, None, None
+
+
+def edge_zero_status(values: list[float]) -> list[str]:
+    """Classify each value of a chronologically ordered series.
+
+    CBA exports write 0 both for a true zero and for periods outside an indicator's compiled range
+    (for example BPM6 items before 2013). Zero runs at the start or end of a series and series that are
+    entirely zero are flagged so that analysts can treat them as missing.
+    """
+    nonzero = [index for index, value in enumerate(values) if value != 0]
+    if not nonzero:
+        return ["all_zero_series"] * len(values)
+    first, last = nonzero[0], nonzero[-1]
+    return ["leading_zero" if index < first else "trailing_zero" if index > last else "reported"
+            for index in range(len(values))]

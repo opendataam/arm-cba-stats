@@ -12,6 +12,7 @@ from lxml import etree
 from . import config
 from .parser import SourceParser
 from .pdf import read_pdf, significant_units
+from .series_meta import unit_records
 from .translations import translation_map
 from .utils import contains_armenian, read_json, sha256_file, stable_id
 from .xlsx import Workbook
@@ -306,6 +307,7 @@ def build() -> None:
         process_pdfs(connection, files, parser)
         process_documents(connection, files, parser)
         insert(connection, "dim_dataset", parser.datasets.values())
+        insert(connection, "dim_unit", unit_records())
         insert(connection, "dim_series", parser.series)
         insert(connection, "observation", parser.observations)
         insert(connection, "observation_source", parser.sources)

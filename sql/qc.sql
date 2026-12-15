@@ -13,6 +13,50 @@ SELECT * FROM (
     FROM meta_file f
     WHERE f.file_kind = 'data_export' AND f.lang = 'en' AND f.format = 'json' AND f.status = 'ok'
       AND NOT EXISTS (SELECT 1 FROM dim_series s WHERE s.dataset_id = 'cba_' || f.section_id::VARCHAR)
+      AND NOT EXISTS (SELECT 1 FROM dim_dataset d WHERE d.dataset_id = 'cba_' || f.section_id::VARCHAR
+                                                    AND d.duplicate_of IS NOT NULL)
+    UNION ALL
+    SELECT 'duplicate_export_sections', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*)::VARCHAR || ' sections publish a byte-identical copy of another section''s export ('
+           || coalesce(string_agg(dataset_id || ' = ' || duplicate_of, ', ' ORDER BY dataset_id), '')
+           || '); normalized once, see dim_dataset.duplicate_of'
+    FROM dim_dataset WHERE duplicate_of IS NOT NULL
+    UNION ALL
+    SELECT 'unresolved_duplicate_exports', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,
+           count(*)::VARCHAR || ' groups of byte-identical English JSON exports normalized more than once'
+    FROM (
+        SELECT f.sha256 FROM meta_file f
+        JOIN dim_dataset d ON d.dataset_id = 'cba_' || f.section_id::VARCHAR
+        WHERE f.file_kind = 'data_export' AND f.lang = 'en' AND f.format = 'json' AND f.status = 'ok'
+          AND d.duplicate_of IS NULL
+        GROUP BY f.sha256 HAVING count(*) > 1
+    )
+    UNION ALL
+    SELECT 'generic_series_semantics', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,
+           count(*)::VARCHAR || ' generic series without a recognised frequency or measure; extend series_meta.py'
+    FROM dim_series WHERE frequency IS NULL OR measure_code IS NULL
+    UNION ALL
+    SELECT 'generic_series_units', CASE WHEN count(*) FILTER (WHERE unit_code IS NULL) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*) FILTER (WHERE unit_code IS NULL)::VARCHAR || ' generic series without unit and scale; '
+           || count(*) FILTER (WHERE unit_basis = 'label')::VARCHAR || ' from source labels, '
+           || count(*) FILTER (WHERE unit_basis = 'cross_check')::VARCHAR || ' by cross-check, '
+           || count(*) FILTER (WHERE unit_basis = 'inferred')::VARCHAR || ' inferred (data/metadata/unit_rules.csv)'
+    FROM dim_series
+    UNION ALL
+    SELECT 'unknown_unit_codes', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,
+           count(*)::VARCHAR || ' unit codes used in v_observation but missing from dim_unit'
+    FROM (SELECT DISTINCT unit_code FROM v_observation WHERE unit_code IS NOT NULL) v
+    WHERE NOT EXISTS (SELECT 1 FROM dim_unit u WHERE u.unit_code = v.unit_code)
+    UNION ALL
+    SELECT 'edge_zero_observations', CASE WHEN count(*) FILTER (WHERE value_status <> 'reported') = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*) FILTER (WHERE value_status = 'leading_zero')::VARCHAR || ' leading zeros, '
+           || count(*) FILTER (WHERE value_status = 'trailing_zero')::VARCHAR || ' trailing zeros and '
+           || count(*) FILTER (WHERE value_status = 'all_zero_series')::VARCHAR || ' values of all-zero series flagged in observation.value_status'
+    FROM observation
+    UNION ALL
+    SELECT 'unified_observation_keys', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,
+           count(*)::VARCHAR || ' duplicate (origin, series, comparison, date) keys in v_observation'
+    FROM (SELECT 1 FROM v_observation GROUP BY origin, series_id, comparison_code, observation_date, period_label HAVING count(*) > 1)
     UNION ALL
     SELECT 'unpaired_armenian_exports', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' English JSON exports without an Armenian JSON counterpart'

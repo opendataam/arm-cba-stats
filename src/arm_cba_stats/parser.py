@@ -6,7 +6,7 @@ from pathlib import Path
 
 from lxml import html
 
-from . import config
+from . import config, series_meta
 from .utils import clean_text, contains_armenian, read_json, stable_id
 
 log = logging.getLogger(__name__)
@@ -37,7 +37,12 @@ def number(value):
         return None
 
 
-def period(value: str) -> dict:
+def period(value: str, frequency: str | None = None) -> dict:
+    """Parse a period label. CBA exports label periods by their last day (2025-03-31 for 2025 Q1).
+
+    Calendar parts that are finer than the series frequency are left NULL: an annual value has no month
+    or quarter, and a quarterly value has no month.
+    """
     label = str(value)
     parsed = None
     if ISO_DATE.match(label):
@@ -48,11 +53,13 @@ def period(value: str) -> dict:
         parsed = date(int(match.group(1)), int(match.group(2)), 1)
     elif match := QUARTER.match(label):
         parsed = date(int(match.group(1)), (int(match.group(2)) - 1) * 3 + 1, 1)
+    has_month = parsed is not None and frequency not in ("quarterly", "annual")
+    has_quarter = parsed is not None and frequency != "annual"
     return {
         "period_label": label, "period_date": parsed,
         "period_year": parsed.year if parsed else None,
-        "period_month": parsed.month if parsed else None,
-        "period_quarter": (parsed.month - 1) // 3 + 1 if parsed else None,
+        "period_month": parsed.month if has_month else None,
+        "period_quarter": (parsed.month - 1) // 3 + 1 if has_quarter else None,
     }
 
 
@@ -198,9 +205,21 @@ class SourceParser:
         exports = {(row["section_id"], row["lang"], row["format"]): row for row in self.files
                    if row["file_kind"] == "data_export" and row["status"] == "ok"}
         sections = sorted({key[0] for key in exports if key[1:] == ("en", "json")})
+        unit_rules = series_meta.load_unit_rules()
+        canonical_sections = {}
         for identifier in sections:
             en_file = exports[(identifier, "en", "json")]
             hy_file = exports.get((identifier, "hy", "json"))
+            dataset_id = f"cba_{identifier}"
+            content = (en_file.get("sha256"), (hy_file or {}).get("sha256"))
+            if content[0] and content in canonical_sections:
+                # CBA serves the same complete export on several pages (e.g. sections 273 and 275 both return
+                # the whole balance of payments). Normalize it once and link the other section to it.
+                self.datasets[dataset_id]["duplicate_of"] = canonical_sections[content]
+                log.info("Section %s export is byte-identical to %s; not normalized twice",
+                         identifier, canonical_sections[content])
+                continue
+            canonical_sections[content] = dataset_id
             en_tables = language_export(config.ROOT / en_file["local_path"])
             hy_tables = language_export(config.ROOT / hy_file["local_path"]) if hy_file else []
             if not en_tables:
@@ -209,20 +228,32 @@ class SourceParser:
                 en_table = en_tables[table_index - 1] if table_index <= len(en_tables) else {"label": None, "rows": []}
                 hy_table = hy_tables[table_index - 1] if table_index <= len(hy_tables) else {"label": None, "rows": []}
                 self.register_text("table_title", f"{identifier}/{table_index}", hy_table["label"], en_table["label"])
+                table_label = en_table["label"] or hy_table["label"]
+                measure, frequency = series_meta.table_semantics(en_table["label"])
+                occurrences = {}
                 for row_index in range(1, max(len(en_table["rows"]), len(hy_table["rows"])) + 1):
                     en_row = en_table["rows"][row_index - 1] if row_index <= len(en_table["rows"]) else None
                     hy_row = hy_table["rows"][row_index - 1] if row_index <= len(hy_table["rows"]) else None
                     label_hy = hy_row["label"] if hy_row else None
                     label_en = en_row["label"] if en_row else self.translated(label_hy, "en")
                     text_id = self.register_text("series_label", f"{identifier}/{table_index}/{row_index}", label_hy, label_en)
-                    series_id = f"cba_{identifier}_t{table_index}_r{row_index}"
+                    identity_label = en_row["label"] if en_row else f"hy:{label_hy}"
+                    normalized_label = series_meta.normalize(identity_label)
+                    occurrences[normalized_label] = occurrences.get(normalized_label, 0) + 1
+                    series_id = series_meta.series_id(identifier, frequency, measure, table_label, identity_label,
+                                                      occurrences[normalized_label])
+                    unit_code, unit_basis, unit_note = series_meta.resolve_unit(
+                        dataset_id, label_en, label_hy, measure, unit_rules)
                     self.series.append({
-                        "series_id": series_id, "dataset_id": f"cba_{identifier}",
+                        "series_id": series_id, "dataset_id": dataset_id,
+                        "frequency": frequency, "measure_code": measure,
+                        "unit_code": unit_code, "unit_basis": unit_basis, "unit_note": unit_note,
                         "table_index": table_index, "row_index": row_index,
                         "label_hy": label_hy, "label_en": label_en, "label_ru": self.translated(label_hy, "ru"),
                         "label_text_id": text_id, "table_label_hy": hy_table["label"], "table_label_en": en_table["label"],
                         "source_metadata": (en_row or hy_row)["metadata"],
                     })
+                    series_observations = []
                     for period_label in sorted(set((en_row or {"values": {}})["values"]) | set((hy_row or {"values": {}})["values"])):
                         en_value = number(en_row["values"].get(period_label)) if en_row else None
                         hy_value = number(hy_row["values"].get(period_label)) if hy_row else None
@@ -230,8 +261,8 @@ class SourceParser:
                         if canonical is None:
                             continue
                         observation_id = stable_id("observation", series_id, period_label)
-                        self.observations.append({"observation_id": observation_id, "series_id": series_id,
-                                                  **period(period_label), "value": canonical})
+                        series_observations.append({"observation_id": observation_id, "series_id": series_id,
+                                                    **period(period_label, frequency), "value": canonical})
                         for lang, row, file, source_value in (
                             ("en", en_row, en_file, en_value), ("hy", hy_row, hy_file, hy_value),
                         ):
@@ -244,6 +275,11 @@ class SourceParser:
                                 "source_label": row["label"], "source_period": period_label, "source_value": source_value,
                                 "source_value_text": str(raw), "value_difference": source_value - canonical,
                             })
+                    # Period labels are ISO dates, so label order is chronological.
+                    statuses = series_meta.edge_zero_status([record["value"] for record in series_observations])
+                    for record, status in zip(series_observations, statuses, strict=True):
+                        record["value_status"] = status
+                    self.observations.extend(series_observations)
             log.info("Parsed section %s: %d tables", identifier, len(en_tables))
 
     def register_workbook_label(self, value) -> None:

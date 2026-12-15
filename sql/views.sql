@@ -10,14 +10,16 @@ SELECT
     s.label_hy AS series_hy,
     s.label_en AS series_en,
     s.label_ru AS series_ru,
-    NULL AS comparison_code,
+    s.frequency,
+    s.measure_code AS comparison_code,
     o.period_date AS observation_date,
     o.period_label,
     o.period_year,
     o.period_month,
     o.period_quarter,
-    NULL AS unit_code,
-    o.value
+    s.unit_code,
+    o.value,
+    o.value_status
 FROM observation o
 JOIN dim_series s USING (series_id)
 JOIN dim_dataset d USING (dataset_id)
@@ -26,8 +28,8 @@ SELECT
     'pricemon', p.observation_id, 'pricemon',
     d.title_hy, d.title_en, d.title_ru,
     p.indicator_code, i.label_hy, i.label_en, i.label_ru,
-    p.comparison_code, p.observation_date, CAST(p.observation_date AS VARCHAR),
-    p.period_year, p.period_month, NULL, p.unit_code, p.value
+    'monthly', p.comparison_code, p.observation_date, CAST(p.observation_date AS VARCHAR),
+    p.period_year, p.period_month, quarter(p.observation_date), p.unit_code, p.value, 'reported'
 FROM price.price_observation p
 JOIN price.dim_indicator i ON i.indicator_code = p.indicator_code
 CROSS JOIN (SELECT title_hy, title_en, title_ru FROM dim_dataset WHERE dataset_id = 'pricemon') d
@@ -36,13 +38,16 @@ SELECT
     'propmon', p.observation_id, 'propmon',
     d.title_hy, d.title_en, d.title_ru,
     p.series_id, s.label_hy, s.label_en, s.label_ru,
-    c.code, p.period_date, CAST(p.period_date AS VARCHAR),
-    p.period_year, NULL, p.period_quarter, s.unit_code, p.value
+    'quarterly', c.code, p.period_date, CAST(p.period_date AS VARCHAR),
+    p.period_year, NULL, p.period_quarter,
+    -- property.dim_unit 'percent' holds percentage changes; the unified unit dimension calls them percent_change.
+    CASE WHEN c.unit_code = 'percent' THEN 'percent_change' ELSE coalesce(c.unit_code, s.unit_code) END,
+    p.value, 'reported'
 FROM property.observation p
 JOIN property.dim_series s ON s.series_id = p.series_id
 JOIN property.dim_calc_type c ON c.calc_type_id = p.calc_type_id
 CROSS JOIN (SELECT title_hy, title_en, title_ru FROM dim_dataset WHERE dataset_id = 'propmon') d;
-COMMENT ON VIEW v_observation IS 'Unified long-format analytical observations from generic CBA sections, price statistics and residential property statistics.';
+COMMENT ON VIEW v_observation IS 'Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series; treat value_status other than reported as missing.';
 
 CREATE VIEW v_latest_observation AS
 SELECT * EXCLUDE (position)
@@ -54,7 +59,7 @@ FROM (
     FROM v_observation
 )
 WHERE position = 1;
-COMMENT ON VIEW v_latest_observation IS 'Latest period for every logical series and comparison basis; endpoints may differ by series.';
+COMMENT ON VIEW v_latest_observation IS 'Latest period for every logical series and comparison basis; endpoints may differ by series. value_status shows whether the latest value is an edge zero.';
 
 CREATE VIEW v_observation_lineage AS
 SELECT 'generic' AS origin, o.observation_id, src.file_id, src.lang, src.format, src.source_section,

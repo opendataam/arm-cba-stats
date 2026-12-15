@@ -151,13 +151,33 @@ CREATE TABLE dim_dataset (
     title_en VARCHAR,
     title_ru VARCHAR,
     source_url VARCHAR NOT NULL,
-    integration VARCHAR NOT NULL DEFAULT 'cba_generic'
+    integration VARCHAR NOT NULL DEFAULT 'cba_generic',
+    duplicate_of VARCHAR
 );
 COMMENT ON TABLE dim_dataset IS 'Top-level CBA statistical datasets and the two integrated specialist projects.';
+COMMENT ON COLUMN dim_dataset.duplicate_of IS 'Canonical dataset whose complete export is byte-identical to this section''s export. Series are normalized once, under the canonical dataset; NULL for canonical datasets.';
+
+CREATE TABLE dim_unit (
+    unit_code VARCHAR PRIMARY KEY,
+    base_unit VARCHAR,
+    multiplier DOUBLE,
+    value_kind VARCHAR NOT NULL,
+    label_hy VARCHAR NOT NULL,
+    label_en VARCHAR NOT NULL,
+    label_ru VARCHAR NOT NULL
+);
+COMMENT ON TABLE dim_unit IS 'Units of v_observation.unit_code for generic, price and property series. Values are stored as published; multiply by multiplier to express them in base_unit.';
+COMMENT ON COLUMN dim_unit.multiplier IS 'Scale of a published value in base_unit: 1e6 for million, 1 for unscaled units, percentages and indices.';
+COMMENT ON COLUMN dim_unit.value_kind IS 'monetary_amount, exchange_rate, percentage, percentage_change, index_level, index_percent, count or ratio.';
 
 CREATE TABLE dim_series (
     series_id VARCHAR PRIMARY KEY,
     dataset_id VARCHAR NOT NULL,
+    frequency VARCHAR,
+    measure_code VARCHAR,
+    unit_code VARCHAR,
+    unit_basis VARCHAR,
+    unit_note VARCHAR,
     table_index INTEGER NOT NULL,
     row_index INTEGER NOT NULL,
     label_hy VARCHAR,
@@ -169,7 +189,15 @@ CREATE TABLE dim_series (
     source_metadata VARCHAR,
     UNIQUE (dataset_id, table_index, row_index)
 );
-COMMENT ON TABLE dim_series IS 'Long-format generic series identified by CBA section, exported table and source row; translated labels are presentation fields.';
+COMMENT ON TABLE dim_series IS 'Long-format generic series from complete CBA exports with explicit frequency, measure and unit; translated labels are presentation fields.';
+COMMENT ON COLUMN dim_series.series_id IS 'Content-based identifier cba_<section>_<frequency>_<measure>_<hash>. The hash covers the section, export table label, normalized English row label and its occurrence number among identical labels, so it does not shift when CBA inserts or reorders other rows.';
+COMMENT ON COLUMN dim_series.frequency IS 'daily, monthly, quarterly, annual or irregular, from the export table label.';
+COMMENT ON COLUMN dim_series.measure_code IS 'value, weight, base_index or same_period_previous_year_cumulative, from the export table label. Also exposed as v_observation.comparison_code.';
+COMMENT ON COLUMN dim_series.unit_code IS 'Unit and scale of published values; see dim_unit. NULL when neither the labels nor a documented rule establish them.';
+COMMENT ON COLUMN dim_series.unit_basis IS 'label: stated in the English or Armenian source label; cross_check: equal to a labelled series of another section; inferred: magnitude evidence. Rules are in data/metadata/unit_rules.csv.';
+COMMENT ON COLUMN dim_series.unit_note IS 'Evidence for a unit that the source labels do not state.';
+COMMENT ON COLUMN dim_series.table_index IS 'Position of the table in the source export. Source position only, not an identifier.';
+COMMENT ON COLUMN dim_series.row_index IS 'Position of the row in the source table; preserves the source ordering and its implicit hierarchy. Not an identifier.';
 
 CREATE TABLE observation (
     observation_id VARCHAR PRIMARY KEY,
@@ -180,9 +208,14 @@ CREATE TABLE observation (
     period_month INTEGER,
     period_quarter INTEGER,
     value DOUBLE NOT NULL,
+    value_status VARCHAR NOT NULL DEFAULT 'reported',
     UNIQUE (series_id, period_label)
 );
 COMMENT ON TABLE observation IS 'Canonical numeric observations from generic English JSON exports. Published values and units are never rescaled.';
+COMMENT ON COLUMN observation.period_date IS 'Period end date as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025).';
+COMMENT ON COLUMN observation.period_month IS 'Calendar month for daily, monthly and irregular series; NULL for quarterly and annual series.';
+COMMENT ON COLUMN observation.period_quarter IS 'Calendar quarter; NULL for annual series.';
+COMMENT ON COLUMN observation.value_status IS 'reported, or a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator''s compiled range; treat edge zeros as missing unless a true zero is known.';
 
 CREATE TABLE observation_source (
     observation_id VARCHAR NOT NULL,

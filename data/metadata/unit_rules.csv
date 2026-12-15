@@ -1,0 +1,11 @@
+dataset_id,label_regex,unit_code,unit_basis,evidence
+cba_273,,million_usd,cross_check,"Labels state only USD. 'Personal transfers, Credit' equals section 39 'Personal transfers mln, USD' in 107 of 112 common periods; the other 5 (2018) differ by less than 0.2%."
+cba_187,,million_usd,cross_check,"Labels state only USD. 'Reserve assets' equals section 245 'GROSS INTERNATIONAL RESERVES mln, USD' at 73 of 94 common quarter ends; the rest differ by less than 0.4%."
+cba_47,,million_usd,cross_check,"Labels state only USD. All 20201 position values with a matching section 187 row are equal to it; section 187 is in million USD."
+cba_55,,thousand_amd,cross_check,"Label states only AMD. 'Total assets, AMD' equals section 60 'Assets thousand, AMD' in 45 of 118 common months; the rest have the same magnitude (ratio 0.99-1.98)."
+cba_118,,thousand_amd,cross_check,"Labels state only 'thousand'. 'Total Assets' equals section 337 'Total assets thousand units, AMD' in 67 of 178 common months; the rest differ by less than 1%."
+cba_113,,thousand_amd,inferred,"Labels state only AMD. The sum of regional 'Total' rows is 94% of section 151 'Residents loans total mln, AMD' only when read as thousand AMD (7.16e9 vs 7.59e9 on 2025-12-31)."
+cba_146,,thousand_amd,inferred,"Labels state only AMD. Total SME lending of 3.45e9 is 45% of section 151 resident loans (7.59e9 thousand AMD) when read as thousand AMD; other scales are implausible."
+cba_147,,thousand_amd,inferred,"Same totals as sections 149 and 150 (2083726319.29 on 2025-12-31); the foreign-currency row is the AMD equivalent because AMD + FX rows equal the total."
+cba_149,,thousand_amd,inferred,"'Total by economic sectors' equals the section 147 and 150 totals; scale as section 146."
+cba_150,,thousand_amd,inferred,"'Total volume of term loans' equals the section 147 and 149 totals; scale as section 146."
