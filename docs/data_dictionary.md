@@ -295,6 +295,36 @@ Type: `BASE TABLE`. Lossless non-empty cells from every downloaded XLSX and XLS 
 | formula_ref | VARCHAR | True | — |
 | formula_shared_index | VARCHAR | True | — |
 
+## `main.repo_operation`
+
+Type: `BASE TABLE`. REPO market operations of section 288: one row per day, currency, security type, counterparty pair and term, from the English workbook with Armenian labels matched by date, amounts, deals and term.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| operation_id | VARCHAR | False | — |
+| operation_date | DATE | False | — |
+| currency | VARCHAR | False | — |
+| security_type | VARCHAR | False | — |
+| security_type_hy | VARCHAR | True | — |
+| security_type_ru | VARCHAR | True | — |
+| counterparty_1 | VARCHAR | False | — |
+| counterparty_1_ru | VARCHAR | True | — |
+| counterparty_2 | VARCHAR | False | — |
+| counterparty_2_ru | VARCHAR | True | — |
+| counterparties_hy | VARCHAR | True | — |
+| term_days | INTEGER | True | — |
+| nominal_value | DOUBLE | True | Nominal value of the securities, AMD equivalent (the workbook states no unit; USD, EUR and RUB operations have the magnitude of AMD operations). |
+| turnover_value | DOUBLE | True | Money amount of the operations, AMD equivalent. |
+| deals | INTEGER | True | — |
+| rate_weighted_average | DOUBLE | True | Weighted average REPO rate, percent per year. The workbook stores rates as Excel fractions formatted as percentages. |
+| rate_maximum | DOUBLE | True | — |
+| rate_minimum | DOUBLE | True | — |
+| file_id | VARCHAR | False | — |
+| source_row | INTEGER | False | — |
+| hy_file_id | VARCHAR | True | — |
+| hy_source_row | INTEGER | True | — |
+| hy_rate_difference | DOUBLE | True | Largest difference in percentage points between the English and Armenian rates of the matched row; NULL if no Armenian row matched. |
+
 ## `main.source_text`
 
 Type: `BASE TABLE`. Significant Armenian labels, titles, notes and document text with any official English counterpart.
@@ -421,6 +451,23 @@ Type: `VIEW`. Cross-project source-value lineage, source URLs, local paths and c
 | url | VARCHAR | True | — |
 | local_path | VARCHAR | True | — |
 | sha256 | VARCHAR | True | — |
+
+## `main.v_repo_daily`
+
+Type: `VIEW`. Daily REPO market totals by currency, derived from repo_operation: amounts in AMD equivalent, rates and terms weighted by turnover.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| operation_date | DATE | True | — |
+| currency | VARCHAR | True | — |
+| records | BIGINT | True | — |
+| deals | HUGEINT | True | — |
+| nominal_value | DOUBLE | True | — |
+| turnover_value | DOUBLE | True | — |
+| rate_weighted_average | DOUBLE | True | — |
+| rate_minimum | DOUBLE | True | — |
+| rate_maximum | DOUBLE | True | — |
+| term_days_weighted_average | DOUBLE | True | — |
 
 ## `main.v_translation_coverage`
 

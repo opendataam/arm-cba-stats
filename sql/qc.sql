@@ -71,6 +71,13 @@ SELECT * FROM (
     FROM (SELECT 1 FROM dim_series GROUP BY dataset_id, table_key, frequency, measure_code, unit_code, label_en
           HAVING count(*) > 1)
     UNION ALL
+    SELECT 'repo_operations', CASE WHEN count(*) > 0 AND count(*) FILTER (WHERE hy_rate_difference > 1e-8) = 0
+                                   AND count(*) = count(hy_source_row) THEN 'OK' ELSE 'WARN' END,
+           count(*)::VARCHAR || ' REPO operation records on ' || count(DISTINCT operation_date)::VARCHAR || ' days; '
+           || count(hy_source_row)::VARCHAR || ' matched to the Armenian workbook, '
+           || count(*) FILTER (WHERE hy_rate_difference > 1e-8)::VARCHAR || ' with rate differences'
+    FROM repo_operation
+    UNION ALL
     SELECT 'generic_series_semantics', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,
            count(*)::VARCHAR || ' generic series without a recognised frequency or measure; extend series_meta.py'
     FROM dim_series WHERE frequency IS NULL OR measure_code IS NULL

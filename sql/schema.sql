@@ -240,6 +240,37 @@ CREATE TABLE meta_workbook_table (
 );
 COMMENT ON TABLE meta_workbook_table IS 'Outcome of every workbook table declared in workbook_series.py: source files, series and observations produced, Armenian series matched by value, and errors.';
 
+CREATE TABLE repo_operation (
+    operation_id VARCHAR PRIMARY KEY,
+    operation_date DATE NOT NULL,
+    currency VARCHAR NOT NULL,
+    security_type VARCHAR NOT NULL,
+    security_type_hy VARCHAR,
+    security_type_ru VARCHAR,
+    counterparty_1 VARCHAR NOT NULL,
+    counterparty_1_ru VARCHAR,
+    counterparty_2 VARCHAR NOT NULL,
+    counterparty_2_ru VARCHAR,
+    counterparties_hy VARCHAR,
+    term_days INTEGER,
+    nominal_value DOUBLE,
+    turnover_value DOUBLE,
+    deals INTEGER,
+    rate_weighted_average DOUBLE,
+    rate_maximum DOUBLE,
+    rate_minimum DOUBLE,
+    file_id VARCHAR NOT NULL,
+    source_row INTEGER NOT NULL,
+    hy_file_id VARCHAR,
+    hy_source_row INTEGER,
+    hy_rate_difference DOUBLE
+);
+COMMENT ON TABLE repo_operation IS 'REPO market operations of section 288: one row per day, currency, security type, counterparty pair and term, from the English workbook with Armenian labels matched by date, amounts, deals and term.';
+COMMENT ON COLUMN repo_operation.nominal_value IS 'Nominal value of the securities, AMD equivalent (the workbook states no unit; USD, EUR and RUB operations have the magnitude of AMD operations).';
+COMMENT ON COLUMN repo_operation.turnover_value IS 'Money amount of the operations, AMD equivalent.';
+COMMENT ON COLUMN repo_operation.rate_weighted_average IS 'Weighted average REPO rate, percent per year. The workbook stores rates as Excel fractions formatted as percentages.';
+COMMENT ON COLUMN repo_operation.hy_rate_difference IS 'Largest difference in percentage points between the English and Armenian rates of the matched row; NULL if no Armenian row matched.';
+
 CREATE TABLE observation_source (
     observation_id VARCHAR NOT NULL,
     file_id VARCHAR NOT NULL,

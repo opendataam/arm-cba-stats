@@ -90,6 +90,20 @@ JOIN property.meta_file m USING (file_id)
 JOIN property.dim_series s ON s.series_id = p.series_id;
 COMMENT ON VIEW v_observation_lineage IS 'Cross-project source-value lineage, source URLs, local paths and checksums.';
 
+CREATE VIEW v_repo_daily AS
+SELECT operation_date, currency,
+       count(*) AS records,
+       sum(deals) AS deals,
+       sum(nominal_value) AS nominal_value,
+       sum(turnover_value) AS turnover_value,
+       sum(rate_weighted_average * turnover_value) / nullif(sum(turnover_value), 0) AS rate_weighted_average,
+       min(rate_minimum) AS rate_minimum,
+       max(rate_maximum) AS rate_maximum,
+       sum(term_days * turnover_value) / nullif(sum(turnover_value), 0) AS term_days_weighted_average
+FROM repo_operation
+GROUP BY operation_date, currency;
+COMMENT ON VIEW v_repo_daily IS 'Daily REPO market totals by currency, derived from repo_operation: amounts in AMD equivalent, rates and terms weighted by turnover.';
+
 CREATE VIEW v_translation_memory AS
 SELECT hy,
        max(en_official) AS en_official,

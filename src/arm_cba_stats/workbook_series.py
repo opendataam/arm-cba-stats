@@ -80,6 +80,7 @@ class Table:
     amount_row: int = 0              # exchange rates: row with the number of foreign-currency units
     unit_cell: tuple | None = None   # (row, col) whose text unit_text must match, instead of the title rows
     ignore_headers: str | None = None  # header texts that are not part of a series label, e.g. "Annual"
+    skip_rows: str | None = None     # columns layout: label rows that are neither groups nor series (unit notes)
     unit_basis: str = "label"        # how the unit was established when the declaration overrides the sheet
     unit_note: str | None = None     # evidence for a unit that differs from the sheet's own label
 
@@ -109,6 +110,25 @@ def _gdp(prefix, section, en_file, hy_file, quarterly, chain_linked=((4, 2015),)
                   layout="columns", frequency=frequency, measure=measure, unit=unit, en=layout, hy=layout,
                   unit_text=unit_text)
             for sheet, name, measure, unit, unit_text in sheets]
+
+
+def _loans_by_sector():
+    """Loans to residents by sector of the economy (section 233)."""
+    en_file, hy_file = "7_loans by branches_eng.xlsx", "7_loans by branches_arm.xlsx"
+    nace = Layout(first=6, period_row=4, header_rows=(5,), label_col=1, first_col=2)
+    return [
+        Table(key="loans_by_sector/banks", section=233, en_file=en_file, hy_file=hy_file, sheet=1, layout="columns",
+              frequency="monthly", measure="value", unit="million_amd", strip_footnotes=True,
+              en=Layout(first=1, period_row=4), hy=Layout(first=5, period_row=9, year_row=8),
+              unit_cell=(2, 1), unit_text=r"mln amd", levels=(r"loans\s+to residents by fields",),
+              leaf_pattern=r".", skip_rows=r"^(\(end of period|\(ժամանակահատվածի|ոլորտ$)"),
+        Table(key="loans_by_sector_nace/banks", section=233, en_file=en_file, hy_file=hy_file, sheet=2,
+              layout="grouped", frequency="monthly", measure="value", unit="thousand_amd", strip_footnotes=True,
+              en=nace, hy=nace, unit_cell=(2, 1), unit_text=r"thousand amd"),
+        Table(key="loans_by_sector_nace/credit_organizations", section=233, en_file=en_file, hy_file=hy_file, sheet=3,
+              layout="grouped", frequency="monthly", measure="value", unit="thousand_amd", strip_footnotes=True,
+              en=nace, hy=nace, unit_cell=(2, 1), unit_text=r"thousand amd"),
+    ]
 
 
 def _transfers():
@@ -195,6 +215,7 @@ TABLES = [
     *_gdp("gdp_expenditure", 297, "GDPexp.a.Eng_2008.xlsx", "GDPexp.a.Arm_2008.xlsx", False),
     *_gdp("gdp_expenditure", 297, "GDPexp.q.Eng_2008.xlsx", "GDPexp.q.Arm_2008.xlsx", True),
     *_transfers(),
+    *_loans_by_sector(),
     # Section 307: historical GDP compiled under SNA 1993, kept apart from the current SNA 2008 tables.
     *_gdp("gdp_production_sna1993_nace11", 307, "GDPprod.a.Eng_NACE_1.1_1993.xls", "GDPprod.a.Arm NACE 1.1_1993.xls",
           False),
@@ -410,7 +431,7 @@ def structural_rows(grid: Grid, layout: Layout, table: Table) -> list[tuple[int,
     rows = []
     for row in range(layout.first, grid.max_row + 1):
         label = clean_label(grid.text(row, layout.label_col), table)
-        if not label:
+        if not label or (table.skip_rows and re.search(table.skip_rows, series_meta.normalize(label))):
             continue
         has_values = any(grid.number(row, col) is not None for col in range(layout.first_col, grid.max_col + 1))
         rows.append((row, label, has_values))

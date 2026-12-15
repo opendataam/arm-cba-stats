@@ -4,7 +4,7 @@
 
 A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
 
-The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **693,018 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **21,643 significant Armenian source strings**.
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **764,156 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **22,014 significant Armenian source strings**.
 
 ## Deliverables
 
@@ -80,6 +80,7 @@ Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observati
 | property.* | Complete specialist residential-property tables imported from arm-cba-propmon |
 | meta_page / meta_file / meta_extraction | Source inventory, checksums and explicit parser outcomes |
 | meta_workbook_table | Outcome of every normalized workbook table: files, series, Armenian matches and errors |
+| repo_operation / v_repo_daily | REPO market operations of section 288 and their daily totals by currency |
 | raw_xlsx_cell / raw_pdf_page / raw_document_text | Lossless workbook cells and complete extracted PDF/DOC/DOCX text |
 | observation_source / v_observation_lineage | Value-level source provenance |
 | source_text / translation / pdf_text_unit | Armenian sources, official English context and local English/Russian translations |

@@ -86,7 +86,7 @@ Section 219 demonstrates interest-rate operations. Different instruments and mat
 Section 227 publishes official exchange rates only as a workbook. Its four sheets (monthly and annual, end of period and period average) are normalized into one series per currency, with units such as AMD per US dollar; the Iranian rial is quoted per 100 rials. Armenian labels come from the Armenian workbook, whose series are matched to the English ones by equal values."""),
     ("market_rates", """## 25. Interest rates of commercial banks
 
-The section 221 workbooks contain the bank reference rate, deposit and lending rates of commercial banks by maturity and currency, government securities yields, financial-market rates by sector and loan rates of credit organizations. The chart compares the average AMD lending and deposit rates with the bank reference rate, selected by their stable `series_id`. Monthly volumes of new loans and deposits and the distribution of their rates by sector, currency and maturity come from a workbook with one block per month."""),
+The section 221 workbooks contain the bank reference rate, deposit and lending rates of commercial banks by maturity and currency, government securities yields, financial-market rates by sector and loan rates of credit organizations. The chart compares the average AMD lending and deposit rates with the bank reference rate, selected by their stable `series_id`. Monthly volumes of new loans and deposits and the distribution of their rates by sector, currency and maturity come from a workbook with one block per month. The second chart shows the daily turnover-weighted AMD REPO rate from `v_repo_daily`."""),
     ("gdp", """## 26. GDP growth by expenditure component
 
 Sections 28 and 297 publish GDP by production (NACE 2) and by expenditure as annual and quarterly workbooks: current prices in million AMD, structure in percent of the total, real growth to the same period of the previous year (index, previous period = 100) and chain-linked volume indices (2015 = 100). The chart shows quarterly real growth, `value - 100`, of GDP and three expenditure components."""),
@@ -296,7 +296,10 @@ fig, ax = plt.subplots()
 for series_id in series:
     group = frame[frame['series_id'] == series_id]
     ax.plot(pd.to_datetime(group['period_date']), group['value'], label=group['series'].iloc[0])
-ax.legend(fontsize=8); ax.set_ylabel('%'); ax.set_title(T['market_rates']); plt.show(); plt.close('all')""",
+ax.legend(fontsize=8); ax.set_ylabel('%'); ax.set_title(T['market_rates']); plt.show(); plt.close('all')
+frame = q("SELECT operation_date, rate_weighted_average FROM v_repo_daily WHERE currency = 'AMD' ORDER BY operation_date")
+ax = frame.plot(x='operation_date', y='rate_weighted_average', legend=False)
+ax.set_xlabel(''); ax.set_ylabel('%'); ax.set_title(T['repo_rate']); plt.show(); plt.close('all')""",
     "gdp": """series = ['cba_297_q_yoy_d4c3ad279d', 'cba_297_q_yoy_b241ee46b9', 'cba_297_q_yoy_8bbb9aedb8', 'cba_297_q_yoy_385820c082']
 frame = q('''
     SELECT s.series_id, s.label_{lang} AS series, o.period_date, o.value - 100 AS growth
@@ -375,6 +378,7 @@ CHART_TITLES = {
     "interest": "CBA financial-market interest rates",
     "exchange_rates": "AMD exchange rates, monthly average",
     "market_rates": "Average AMD interest rates of commercial banks (%)",
+    "repo_rate": "Daily AMD REPO rate, turnover-weighted (%)",
     "gdp": "Real growth of GDP and expenditure components, year over year (%)",
 }
 

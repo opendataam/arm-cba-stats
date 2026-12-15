@@ -12,6 +12,7 @@ from lxml import etree
 from . import config
 from .parser import SourceParser
 from .pdf import read_pdf, significant_units
+from .repo import parse_repo
 from .series_meta import apply_scale_breaks, load_scale_breaks, unit_records
 from .translations import translation_map
 from .utils import contains_armenian, read_json, sha256_file, stable_id
@@ -306,6 +307,10 @@ def build() -> None:
                                                         "status": "ok", "n_items": 1, "error": None}])
         process_workbooks(connection, files, parser)
         insert(connection, "meta_workbook_table", parse_workbooks(connection, files, parser))
+        repo_records, repo_error = parse_repo(connection, files)
+        if repo_error:
+            log.error("REPO workbook not normalized: %s", repo_error)
+        insert(connection, "repo_operation", repo_records)
         process_pdfs(connection, files, parser)
         process_documents(connection, files, parser)
         insert(connection, "dim_dataset", parser.datasets.values())
