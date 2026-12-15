@@ -101,7 +101,7 @@ Generic CBA series are selected the same way. Every series has a `frequency`, a 
 
 ```python
 rows = con.execute(\"\"\"
-    SELECT o.series_en, o.observation_date, o.value, u.label_en AS unit
+    SELECT o.series_en, o.observation_date, o.value_in_unit, u.label_en AS unit
     FROM v_observation o JOIN dim_unit u USING (unit_code)
     WHERE o.dataset_id = 'cba_187' AND o.frequency = 'quarterly'
       AND o.comparison_code = 'value' AND o.value_status = 'reported'
@@ -175,7 +175,7 @@ The main schema separates provenance, raw content, analytical observations and t
 
 ## Generic series
 
-Generic series carry `frequency`, `measure_code` and `unit_code`, with `unit_basis` and `unit_note` explaining how the unit was established. `dim_unit` describes every unit code with its base unit and multiplier. `series_id` is derived from the section, export table label and normalized English row label, so it stays stable when CBA inserts or reorders other rows; `table_index` and `row_index` keep the source position. `observation.value_status` flags zeros at series edges. Sections whose export is byte-identical to another section's are normalized once and linked through `dim_dataset.duplicate_of`.
+Generic series carry `frequency`, `measure_code` and `unit_code`, with `unit_basis` and `unit_note` explaining how the unit was established. `dim_unit` describes every unit code with its base unit and multiplier. `series_id` is derived from the section, export table label and normalized English row label, so it stays stable when CBA inserts or reorders other rows; `table_index` and `row_index` keep the source position, and `table_key` names the source table, so series that share a label (for example in the NACE 1.1 and NACE 2 tables of section 307) remain distinguishable. `observation.value_status` flags zeros at series edges, and `observation.scale_factor` corrects documented periods published at another scale: `value * scale_factor` is expressed in the series unit. Sections whose export is byte-identical to another section's are normalized once and linked through `dim_dataset.duplicate_of`.
 
 ## Workbook series
 
@@ -183,7 +183,7 @@ Exchange rates (section 227), interest rates (221), GDP by production and expend
 
 ## Unified views and specialist schemas
 
-`v_observation` unions generic observations with the specialist price and property tables and exposes `frequency`, `comparison_code`, `unit_code` and `value_status` for all three sources. The `price` and `property` schemas preserve all base tables from their source projects, so specialist dimensions, comparison bases, units and quality tables remain available. `v_latest_observation` and `v_observation_lineage` provide cross-project analysis and provenance.
+`v_observation` unions generic observations with the specialist price and property tables and exposes `table_key` with trilingual table names, `frequency`, `comparison_code`, `unit_code`, the published `value`, `value_in_unit` and `value_status` for all three sources. The `price` and `property` schemas preserve all base tables from their source projects, so specialist dimensions, comparison bases, units and quality tables remain available. `v_latest_observation` and `v_observation_lineage` provide cross-project analysis and provenance.
 
 ## Raw content
 
@@ -210,6 +210,10 @@ CBA exports write 0 both for true zeros and for periods before or after an indic
 ## Units
 
 Units are taken from the English or Armenian row label when it states both scale and unit. For sections whose labels state only a currency, `data/metadata/unit_rules.csv` assigns the scale with written evidence: `cross_check` means equality with a labelled series of another section, `inferred` means magnitude evidence. Check `dim_series.unit_basis` and `unit_note` before relying on an inferred scale. The quality checks report series without a unit, unknown unit codes, byte-identical exports normalized twice and duplicate keys in `v_observation`.
+
+## Scale breaks and identical labels
+
+CBA occasionally changes the scale of a series without changing its label. Sections 55 and 337 publish their thousand-AMD volume rows in million AMD before January 2017 and January 2012 respectively, which appears as a thousandfold jump. `data/metadata/scale_breaks.csv` documents such periods with evidence, `observation.scale_factor` records the correction and `v_observation.value_in_unit` applies it; `value` stays as published. The `unexplained_scale_breaks` check reports any other stable thousandfold level shift. Some source tables repeat a row label, and some sections publish the same label in several tables; `table_key` separates the tables, and `series_label_collisions` counts the remaining identical labels within one table, which only `series_id` and `row_index` tell apart.
 
 ## Workbook series
 

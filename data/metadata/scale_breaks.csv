@@ -1,0 +1,3 @@
+dataset_id,measure_code,label_regex,before,scale_factor,evidence
+cba_55,value,,2017-01-01,1000,"Every value row (labelled thousand AMD) falls by a factor of about 1000 before January 2017 (Total assets 3994544.7 in December 2016, 3878151583.5 in January 2017) while the percentage-share rows stay level: earlier months are published in million AMD."
+cba_337,value,,2012-01-01,1000,"Financial lease and Total assets (labelled thousand AMD) fall by a factor of about 1000 before January 2012 (Total assets 122900.5 in December 2011, 127336344.0 in January 2012) while the percentage-share rows stay level: earlier months are published in million AMD."

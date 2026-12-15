@@ -247,6 +247,8 @@ class SourceParser:
                     self.series.append({
                         "series_id": series_id, "dataset_id": dataset_id,
                         "source_kind": "json_export", "source_file_id": en_file["file_id"],
+                        "table_key": series_meta.export_table_key(en_table["label"] or hy_table["label"]),
+                        "table_label_ru": self.translated(hy_table["label"], "ru"),
                         "frequency": frequency, "measure_code": measure,
                         "unit_code": unit_code, "unit_basis": unit_basis, "unit_note": unit_note,
                         "table_index": table_index, "row_index": row_index,

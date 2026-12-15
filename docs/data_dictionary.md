@@ -27,6 +27,7 @@ Type: `BASE TABLE`. Long-format generic series from complete CBA exports and sel
 | dataset_id | VARCHAR | False | — |
 | source_kind | VARCHAR | False | json_export: complete JSON export of a portal section; workbook: table declared in workbook_series.py and read from raw_xlsx_cell. |
 | source_file_id | VARCHAR | False | English source file (meta_file) of the series: the JSON export or the workbook. |
+| table_key | VARCHAR | False | Stable key of the source table: export/<table label> for JSON exports, the declared key for workbook tables. With the label it distinguishes series that share a label, such as the NACE 1.1 and NACE 2 tables of section 307. |
 | frequency | VARCHAR | True | daily, monthly, quarterly, annual or irregular, from the export table label. |
 | measure_code | VARCHAR | True | value, weight, base_index or same_period_previous_year_cumulative, from the export table label. Also exposed as v_observation.comparison_code. |
 | unit_code | VARCHAR | True | Unit and scale of published values; see dim_unit. NULL when neither the labels nor a documented rule establish them. |
@@ -40,6 +41,7 @@ Type: `BASE TABLE`. Long-format generic series from complete CBA exports and sel
 | label_text_id | VARCHAR | True | — |
 | table_label_hy | VARCHAR | True | — |
 | table_label_en | VARCHAR | True | — |
+| table_label_ru | VARCHAR | True | — |
 | source_metadata | VARCHAR | True | — |
 
 ## `main.dim_unit`
@@ -194,6 +196,7 @@ Type: `BASE TABLE`. Canonical numeric observations from generic English JSON exp
 | period_quarter | INTEGER | True | Calendar quarter; NULL for annual series. |
 | value | DOUBLE | False | — |
 | value_status | VARCHAR | False | reported, or a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator's compiled range; treat edge zeros as missing unless a true zero is known. |
+| scale_factor | DOUBLE | False | value * scale_factor is expressed in dim_series.unit_code. 1 except where data/metadata/scale_breaks.csv documents that CBA published some periods at another scale (for example million instead of thousand AMD). |
 
 ## `main.observation_source`
 
@@ -351,6 +354,10 @@ Type: `VIEW`. Latest period for every logical series and comparison basis; endpo
 | series_hy | VARCHAR | True | — |
 | series_en | VARCHAR | True | — |
 | series_ru | VARCHAR | True | — |
+| table_key | VARCHAR | True | — |
+| table_hy | VARCHAR | True | — |
+| table_en | VARCHAR | True | — |
+| table_ru | VARCHAR | True | — |
 | frequency | VARCHAR | True | — |
 | comparison_code | VARCHAR | True | — |
 | observation_date | DATE | True | — |
@@ -360,11 +367,12 @@ Type: `VIEW`. Latest period for every logical series and comparison basis; endpo
 | period_quarter | BIGINT | True | — |
 | unit_code | VARCHAR | True | — |
 | value | DOUBLE | True | — |
+| value_in_unit | DOUBLE | True | — |
 | value_status | VARCHAR | True | — |
 
 ## `main.v_observation`
 
-Type: `VIEW`. Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series; treat value_status other than reported as missing.
+Type: `VIEW`. Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series, use table_key to tell apart series with the same label, analyse value_in_unit (value as published times observation.scale_factor), and treat value_status other than reported as missing.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
@@ -378,6 +386,10 @@ Type: `VIEW`. Unified long-format observations from generic CBA sections, price 
 | series_hy | VARCHAR | True | — |
 | series_en | VARCHAR | True | — |
 | series_ru | VARCHAR | True | — |
+| table_key | VARCHAR | True | — |
+| table_hy | VARCHAR | True | — |
+| table_en | VARCHAR | True | — |
+| table_ru | VARCHAR | True | — |
 | frequency | VARCHAR | True | — |
 | comparison_code | VARCHAR | True | — |
 | observation_date | DATE | True | — |
@@ -387,6 +399,7 @@ Type: `VIEW`. Unified long-format observations from generic CBA sections, price 
 | period_quarter | BIGINT | True | — |
 | unit_code | VARCHAR | True | — |
 | value | DOUBLE | True | — |
+| value_in_unit | DOUBLE | True | — |
 | value_status | VARCHAR | True | — |
 
 ## `main.v_observation_lineage`

@@ -665,11 +665,14 @@
 | raw_pdf_pages | OK | 2468 extracted PDF pages |
 | raw_word_documents | OK | 963 extracted DOC/DOCX text units |
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
+| scale_adjusted_observations | WARN | 948 observations in 9 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv) |
+| series_label_collisions | WARN | 28 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
 | source_cell_lineage | OK | 966709 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
 | translation_russian | OK | 0 Armenian source strings awaiting Russian translation |
+| unexplained_scale_breaks | OK | 0 series with a stable level shift of about 1000 times; document real scale breaks in data/metadata/scale_breaks.csv |
 | unified_observation_keys | OK | 0 duplicate (origin, series, comparison, date) keys in v_observation |
 | unknown_unit_codes | OK | 0 unit codes used in v_observation but missing from dim_unit |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |

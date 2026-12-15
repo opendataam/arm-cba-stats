@@ -4,7 +4,7 @@ The main schema separates provenance, raw content, analytical observations and t
 
 ## Generic series
 
-Generic series carry `frequency`, `measure_code` and `unit_code`, with `unit_basis` and `unit_note` explaining how the unit was established. `dim_unit` describes every unit code with its base unit and multiplier. `series_id` is derived from the section, export table label and normalized English row label, so it stays stable when CBA inserts or reorders other rows; `table_index` and `row_index` keep the source position. `observation.value_status` flags zeros at series edges. Sections whose export is byte-identical to another section's are normalized once and linked through `dim_dataset.duplicate_of`.
+Generic series carry `frequency`, `measure_code` and `unit_code`, with `unit_basis` and `unit_note` explaining how the unit was established. `dim_unit` describes every unit code with its base unit and multiplier. `series_id` is derived from the section, export table label and normalized English row label, so it stays stable when CBA inserts or reorders other rows; `table_index` and `row_index` keep the source position, and `table_key` names the source table, so series that share a label (for example in the NACE 1.1 and NACE 2 tables of section 307) remain distinguishable. `observation.value_status` flags zeros at series edges, and `observation.scale_factor` corrects documented periods published at another scale: `value * scale_factor` is expressed in the series unit. Sections whose export is byte-identical to another section's are normalized once and linked through `dim_dataset.duplicate_of`.
 
 ## Workbook series
 
@@ -12,7 +12,7 @@ Exchange rates (section 227), interest rates (221), GDP by production and expend
 
 ## Unified views and specialist schemas
 
-`v_observation` unions generic observations with the specialist price and property tables and exposes `frequency`, `comparison_code`, `unit_code` and `value_status` for all three sources. The `price` and `property` schemas preserve all base tables from their source projects, so specialist dimensions, comparison bases, units and quality tables remain available. `v_latest_observation` and `v_observation_lineage` provide cross-project analysis and provenance.
+`v_observation` unions generic observations with the specialist price and property tables and exposes `table_key` with trilingual table names, `frequency`, `comparison_code`, `unit_code`, the published `value`, `value_in_unit` and `value_status` for all three sources. The `price` and `property` schemas preserve all base tables from their source projects, so specialist dimensions, comparison bases, units and quality tables remain available. `v_latest_observation` and `v_observation_lineage` provide cross-project analysis and provenance.
 
 ## Raw content
 

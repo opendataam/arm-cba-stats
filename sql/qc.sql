@@ -39,6 +39,38 @@ SELECT * FROM (
            || coalesce('; failed: ' || string_agg(table_key || ' (' || error || ')', ', ') FILTER (WHERE status <> 'ok'), '')
     FROM meta_workbook_table
     UNION ALL
+    SELECT 'scale_adjusted_observations', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*)::VARCHAR || ' observations in ' || count(DISTINCT series_id)::VARCHAR
+           || ' series were published at another scale than their unit; value_in_unit = value * scale_factor'
+           || ' (data/metadata/scale_breaks.csv)'
+    FROM observation WHERE scale_factor <> 1
+    UNION ALL
+    SELECT 'unexplained_scale_breaks', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(DISTINCT series_id)::VARCHAR || ' series with a stable level shift of about 1000 times'
+           || coalesce(' (' || string_agg(DISTINCT dataset_id, ', ') || ')', '')
+           || '; document real scale breaks in data/metadata/scale_breaks.csv'
+    FROM (
+        SELECT o.series_id, s.dataset_id,
+               median(o.value * o.scale_factor) OVER w_before AS level_before,
+               min(o.value * o.scale_factor) OVER w_before AS min_before, max(o.value * o.scale_factor) OVER w_before AS max_before,
+               count(*) OVER w_before AS n_before,
+               median(o.value * o.scale_factor) OVER w_after AS level_after,
+               min(o.value * o.scale_factor) OVER w_after AS min_after, max(o.value * o.scale_factor) OVER w_after AS max_after,
+               count(*) OVER w_after AS n_after
+        FROM observation o JOIN dim_series s USING (series_id)
+        WHERE o.value_status = 'reported' AND o.value > 0
+        WINDOW w_before AS (PARTITION BY o.series_id ORDER BY o.period_date ROWS BETWEEN 6 PRECEDING AND 1 PRECEDING),
+               w_after AS (PARTITION BY o.series_id ORDER BY o.period_date ROWS BETWEEN CURRENT ROW AND 5 FOLLOWING)
+    )
+    WHERE n_before = 6 AND n_after = 6 AND max_before <= 2 * min_before AND max_after <= 2 * min_after
+      AND (level_after / level_before BETWEEN 850 AND 1180 OR level_before / level_after BETWEEN 850 AND 1180)
+    UNION ALL
+    SELECT 'series_label_collisions', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*)::VARCHAR || ' groups of series share dataset, table, frequency, measure, unit and English label'
+           || ' (identical source rows); tell them apart by series_id and row_index'
+    FROM (SELECT 1 FROM dim_series GROUP BY dataset_id, table_key, frequency, measure_code, unit_code, label_en
+          HAVING count(*) > 1)
+    UNION ALL
     SELECT 'generic_series_semantics', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,
            count(*)::VARCHAR || ' generic series without a recognised frequency or measure; extend series_meta.py'
     FROM dim_series WHERE frequency IS NULL OR measure_code IS NULL

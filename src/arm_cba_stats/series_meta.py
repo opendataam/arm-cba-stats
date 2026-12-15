@@ -9,11 +9,13 @@ data/metadata/unit_rules.csv; anything still unresolved stays NULL and is report
 
 import csv
 import re
+from datetime import date
 
 from . import config
 from .utils import clean_text, stable_id
 
 UNIT_RULES_PATH = config.DATA_DIR / "metadata" / "unit_rules.csv"
+SCALE_BREAKS_PATH = config.DATA_DIR / "metadata" / "scale_breaks.csv"
 
 FREQUENCIES = {"day": "daily", "month": "monthly", "quarter": "quarterly", "year": "annual", "not defined": "irregular"}
 FREQUENCY_ABBR = {"daily": "d", "monthly": "m", "quarterly": "q", "annual": "a", "irregular": "x"}
@@ -198,6 +200,43 @@ def resolve_unit(dataset_id: str, label_en: str | None, label_hy: str | None, me
             continue
         return rule["unit_code"], rule["unit_basis"], rule["evidence"]
     return None, None, None
+
+
+def export_table_key(table_label: str | None) -> str:
+    """Stable key of a JSON export table, e.g. 'export/value_quarter'."""
+    return "export/" + (re.sub(r"[^0-9a-z]+", "_", normalize(table_label)).strip("_") or "unlabelled")
+
+
+def load_scale_breaks() -> list[dict]:
+    """Documented periods in which CBA published a series at another scale than its unit."""
+    if not SCALE_BREAKS_PATH.exists():
+        return []
+    with SCALE_BREAKS_PATH.open(encoding="utf-8", newline="") as stream:
+        rules = [row for row in csv.DictReader(stream) if row.get("dataset_id")]
+    for rule in rules:
+        rule["before"] = date.fromisoformat(rule["before"])
+        rule["scale_factor"] = float(rule["scale_factor"])
+        if rule["scale_factor"] <= 0 or not rule.get("evidence"):
+            raise ValueError(f"Scale-break rules need a positive factor and evidence: {rule}")
+    return rules
+
+
+def apply_scale_breaks(series: list[dict], observations: list[dict], rules: list[dict]) -> int:
+    """Set observation.scale_factor so that value * scale_factor is expressed in the series unit."""
+    by_id = {record["series_id"]: record for record in series}
+    adjusted = 0
+    for observation in observations:
+        observation["scale_factor"] = 1.0
+        record = by_id[observation["series_id"]]
+        for rule in rules:
+            if (record["dataset_id"] == rule["dataset_id"]
+                    and (not rule.get("measure_code") or record["measure_code"] == rule["measure_code"])
+                    and (not rule.get("label_regex") or re.search(rule["label_regex"], normalize(record["label_en"])))
+                    and observation["period_date"] is not None and observation["period_date"] < rule["before"]):
+                observation["scale_factor"] = rule["scale_factor"]
+                adjusted += 1
+                break
+    return adjusted
 
 
 def edge_zero_status(values: list[float]) -> list[str]:

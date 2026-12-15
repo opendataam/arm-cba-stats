@@ -697,7 +697,8 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
                     else f"series {item.position} of the period column groups" if table.layout == "grouped"
                     else f"row {item.position}")
         new_series.append({
-            "series_id": series_id, "dataset_id": dataset_id, "source_kind": "workbook",
+            "series_id": series_id, "dataset_id": dataset_id, "source_kind": "workbook", "table_key": table.key,
+            "table_label_ru": parser.translated(hy_title, "ru"),
             "source_file_id": en_file["file_id"], "frequency": table.frequency, "measure_code": measure,
             "unit_code": unit, "unit_basis": "label",
             "unit_note": f"Stated in workbook {en_file['original_filename']}, sheet '{en_sheet}'",

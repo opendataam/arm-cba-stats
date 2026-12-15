@@ -175,6 +175,7 @@ CREATE TABLE dim_series (
     dataset_id VARCHAR NOT NULL,
     source_kind VARCHAR NOT NULL,
     source_file_id VARCHAR NOT NULL,
+    table_key VARCHAR NOT NULL,
     frequency VARCHAR,
     measure_code VARCHAR,
     unit_code VARCHAR,
@@ -188,11 +189,13 @@ CREATE TABLE dim_series (
     label_text_id VARCHAR,
     table_label_hy VARCHAR,
     table_label_en VARCHAR,
+    table_label_ru VARCHAR,
     source_metadata VARCHAR,
     UNIQUE (source_file_id, table_index, row_index)
 );
 COMMENT ON TABLE dim_series IS 'Long-format generic series from complete CBA exports and selected CBA workbooks, with explicit frequency, measure and unit; translated labels are presentation fields.';
 COMMENT ON COLUMN dim_series.source_kind IS 'json_export: complete JSON export of a portal section; workbook: table declared in workbook_series.py and read from raw_xlsx_cell.';
+COMMENT ON COLUMN dim_series.table_key IS 'Stable key of the source table: export/<table label> for JSON exports, the declared key for workbook tables. With the label it distinguishes series that share a label, such as the NACE 1.1 and NACE 2 tables of section 307.';
 COMMENT ON COLUMN dim_series.source_file_id IS 'English source file (meta_file) of the series: the JSON export or the workbook.';
 COMMENT ON COLUMN dim_series.series_id IS 'Content-based identifier cba_<section>_<frequency>_<measure>_<hash>. The hash covers the section, the export table label (or the declared workbook table key), the normalized English row label and its occurrence number among identical labels, so it does not shift when CBA inserts or reorders other rows.';
 COMMENT ON COLUMN dim_series.frequency IS 'daily, monthly, quarterly, annual or irregular, from the export table label.';
@@ -213,12 +216,14 @@ CREATE TABLE observation (
     period_quarter INTEGER,
     value DOUBLE NOT NULL,
     value_status VARCHAR NOT NULL DEFAULT 'reported',
+    scale_factor DOUBLE NOT NULL DEFAULT 1,
     UNIQUE (series_id, period_label)
 );
 COMMENT ON TABLE observation IS 'Canonical numeric observations from generic English JSON exports. Published values and units are never rescaled.';
 COMMENT ON COLUMN observation.period_date IS 'Period end date as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025).';
 COMMENT ON COLUMN observation.period_month IS 'Calendar month for daily, monthly and irregular series; NULL for quarterly and annual series.';
 COMMENT ON COLUMN observation.period_quarter IS 'Calendar quarter; NULL for annual series.';
+COMMENT ON COLUMN observation.scale_factor IS 'value * scale_factor is expressed in dim_series.unit_code. 1 except where data/metadata/scale_breaks.csv documents that CBA published some periods at another scale (for example million instead of thousand AMD).';
 COMMENT ON COLUMN observation.value_status IS 'reported, or a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator''s compiled range; treat edge zeros as missing unless a true zero is known.';
 
 CREATE TABLE meta_workbook_table (

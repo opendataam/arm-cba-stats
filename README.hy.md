@@ -60,7 +60,7 @@ rows = con.execute("""
 
 ```python
 rows = con.execute("""
-    SELECT o.series_en, o.observation_date, o.value, u.label_en AS unit
+    SELECT o.series_en, o.observation_date, o.value_in_unit, u.label_en AS unit
     FROM v_observation o JOIN dim_unit u USING (unit_code)
     WHERE o.dataset_id = 'cba_187' AND o.frequency = 'quarterly'
       AND o.comparison_code = 'value' AND o.value_status = 'reported'

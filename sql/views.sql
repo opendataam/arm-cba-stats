@@ -10,6 +10,10 @@ SELECT
     s.label_hy AS series_hy,
     s.label_en AS series_en,
     s.label_ru AS series_ru,
+    s.table_key,
+    s.table_label_hy AS table_hy,
+    s.table_label_en AS table_en,
+    s.table_label_ru AS table_ru,
     s.frequency,
     s.measure_code AS comparison_code,
     o.period_date AS observation_date,
@@ -19,6 +23,7 @@ SELECT
     o.period_quarter,
     s.unit_code,
     o.value,
+    o.value * o.scale_factor AS value_in_unit,
     o.value_status
 FROM observation o
 JOIN dim_series s USING (series_id)
@@ -27,9 +32,9 @@ UNION ALL
 SELECT
     'pricemon', p.observation_id, 'pricemon',
     d.title_hy, d.title_en, d.title_ru,
-    p.indicator_code, i.label_hy, i.label_en, i.label_ru,
+    p.indicator_code, i.label_hy, i.label_en, i.label_ru, NULL, NULL, NULL, NULL,
     'monthly', p.comparison_code, p.observation_date, CAST(p.observation_date AS VARCHAR),
-    p.period_year, p.period_month, quarter(p.observation_date), p.unit_code, p.value, 'reported'
+    p.period_year, p.period_month, quarter(p.observation_date), p.unit_code, p.value, p.value, 'reported'
 FROM price.price_observation p
 JOIN price.dim_indicator i ON i.indicator_code = p.indicator_code
 CROSS JOIN (SELECT title_hy, title_en, title_ru FROM dim_dataset WHERE dataset_id = 'pricemon') d
@@ -37,17 +42,17 @@ UNION ALL
 SELECT
     'propmon', p.observation_id, 'propmon',
     d.title_hy, d.title_en, d.title_ru,
-    p.series_id, s.label_hy, s.label_en, s.label_ru,
+    p.series_id, s.label_hy, s.label_en, s.label_ru, NULL, NULL, NULL, NULL,
     'quarterly', c.code, p.period_date, CAST(p.period_date AS VARCHAR),
     p.period_year, NULL, p.period_quarter,
     -- property.dim_unit 'percent' holds percentage changes; the unified unit dimension calls them percent_change.
     CASE WHEN c.unit_code = 'percent' THEN 'percent_change' ELSE coalesce(c.unit_code, s.unit_code) END,
-    p.value, 'reported'
+    p.value, p.value, 'reported'
 FROM property.observation p
 JOIN property.dim_series s ON s.series_id = p.series_id
 JOIN property.dim_calc_type c ON c.calc_type_id = p.calc_type_id
 CROSS JOIN (SELECT title_hy, title_en, title_ru FROM dim_dataset WHERE dataset_id = 'propmon') d;
-COMMENT ON VIEW v_observation IS 'Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series; treat value_status other than reported as missing.';
+COMMENT ON VIEW v_observation IS 'Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series, use table_key to tell apart series with the same label, analyse value_in_unit (value as published times observation.scale_factor), and treat value_status other than reported as missing.';
 
 CREATE VIEW v_latest_observation AS
 SELECT * EXCLUDE (position)

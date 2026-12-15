@@ -12,7 +12,7 @@ from lxml import etree
 from . import config
 from .parser import SourceParser
 from .pdf import read_pdf, significant_units
-from .series_meta import unit_records
+from .series_meta import apply_scale_breaks, load_scale_breaks, unit_records
 from .translations import translation_map
 from .utils import contains_armenian, read_json, sha256_file, stable_id
 from .workbook_series import parse_workbooks
@@ -311,6 +311,8 @@ def build() -> None:
         insert(connection, "dim_dataset", parser.datasets.values())
         insert(connection, "dim_unit", unit_records())
         insert(connection, "dim_series", parser.series)
+        log.info("Scale-break rules adjust %d observations",
+                 apply_scale_breaks(parser.series, parser.observations, load_scale_breaks()))
         insert(connection, "observation", parser.observations)
         insert(connection, "observation_source", parser.sources)
         insert(connection, "source_text", parser.texts.values())

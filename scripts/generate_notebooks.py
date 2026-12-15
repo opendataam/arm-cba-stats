@@ -148,7 +148,7 @@ def generic(section, frequency, measure='value', n=3):
             FROM candidates c JOIN first_unit USING (unit_code)
             ORDER BY c.table_index, c.row_index LIMIT $n
         )
-        SELECT sel.series_id, sel.series, u.label_{lang} AS unit, o.period_date, o.value, o.value_status
+        SELECT sel.series_id, sel.series, u.label_{lang} AS unit, o.period_date, o.value * o.scale_factor AS value, o.value_status
         FROM observation o JOIN selected sel USING (series_id) JOIN dim_unit u USING (unit_code)
         ORDER BY sel.table_index, sel.row_index, o.period_date
     '''.format(lang=LANG), dataset=f'cba_{section}', frequency=frequency, measure=measure, n=n)
