@@ -14,7 +14,7 @@ This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers 
 See [sources](sources.md), [database](database.md), [data quality](data_quality.md), [translations](translations.md) and [maintenance](maintenance.md)."""),
     ("model", """## 1. Connection and common helpers
 
-`v_observation` is the unified long-format view. Stable identifiers are used for filtering; the notebook selects labels in its own language. Values are never rescaled. Every chart is based on a SQL result returned as a pandas DataFrame."""),
+`v_observation` is the unified long-format view. Stable identifiers are used for filtering; the notebook selects labels in its own language. Values are never rescaled. Every series has a `frequency`, a `comparison_code` and a `unit_code` described in `dim_unit`, so a chart combines only series with the same frequency, measure and unit. Zeros at the edges of a series are flagged in `value_status` and drawn as gaps. Every chart is based on a SQL result returned as a pandas DataFrame."""),
     ("inventory", """## 2. Source inventory
 
 The portal is recursively archived in English and Armenian. Complete XLSX/JSON/XML exports and linked XLS/XLSX/PDF/DOC/DOCX documents have separate inventory records. The two specialist projects are integrated from their existing checked snapshots rather than downloaded again."""),
@@ -38,13 +38,13 @@ Each cell is CPI change from the previous month. This view reveals recurring cal
 Calculation type 22 is the base index with 2018 = 100, despite the source workbook's percent-style column labels. The database preserves this distinction explicitly."""),
     ("property_regions", """## 9. Regional apartment price changes
 
-The latest year-over-year indices for apartment series show geographic differences. A common calculation basis is essential; base indices, quarterly changes and cumulative measures must not be mixed."""),
+The latest year-over-year percentage changes for apartment series show geographic differences. A common calculation basis is essential; base indices, quarterly changes and cumulative measures must not be mixed."""),
     ("property_transactions", """## 10. Property transaction counts and values
 
 Counts and values have different units. The derived average transaction value is value divided by count, multiplied by 1000 to convert billion AMD per transaction into million AMD. It is not an average property price or price per square metre."""),
     ("monetary", """## 11. Monetary aggregates
 
-This generic example selects the longest exported rows in section 50 and plots each series separately. The generic layer does not infer units or comparison bases from labels; consult the source metadata before interpreting magnitudes."""),
+Generic charts take the first rows of one export table with a single frequency, measure and unit: here monthly values in million AMD from section 50. The time axis uses period end dates, and the axis title is the unit label from `dim_unit`."""),
     ("analytical", """## 12. Analytical accounts of the CBA
 
 Section 198 provides monthly analytical accounts. The example again uses individual exported rows and preserves original period labels and value-level JSON lineage."""),
@@ -59,7 +59,7 @@ Section 152 is the deposits counterpart. Loans and deposits can be explored with
 Section 60 contains financial-institution indicators. The longest series are chosen only for demonstration, not because they are economically more important."""),
     ("bop", """## 16. Balance of payments: current and capital accounts
 
-Section 273 is one of the external-sector exports. Period dates derived from year, quarter or month labels use their first day for sorting; `period_label` remains authoritative."""),
+Section 273 exports the complete balance of payments. Section 275 (financial account) publishes a byte-identical file, so it is linked through `dim_dataset.duplicate_of` instead of being normalized twice. The source labels say only USD; a cross-check with section 39 shows that values are in million USD (`dim_series.unit_basis`). Dates are period end dates."""),
     ("iip", """## 17. International investment position
 
 Section 187 illustrates another external position dataset. Levels and transactions should not be interpreted as interchangeable even when their labels are similar."""),
@@ -71,7 +71,7 @@ Section 35 is queried independently so its source units and row definitions rema
 Section 43 provides external trade series. The chart displays individual exported rows without imposing a common economic transformation."""),
     ("reserves", """## 20. International reserves
 
-Section 245 demonstrates the special-dissemination-standard reserves dataset. Related reserve sections remain separate where the portal publishes different templates or frequencies."""),
+Section 51 contains monthly international reserves. Section 245 publishes the identical export and is marked as its duplicate. Related reserve sections remain separate where the portal publishes different templates or frequencies."""),
     ("remittances", """## 21. Personal remittances
 
 Section 39 contains balance-of-payments remittance inflows. Money-transfer sections based on banking channels are separate sources and should not be summed with this series."""),
@@ -126,27 +126,37 @@ def q(sql, **params):
     return con.execute(sql, params).df()
 def show(sql, **params):
     display(q(sql, **params))
-def generic(section, n=3):
+def generic(section, frequency, measure='value', n=3):
+    # The first n rows of one export table that share frequency, measure and unit.
     return q('''
-        WITH longest AS (
-            SELECT series_id FROM dim_series WHERE dataset_id = $dataset
-            ORDER BY row_index LIMIT $n
+        WITH candidates AS (
+            SELECT * FROM dim_series
+            WHERE dataset_id = $dataset AND frequency = $frequency AND measure_code = $measure
+        ), first_unit AS (
+            SELECT unit_code FROM candidates ORDER BY table_index, row_index LIMIT 1
+        ), selected AS (
+            SELECT c.series_id, c.label_{lang} AS series, c.table_index, c.row_index, c.unit_code
+            FROM candidates c JOIN first_unit USING (unit_code)
+            ORDER BY c.table_index, c.row_index LIMIT $n
         )
-        SELECT o.series_id, s.label_{lang} AS series, o.period_date, o.period_label, o.value
-        FROM observation o JOIN dim_series s USING (series_id)
-        JOIN longest USING (series_id)
-        WHERE o.period_date IS NOT NULL ORDER BY o.series_id, o.period_date
-    '''.format(lang=LANG), dataset=f'cba_{section}', n=n)
-def plot_generic(section, title, n=3):
-    frame = generic(section, n)
-    assert not frame.empty, f'No dated observations for section {section}'
+        SELECT sel.series_id, sel.series, u.label_{lang} AS unit, o.period_date, o.value, o.value_status
+        FROM observation o JOIN selected sel USING (series_id) JOIN dim_unit u USING (unit_code)
+        ORDER BY sel.table_index, sel.row_index, o.period_date
+    '''.format(lang=LANG), dataset=f'cba_{section}', frequency=frequency, measure=measure, n=n)
+def plot_generic(section, title, frequency, measure='value', n=3, steps=False):
+    frame = generic(section, frequency, measure, n)
+    assert not frame.empty, f'No {frequency} {measure} series in section {section}'
+    frame['period_date'] = pd.to_datetime(frame['period_date'])
+    # Zeros at series edges are usually placeholders for uncompiled periods: draw them as gaps.
+    frame.loc[frame['value_status'] != 'reported', 'value'] = float('nan')
     fig, ax = plt.subplots()
     for series_id, group in frame.groupby('series_id', sort=False):
-        label = group['series'].iloc[0] or series_id
-        ax.plot(group['period_label'], group['value'], label=label)
+        ax.plot(group['period_date'], group['value'], label=group['series'].iloc[0] or series_id,
+                drawstyle='steps-post' if steps else 'default')
     ax.legend()
     ax.set_title(title)
     ax.set_xlabel('')
+    ax.set_ylabel(frame['unit'].iloc[0])
     plt.show(); plt.close('all')
 """
 
@@ -165,7 +175,8 @@ ax = coverage.head(15).plot.barh(x='dataset', y='observations', legend=False)
 ax.invert_yaxis(); ax.set_xlabel('observations'); plt.show(); plt.close('all')""",
     "search": """search = 'price'
 show('''
-    SELECT dataset_id, dataset_{lang} AS dataset, series_id, series_{lang} AS series
+    SELECT dataset_id, dataset_{lang} AS dataset, series_id, series_{lang} AS series,
+           frequency, comparison_code, unit_code
     FROM v_observation
     WHERE lower(dataset_{lang}) LIKE '%' || lower($search) || '%'
        OR lower(series_{lang}) LIKE '%' || lower($search) || '%'
@@ -212,10 +223,11 @@ ax.set_title(T['property_index']); plt.show(); plt.close('all')""",
                row_number() OVER (PARTITION BY o.series_id ORDER BY period_date DESC) rn
         FROM property.observation o JOIN property.dim_series s USING (series_id)
         WHERE series_kind = 'price_index' AND property_type = 'apartment' AND calc_type_id = 7
-    ) SELECT series_id, label, period_date, value - 100 AS change_pct FROM ranked WHERE rn = 1
+    ) SELECT series_id, label, period_date, value AS change_pct FROM ranked WHERE rn = 1
 '''.format(lang=LANG))
 display(frame)
-ax = frame.plot.barh(x='label', y='change_pct', legend=False); ax.invert_yaxis(); plt.show(); plt.close('all')""",
+ax = frame.plot.barh(x='label', y='change_pct', legend=False); ax.invert_yaxis(); ax.set_xlabel('%')
+plt.show(); plt.close('all')""",
     "property_transactions": """frame = q('''
     SELECT c.period_date, c.value AS transactions, v.value AS billion_amd,
            v.value / nullif(c.value, 0) * 1000 AS million_amd_per_transaction
@@ -226,19 +238,19 @@ ax = frame.plot.barh(x='label', y='change_pct', legend=False); ax.invert_yaxis()
 ''')
 display(frame.tail())
 ax = frame.plot(x='period_date', y='million_amd_per_transaction', legend=False); plt.show(); plt.close('all')""",
-    "monetary": "plot_generic(50, T['monetary'])",
-    "analytical": "plot_generic(198, T['analytical'])",
-    "loans": "plot_generic(151, T['loans'])",
-    "deposits": "plot_generic(152, T['deposits'])",
-    "banking": "plot_generic(60, T['banking'])",
-    "bop": "plot_generic(273, T['bop'])",
-    "iip": "plot_generic(187, T['iip'])",
-    "debt": "plot_generic(35, T['debt'])",
-    "trade": "plot_generic(43, T['trade'])",
-    "reserves": "plot_generic(245, T['reserves'])",
-    "remittances": "plot_generic(39, T['remittances'])",
-    "exchange": "plot_generic(229, T['exchange'])",
-    "interest": "plot_generic(219, T['interest'])",
+    "monetary": "plot_generic(50, T['monetary'], 'monthly')",
+    "analytical": "plot_generic(198, T['analytical'], 'monthly')",
+    "loans": "plot_generic(151, T['loans'], 'monthly')",
+    "deposits": "plot_generic(152, T['deposits'], 'monthly')",
+    "banking": "plot_generic(60, T['banking'], 'monthly')",
+    "bop": "plot_generic(273, T['bop'], 'quarterly')",
+    "iip": "plot_generic(187, T['iip'], 'quarterly')",
+    "debt": "plot_generic(35, T['debt'], 'quarterly')",
+    "trade": "plot_generic(43, T['trade'], 'monthly')",
+    "reserves": "plot_generic(51, T['reserves'], 'monthly')",
+    "remittances": "plot_generic(39, T['remittances'], 'quarterly')",
+    "exchange": "plot_generic(229, T['exchange'], 'monthly', 'base_index')",
+    "interest": "plot_generic(219, T['interest'], 'irregular', steps=True)",
     "workbooks": """frame = q('''
     SELECT f.format, count(DISTINCT f.file_id) AS files, count(c.cell_ref) AS cells
     FROM meta_file f JOIN raw_xlsx_cell c USING (file_id)
@@ -277,10 +289,10 @@ ax.tick_params(axis='x', rotation=45); plt.show(); plt.close('all')""",
 ''')""",
     "custom": """section = 50
 show('''
-    SELECT series_id, label_{lang} AS series, table_label_hy AS table_name_hy,
-           coalesce(tm.en_official, table_label_en) AS table_name_en, tm.ru AS table_name_ru
-    FROM dim_series s LEFT JOIN v_translation_memory tm ON tm.hy = s.table_label_hy
-    WHERE dataset_id = $dataset ORDER BY table_index, row_index
+    SELECT s.series_id, s.label_{lang} AS series, s.frequency, s.measure_code,
+           s.unit_code, u.label_{lang} AS unit, s.unit_basis
+    FROM dim_series s LEFT JOIN dim_unit u USING (unit_code)
+    WHERE s.dataset_id = $dataset ORDER BY s.table_index, s.row_index
 '''.format(lang=LANG), dataset=f'cba_{section}')
 con.close()""",
 }
@@ -293,7 +305,7 @@ CHART_TITLES = {
     "loans": "Commercial bank loans by sector",
     "deposits": "Commercial bank deposits by sector",
     "banking": "Banking-system balance indicators",
-    "bop": "Current and capital accounts",
+    "bop": "Balance of payments: current account",
     "iip": "International investment position",
     "debt": "Gross external debt positions",
     "trade": "Export and import of goods",
