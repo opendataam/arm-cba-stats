@@ -81,28 +81,37 @@ Section 229 contains effective exchange-rate measures. Index direction and base 
     ("interest", """## 23. CBA financial-market interest rates
 
 Section 219 demonstrates interest-rate operations. Different instruments and maturities remain separate rows; no attempt is made to average them."""),
-    ("workbooks", """## 24. Linked workbook preservation
+    ("exchange_rates", """## 24. AMD exchange rates
 
-Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This is a lossless document layer, distinct from normalized JSON observations."""),
-    ("cells", """## 25. Inspect raw workbook cells
+Section 227 publishes official exchange rates only as a workbook. Its four sheets (monthly and annual, end of period and period average) are normalized into one series per currency, with units such as AMD per US dollar; the Iranian rial is quoted per 100 rials. Armenian labels come from the Armenian workbook, whose series are matched to the English ones by equal values."""),
+    ("market_rates", """## 25. Interest rates of commercial banks
+
+The section 221 workbooks contain the bank reference rate, deposit and lending rates of commercial banks by maturity and currency, government securities yields, financial-market rates by sector and loan rates of credit organizations. The chart compares the average AMD lending and deposit rates with the bank reference rate, selected by their stable `series_id`. The workbook with monthly blocks of volumes and rate statistics is not normalized and remains available in `raw_xlsx_cell`."""),
+    ("gdp", """## 26. GDP growth by expenditure component
+
+Sections 28 and 297 publish GDP by production (NACE 2) and by expenditure as annual and quarterly workbooks: current prices in million AMD, structure in percent of the total, real growth to the same period of the previous year (index, previous period = 100) and chain-linked volume indices (2015 = 100). The chart shows quarterly real growth, `value - 100`, of GDP and three expenditure components."""),
+    ("workbooks", """## 27. Linked workbook preservation
+
+Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This lossless document layer is distinct from normalized observations; only the workbook tables declared in `workbook_series.py` (sections 24–26) are also normalized into series, and `meta_workbook_table` records their outcome."""),
+    ("cells", """## 28. Inspect raw workbook cells
 
 The example selects a workbook with textual and numeric cells, then displays its first populated rows. `meta_file` supplies the source URL and checksum; `meta_sheet` supplies extraction accounting."""),
-    ("pdf", """## 26. PDF page inventory
+    ("pdf", """## 29. PDF page inventory
 
 Complete extracted page text is stored for collected PDFs, including methodology and statistical publications. Original PDF bytes remain in `data/raw/files` and in the two vendored projects."""),
-    ("pdf_text", """## 27. Trilingual Armenian PDF text
+    ("pdf_text", """## 30. Trilingual Armenian PDF text
 
 Significant Armenian narrative, headings, captions and notes are extracted into `pdf_text_unit` and translated locally. Numeric-only pages remain available in `raw_pdf_page` but are not sent to the language model."""),
-    ("translation", """## 28. Translation coverage and provenance
+    ("translation", """## 31. Translation coverage and provenance
 
 Official English labels are distinguished from model-produced English and Russian. Required coverage covers analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian. All machine outputs are marked unreviewed. Persistent memories make rebuilds offline and prevent repeated model calls."""),
-    ("quality", """## 29. Quality checks
+    ("quality", """## 32. Quality checks
 
 `ERROR` blocks database replacement; `WARN` makes a source or translation problem visible. Extraction failures, download failures and cross-language numeric mismatches have separate checks."""),
-    ("lineage", """## 30. Trace an analytical value to its source
+    ("lineage", """## 33. Trace an analytical value to its source
 
 The lineage view joins generic and specialist provenance. A generic value links to English and Armenian JSON representations; specialist values link to their original JSON/XML/XLSX records. URLs and checksums support direct verification."""),
-    ("custom", """## 31. Adapt the queries
+    ("custom", """## 34. Adapt the queries
 
 Change the search text, section identifier, series identifier or date range. Always inspect units, comparison bases and original labels. Use raw cells and PDF pages for documents whose layouts do not justify automatic time-series normalization.
 
@@ -251,6 +260,43 @@ ax = frame.plot(x='period_date', y='million_amd_per_transaction', legend=False);
     "remittances": "plot_generic(39, T['remittances'], 'quarterly')",
     "exchange": "plot_generic(229, T['exchange'], 'monthly', 'base_index')",
     "interest": "plot_generic(219, T['interest'], 'irregular', steps=True)",
+    "exchange_rates": """frame = q('''
+    SELECT s.label_{lang} AS currency, o.period_date, o.value, u.label_{lang} AS unit
+    FROM observation o JOIN dim_series s USING (series_id) JOIN dim_unit u USING (unit_code)
+    WHERE s.dataset_id = 'cba_227' AND s.frequency = 'monthly' AND s.measure_code = 'period_average'
+      AND s.unit_code IN ('amd_per_usd', 'amd_per_eur', 'amd_per_rub')
+    ORDER BY s.row_index, o.period_date
+'''.format(lang=LANG))
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+for ax, (currency, group) in zip(axes, frame.groupby('currency', sort=False)):
+    ax.plot(pd.to_datetime(group['period_date']), group['value'])
+    ax.set_title(currency); ax.set_ylabel(group['unit'].iloc[0])
+fig.suptitle(T['exchange_rates']); fig.tight_layout(); plt.show(); plt.close('all')""",
+    "market_rates": """series = ['cba_221_m_val_cec786d6a2', 'cba_221_m_val_c7cdae791a', 'cba_221_m_val_da5eb2d354']
+frame = q('''
+    SELECT s.series_id, s.label_{lang} AS series, o.period_date, o.value
+    FROM observation o JOIN dim_series s USING (series_id)
+    WHERE list_contains($series, s.series_id) AND o.value_status = 'reported'
+    ORDER BY s.series_id, o.period_date
+'''.format(lang=LANG), series=series)
+fig, ax = plt.subplots()
+for series_id in series:
+    group = frame[frame['series_id'] == series_id]
+    ax.plot(pd.to_datetime(group['period_date']), group['value'], label=group['series'].iloc[0])
+ax.legend(fontsize=8); ax.set_ylabel('%'); ax.set_title(T['market_rates']); plt.show(); plt.close('all')""",
+    "gdp": """series = ['cba_297_q_yoy_d4c3ad279d', 'cba_297_q_yoy_b241ee46b9', 'cba_297_q_yoy_8bbb9aedb8', 'cba_297_q_yoy_385820c082']
+frame = q('''
+    SELECT s.series_id, s.label_{lang} AS series, o.period_date, o.value - 100 AS growth
+    FROM observation o JOIN dim_series s USING (series_id)
+    WHERE list_contains($series, s.series_id) AND o.value_status = 'reported'
+    ORDER BY s.series_id, o.period_date
+'''.format(lang=LANG), series=series)
+fig, ax = plt.subplots()
+for series_id in series:
+    group = frame[frame['series_id'] == series_id]
+    ax.plot(pd.to_datetime(group['period_date']), group['growth'], label=group['series'].iloc[0])
+ax.axhline(0, color='grey', linewidth=0.8); ax.legend(fontsize=8); ax.set_ylabel('%')
+ax.set_title(T['gdp']); plt.show(); plt.close('all')""",
     "workbooks": """frame = q('''
     SELECT f.format, count(DISTINCT f.file_id) AS files, count(c.cell_ref) AS cells
     FROM meta_file f JOIN raw_xlsx_cell c USING (file_id)
@@ -313,6 +359,9 @@ CHART_TITLES = {
     "remittances": "Personal remittance inflows",
     "exchange": "Effective exchange rates",
     "interest": "CBA financial-market interest rates",
+    "exchange_rates": "AMD exchange rates, monthly average",
+    "market_rates": "Average AMD interest rates of commercial banks (%)",
+    "gdp": "Real growth of GDP and expenditure components, year over year (%)",
 }
 
 

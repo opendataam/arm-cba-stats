@@ -121,6 +121,7 @@ Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observati
     ("price.*", "Complete specialist price-statistics tables imported from arm-cba-pricemon"),
     ("property.*", "Complete specialist residential-property tables imported from arm-cba-propmon"),
     ("meta_page / meta_file / meta_extraction", "Source inventory, checksums and explicit parser outcomes"),
+    ("meta_workbook_table", "Outcome of every normalized workbook table: files, series, Armenian matches and errors"),
     ("raw_xlsx_cell / raw_pdf_page / raw_document_text", "Lossless workbook cells and complete extracted PDF/DOC/DOCX text"),
     ("observation_source / v_observation_lineage", "Value-level source provenance"),
     ("source_text / translation / pdf_text_unit", "Armenian sources, official English context and local English/Russian translations"),
@@ -138,7 +139,7 @@ Each notebook contains read-only SQL, practical examples across the monetary, fi
 ## Important caveats
 
 - Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
-- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`; they are not falsely coerced into one time-series model. Complete JSON exports supply the normalized generic series.
+- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`. Complete JSON exports supply most normalized generic series; in addition, the workbook tables declared in `src/arm_cba_stats/workbook_series.py` (AMD exchange rates, interest rates and GDP by production and expenditure) are normalized with the same fields and `dim_series.source_kind = 'workbook'`. Other workbooks are not coerced into a time-series model.
 - `period_date` and `observation_date` are period end dates as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025). `period_month` is empty for quarterly and annual series, and `period_quarter` is empty for annual series. The original `period_label` is always retained.
 - CBA exports write 0 both for true zeros and for periods outside an indicator's compiled range. Zero runs at the start or end of a series and all-zero series are flagged in `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); treat them as missing unless a true zero is known.
 - Some portal sections serve a byte-identical export of another section (273 and 275, 51 and 245). Such data is normalized once, under the lower section number, and `dim_dataset.duplicate_of` links the other section to it.
@@ -176,6 +177,10 @@ The main schema separates provenance, raw content, analytical observations and t
 
 Generic series carry `frequency`, `measure_code` and `unit_code`, with `unit_basis` and `unit_note` explaining how the unit was established. `dim_unit` describes every unit code with its base unit and multiplier. `series_id` is derived from the section, export table label and normalized English row label, so it stays stable when CBA inserts or reorders other rows; `table_index` and `row_index` keep the source position. `observation.value_status` flags zeros at series edges. Sections whose export is byte-identical to another section's are normalized once and linked through `dim_dataset.duplicate_of`.
 
+## Workbook series
+
+Exchange rates (section 227), interest rates (221) and GDP by production and expenditure (28 and 297) have no complete JSON export. The tables declared in `workbook_series.py` are read from `raw_xlsx_cell` and stored in the same `dim_series` and `observation` tables with `source_kind = 'workbook'` and `source_file_id` pointing to the English workbook. Each declaration fixes the table layout, frequency, measure and unit, and the unit is checked against the sheet title. Armenian labels come from the Armenian workbook, whose series are matched by equal values. `observation_source.source_section` holds `sheet!cell` for both language versions, and `meta_workbook_table` records the outcome of every table.
+
 ## Unified views and specialist schemas
 
 `v_observation` unions generic observations with the specialist price and property tables and exposes `frequency`, `comparison_code`, `unit_code` and `value_status` for all three sources. The `price` and `property` schemas preserve all base tables from their source projects, so specialist dimensions, comparison bases, units and quality tables remain available. `v_latest_observation` and `v_observation_lineage` provide cross-project analysis and provenance.
@@ -205,6 +210,10 @@ CBA exports write 0 both for true zeros and for periods before or after an indic
 ## Units
 
 Units are taken from the English or Armenian row label when it states both scale and unit. For sections whose labels state only a currency, `data/metadata/unit_rules.csv` assigns the scale with written evidence: `cross_check` means equality with a labelled series of another section, `inferred` means magnitude evidence. Check `dim_series.unit_basis` and `unit_note` before relying on an inferred scale. The quality checks report series without a unit, unknown unit codes, byte-identical exports normalized twice and duplicate keys in `v_observation`.
+
+## Workbook series
+
+Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. Section 299 (GDP by income approach) links the production-approach workbook, so no current income-approach series exists; historical income-approach workbooks of section 307 and the monthly volume-and-rate blocks of `14_Deposit_and_lending_rates` remain raw cells only.
 
 ## Translations
 

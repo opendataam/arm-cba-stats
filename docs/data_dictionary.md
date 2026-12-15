@@ -19,19 +19,21 @@ Type: `BASE TABLE`. Top-level CBA statistical datasets and the two integrated sp
 
 ## `main.dim_series`
 
-Type: `BASE TABLE`. Long-format generic series from complete CBA exports with explicit frequency, measure and unit; translated labels are presentation fields.
+Type: `BASE TABLE`. Long-format generic series from complete CBA exports and selected CBA workbooks, with explicit frequency, measure and unit; translated labels are presentation fields.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
-| series_id | VARCHAR | False | Content-based identifier cba_<section>_<frequency>_<measure>_<hash>. The hash covers the section, export table label, normalized English row label and its occurrence number among identical labels, so it does not shift when CBA inserts or reorders other rows. |
+| series_id | VARCHAR | False | Content-based identifier cba_<section>_<frequency>_<measure>_<hash>. The hash covers the section, the export table label (or the declared workbook table key), the normalized English row label and its occurrence number among identical labels, so it does not shift when CBA inserts or reorders other rows. |
 | dataset_id | VARCHAR | False | — |
+| source_kind | VARCHAR | False | json_export: complete JSON export of a portal section; workbook: table declared in workbook_series.py and read from raw_xlsx_cell. |
+| source_file_id | VARCHAR | False | English source file (meta_file) of the series: the JSON export or the workbook. |
 | frequency | VARCHAR | True | daily, monthly, quarterly, annual or irregular, from the export table label. |
 | measure_code | VARCHAR | True | value, weight, base_index or same_period_previous_year_cumulative, from the export table label. Also exposed as v_observation.comparison_code. |
 | unit_code | VARCHAR | True | Unit and scale of published values; see dim_unit. NULL when neither the labels nor a documented rule establish them. |
 | unit_basis | VARCHAR | True | label: stated in the English or Armenian source label; cross_check: equal to a labelled series of another section; inferred: magnitude evidence. Rules are in data/metadata/unit_rules.csv. |
 | unit_note | VARCHAR | True | Evidence for a unit that the source labels do not state. |
-| table_index | INTEGER | False | Position of the table in the source export. Source position only, not an identifier. |
-| row_index | INTEGER | False | Position of the row in the source table; preserves the source ordering and its implicit hierarchy. Not an identifier. |
+| table_index | INTEGER | False | Position of the table in the source export, or the worksheet number of a workbook series. Source position only, not an identifier. |
+| row_index | INTEGER | False | Position of the row in the source table (for workbooks: the row, or the column when periods run down the sheet); preserves the source ordering and its implicit hierarchy. Not an identifier. |
 | label_hy | VARCHAR | True | — |
 | label_en | VARCHAR | True | — |
 | label_ru | VARCHAR | True | — |
@@ -160,6 +162,23 @@ Type: `BASE TABLE`. Inventory and extraction outcome for every XLSX or legacy XL
 | parse_status | VARCHAR | False | — |
 | error | VARCHAR | True | — |
 
+## `main.meta_workbook_table`
+
+Type: `BASE TABLE`. Outcome of every workbook table declared in workbook_series.py: source files, series and observations produced, Armenian series matched by value, and errors.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| table_key | VARCHAR | False | — |
+| section_id | INTEGER | False | — |
+| sheet_index | INTEGER | False | — |
+| en_file_id | VARCHAR | True | — |
+| hy_file_id | VARCHAR | True | — |
+| series | INTEGER | False | — |
+| observations | INTEGER | False | — |
+| hy_matched | INTEGER | False | — |
+| status | VARCHAR | False | — |
+| error | VARCHAR | True | — |
+
 ## `main.observation`
 
 Type: `BASE TABLE`. Canonical numeric observations from generic English JSON exports. Published values and units are never rescaled.
@@ -178,7 +197,7 @@ Type: `BASE TABLE`. Canonical numeric observations from generic English JSON exp
 
 ## `main.observation_source`
 
-Type: `BASE TABLE`. Value-level lineage from canonical generic observations to English and Armenian JSON representations.
+Type: `BASE TABLE`. Value-level lineage from canonical generic observations to English and Armenian JSON representations or workbook cells.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
@@ -186,7 +205,7 @@ Type: `BASE TABLE`. Value-level lineage from canonical generic observations to E
 | file_id | VARCHAR | False | — |
 | lang | VARCHAR | False | — |
 | format | VARCHAR | False | — |
-| source_section | VARCHAR | True | — |
+| source_section | VARCHAR | True | JSON table label, or sheet!cell for workbook series. |
 | source_label | VARCHAR | True | — |
 | source_period | VARCHAR | False | — |
 | source_value | DOUBLE | True | — |

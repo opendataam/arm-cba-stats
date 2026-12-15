@@ -16,6 +16,10 @@ CBA exports write 0 both for true zeros and for periods before or after an indic
 
 Units are taken from the English or Armenian row label when it states both scale and unit. For sections whose labels state only a currency, `data/metadata/unit_rules.csv` assigns the scale with written evidence: `cross_check` means equality with a labelled series of another section, `inferred` means magnitude evidence. Check `dim_series.unit_basis` and `unit_note` before relying on an inferred scale. The quality checks report series without a unit, unknown unit codes, byte-identical exports normalized twice and duplicate keys in `v_observation`.
 
+## Workbook series
+
+Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. Section 299 (GDP by income approach) links the production-approach workbook, so no current income-approach series exists; historical income-approach workbooks of section 307 and the monthly volume-and-rate blocks of `14_Deposit_and_lending_rates` remain raw cells only.
+
 ## Translations
 
 Machine translations are not human-reviewed. Official English source text takes precedence over generated English. The Armenian original remains the authoritative field for translation review.

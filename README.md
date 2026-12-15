@@ -4,7 +4,7 @@
 
 A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
 
-The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **409,030 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **17,690 significant Armenian source strings**.
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **440,476 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **18,072 significant Armenian source strings**.
 
 ## Deliverables
 
@@ -79,6 +79,7 @@ Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observati
 | price.* | Complete specialist price-statistics tables imported from arm-cba-pricemon |
 | property.* | Complete specialist residential-property tables imported from arm-cba-propmon |
 | meta_page / meta_file / meta_extraction | Source inventory, checksums and explicit parser outcomes |
+| meta_workbook_table | Outcome of every normalized workbook table: files, series, Armenian matches and errors |
 | raw_xlsx_cell / raw_pdf_page / raw_document_text | Lossless workbook cells and complete extracted PDF/DOC/DOCX text |
 | observation_source / v_observation_lineage | Value-level source provenance |
 | source_text / translation / pdf_text_unit | Armenian sources, official English context and local English/Russian translations |
@@ -95,7 +96,7 @@ Each notebook contains read-only SQL, practical examples across the monetary, fi
 ## Important caveats
 
 - Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
-- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`; they are not falsely coerced into one time-series model. Complete JSON exports supply the normalized generic series.
+- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`. Complete JSON exports supply most normalized generic series; in addition, the workbook tables declared in `src/arm_cba_stats/workbook_series.py` (AMD exchange rates, interest rates and GDP by production and expenditure) are normalized with the same fields and `dim_series.source_kind = 'workbook'`. Other workbooks are not coerced into a time-series model.
 - `period_date` and `observation_date` are period end dates as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025). `period_month` is empty for quarterly and annual series, and `period_quarter` is empty for annual series. The original `period_label` is always retained.
 - CBA exports write 0 both for true zeros and for periods outside an indicator's compiled range. Zero runs at the start or end of a series and all-zero series are flagged in `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); treat them as missing unless a true zero is known.
 - Some portal sections serve a byte-identical export of another section (273 and 275, 51 and 245). Such data is normalized once, under the lower section number, and `dim_dataset.duplicate_of` links the other section to it.
