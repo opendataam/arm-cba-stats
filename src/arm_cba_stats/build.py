@@ -15,6 +15,7 @@ from .pdf import read_pdf, significant_units
 from .series_meta import unit_records
 from .translations import translation_map
 from .utils import contains_armenian, read_json, sha256_file, stable_id
+from .workbook_series import parse_workbooks
 from .xlsx import Workbook
 
 log = logging.getLogger(__name__)
@@ -304,6 +305,7 @@ def build() -> None:
                 insert(connection, "meta_extraction", [{"file_id": file["file_id"], "extractor": "json",
                                                         "status": "ok", "n_items": 1, "error": None}])
         process_workbooks(connection, files, parser)
+        insert(connection, "meta_workbook_table", parse_workbooks(connection, files, parser))
         process_pdfs(connection, files, parser)
         process_documents(connection, files, parser)
         insert(connection, "dim_dataset", parser.datasets.values())

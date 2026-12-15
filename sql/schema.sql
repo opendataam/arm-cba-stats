@@ -173,6 +173,8 @@ COMMENT ON COLUMN dim_unit.value_kind IS 'monetary_amount, exchange_rate, percen
 CREATE TABLE dim_series (
     series_id VARCHAR PRIMARY KEY,
     dataset_id VARCHAR NOT NULL,
+    source_kind VARCHAR NOT NULL,
+    source_file_id VARCHAR NOT NULL,
     frequency VARCHAR,
     measure_code VARCHAR,
     unit_code VARCHAR,
@@ -187,17 +189,19 @@ CREATE TABLE dim_series (
     table_label_hy VARCHAR,
     table_label_en VARCHAR,
     source_metadata VARCHAR,
-    UNIQUE (dataset_id, table_index, row_index)
+    UNIQUE (source_file_id, table_index, row_index)
 );
-COMMENT ON TABLE dim_series IS 'Long-format generic series from complete CBA exports with explicit frequency, measure and unit; translated labels are presentation fields.';
-COMMENT ON COLUMN dim_series.series_id IS 'Content-based identifier cba_<section>_<frequency>_<measure>_<hash>. The hash covers the section, export table label, normalized English row label and its occurrence number among identical labels, so it does not shift when CBA inserts or reorders other rows.';
+COMMENT ON TABLE dim_series IS 'Long-format generic series from complete CBA exports and selected CBA workbooks, with explicit frequency, measure and unit; translated labels are presentation fields.';
+COMMENT ON COLUMN dim_series.source_kind IS 'json_export: complete JSON export of a portal section; workbook: table declared in workbook_series.py and read from raw_xlsx_cell.';
+COMMENT ON COLUMN dim_series.source_file_id IS 'English source file (meta_file) of the series: the JSON export or the workbook.';
+COMMENT ON COLUMN dim_series.series_id IS 'Content-based identifier cba_<section>_<frequency>_<measure>_<hash>. The hash covers the section, the export table label (or the declared workbook table key), the normalized English row label and its occurrence number among identical labels, so it does not shift when CBA inserts or reorders other rows.';
 COMMENT ON COLUMN dim_series.frequency IS 'daily, monthly, quarterly, annual or irregular, from the export table label.';
 COMMENT ON COLUMN dim_series.measure_code IS 'value, weight, base_index or same_period_previous_year_cumulative, from the export table label. Also exposed as v_observation.comparison_code.';
 COMMENT ON COLUMN dim_series.unit_code IS 'Unit and scale of published values; see dim_unit. NULL when neither the labels nor a documented rule establish them.';
 COMMENT ON COLUMN dim_series.unit_basis IS 'label: stated in the English or Armenian source label; cross_check: equal to a labelled series of another section; inferred: magnitude evidence. Rules are in data/metadata/unit_rules.csv.';
 COMMENT ON COLUMN dim_series.unit_note IS 'Evidence for a unit that the source labels do not state.';
-COMMENT ON COLUMN dim_series.table_index IS 'Position of the table in the source export. Source position only, not an identifier.';
-COMMENT ON COLUMN dim_series.row_index IS 'Position of the row in the source table; preserves the source ordering and its implicit hierarchy. Not an identifier.';
+COMMENT ON COLUMN dim_series.table_index IS 'Position of the table in the source export, or the worksheet number of a workbook series. Source position only, not an identifier.';
+COMMENT ON COLUMN dim_series.row_index IS 'Position of the row in the source table (for workbooks: the row, or the column when periods run down the sheet); preserves the source ordering and its implicit hierarchy. Not an identifier.';
 
 CREATE TABLE observation (
     observation_id VARCHAR PRIMARY KEY,
@@ -217,6 +221,20 @@ COMMENT ON COLUMN observation.period_month IS 'Calendar month for daily, monthly
 COMMENT ON COLUMN observation.period_quarter IS 'Calendar quarter; NULL for annual series.';
 COMMENT ON COLUMN observation.value_status IS 'reported, or a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator''s compiled range; treat edge zeros as missing unless a true zero is known.';
 
+CREATE TABLE meta_workbook_table (
+    table_key VARCHAR PRIMARY KEY,
+    section_id INTEGER NOT NULL,
+    sheet_index INTEGER NOT NULL,
+    en_file_id VARCHAR,
+    hy_file_id VARCHAR,
+    series INTEGER NOT NULL,
+    observations INTEGER NOT NULL,
+    hy_matched INTEGER NOT NULL,
+    status VARCHAR NOT NULL,
+    error VARCHAR
+);
+COMMENT ON TABLE meta_workbook_table IS 'Outcome of every workbook table declared in workbook_series.py: source files, series and observations produced, Armenian series matched by value, and errors.';
+
 CREATE TABLE observation_source (
     observation_id VARCHAR NOT NULL,
     file_id VARCHAR NOT NULL,
@@ -230,7 +248,8 @@ CREATE TABLE observation_source (
     value_difference DOUBLE,
     PRIMARY KEY (observation_id, file_id, source_period)
 );
-COMMENT ON TABLE observation_source IS 'Value-level lineage from canonical generic observations to English and Armenian JSON representations.';
+COMMENT ON TABLE observation_source IS 'Value-level lineage from canonical generic observations to English and Armenian JSON representations or workbook cells.';
+COMMENT ON COLUMN observation_source.source_section IS 'JSON table label, or sheet!cell for workbook series.';
 
 CREATE TABLE pdf_text_unit (
     text_id VARCHAR PRIMARY KEY,

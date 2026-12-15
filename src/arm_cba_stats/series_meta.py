@@ -23,7 +23,11 @@ MEASURES = {
     "base index": "base_index",
     "compared to the same period of the previous year, cumulative": "same_period_previous_year_cumulative",
 }
-MEASURE_ABBR = {"value": "val", "weight": "wgt", "base_index": "idx", "same_period_previous_year_cumulative": "yoyc"}
+MEASURE_ABBR = {
+    "value": "val", "weight": "wgt", "base_index": "idx", "same_period_previous_year_cumulative": "yoyc",
+    # Measures of workbook tables (workbook_series.py).
+    "end_of_period": "eop", "period_average": "avg", "share_of_total": "shr", "same_period_previous_year": "yoy",
+}
 CHANGE_MEASURES = {"same_period_previous_year_cumulative"}
 
 # unit_code: (base_unit, multiplier, value_kind, label_hy, label_en, label_ru)
@@ -40,6 +44,7 @@ UNITS = {
     "percent": ("%", 1.0, "percentage", "տոկոս", "Percent", "процент"),
     "percent_change": ("%", 1.0, "percentage_change", "տոկոսային փոփոխություն", "Percent change", "изменение, %"),
     "index_2010_100": ("index", 1.0, "index_level", "ինդեքս, 2010 = 100", "Index, 2010 = 100", "индекс, 2010 = 100"),
+    "index_2015_100": ("index", 1.0, "index_level", "ինդեքս, 2015 = 100", "Index, 2015 = 100", "индекс, 2015 = 100"),
     "piece": ("piece", 1.0, "count", "հատ", "Number", "штук"),
     "thousand_piece": ("piece", 1e3, "count", "հազար հատ", "Thousand", "тыс. штук"),
     "ratio": ("ratio", 1.0, "ratio", "գործակից", "Ratio", "коэффициент"),
@@ -52,6 +57,22 @@ UNITS = {
 HOMOGLYPHS = str.maketrans({"օ": "o", "Օ": "O", "ս": "u", "ո": "n"})
 SCALE_EN = ((r"\b(?:bln|billion)\b", "billion"), (r"\b(?:mln|million)\b", "million"), (r"\bthousand\b", "thousand"))
 SCALE_HY = (("մլրդ", "billion"), ("մլն", "million"), ("հազար", "thousand"))
+
+
+CURRENCY_ALIASES = {"RUR": "RUB"}  # pre-1998 ruble code still used on one CBA sheet
+
+
+def exchange_unit(code: str | None, amount: int = 1) -> str | None:
+    """Unit 'Armenian dram per <amount> <currency>' for official exchange rates, registered on first use."""
+    if not code or not re.fullmatch(r"[A-Za-z]{3}", code):
+        return None
+    code = CURRENCY_ALIASES.get(code.upper(), code.upper())
+    unit_code = f"amd_per_{'' if amount == 1 else f'{amount}_'}{code.lower()}"
+    if unit_code not in UNITS:
+        quantity = f"{amount} {code}" if amount != 1 else code
+        UNITS[unit_code] = (f"AMD/{code}", 1.0, "exchange_rate", f"ՀՀ դրամ / {quantity}",
+                            f"Armenian dram per {quantity}", f"армянских драмов за {quantity}")
+    return unit_code
 
 
 def unit_records() -> list[dict]:

@@ -32,6 +32,13 @@ SELECT * FROM (
         GROUP BY f.sha256 HAVING count(*) > 1
     )
     UNION ALL
+    SELECT 'workbook_tables', CASE WHEN count(*) FILTER (WHERE status <> 'ok') = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*) FILTER (WHERE status = 'ok')::VARCHAR || ' of ' || count(*)::VARCHAR
+           || ' declared workbook tables normalized into ' || coalesce(sum(series), 0)::VARCHAR || ' series; '
+           || coalesce(sum(hy_matched), 0)::VARCHAR || ' matched to Armenian workbooks'
+           || coalesce('; failed: ' || string_agg(table_key || ' (' || error || ')', ', ') FILTER (WHERE status <> 'ok'), '')
+    FROM meta_workbook_table
+    UNION ALL
     SELECT 'generic_series_semantics', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,
            count(*)::VARCHAR || ' generic series without a recognised frequency or measure; extend series_meta.py'
     FROM dim_series WHERE frequency IS NULL OR measure_code IS NULL
