@@ -4,7 +4,7 @@
 
 A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
 
-The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **471,175 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **18,446 significant Armenian source strings**.
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **409,030 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **17,690 significant Armenian source strings**.
 
 ## Deliverables
 
@@ -52,17 +52,30 @@ rows = con.execute("""
     ORDER BY observation_date DESC
     LIMIT 12
 """).fetchall()
+```
+
+Generic CBA series are selected the same way. Every series has a `frequency`, a measure in `comparison_code` and a `unit_code` described in `dim_unit`:
+
+```python
+rows = con.execute("""
+    SELECT o.series_en, o.observation_date, o.value, u.label_en AS unit
+    FROM v_observation o JOIN dim_unit u USING (unit_code)
+    WHERE o.dataset_id = 'cba_187' AND o.frequency = 'quarterly'
+      AND o.comparison_code = 'value' AND o.value_status = 'reported'
+    ORDER BY o.series_id, o.observation_date
+""").fetchall()
 con.close()
 ```
 
-Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) for joins. Trilingual labels are presentation fields. `v_latest_observation` returns the latest period per series and comparison basis; `v_observation_lineage` traces values to source URLs, files and checksums.
+Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) for joins. A generic `series_id` such as `cba_50_m_val_56626c3972` encodes the section, frequency and measure, followed by a hash of the export table label and the normalized English row label. It therefore does not change when CBA inserts or reorders other rows; it changes only when the row label itself changes. Trilingual labels are presentation fields. `v_latest_observation` returns the latest period per series and comparison basis; `v_observation_lineage` traces values to source URLs, files and checksums.
 
 ## Main objects
 
 | Object | Contents |
 |---|---|
 | v_observation | Unified generic, price and property long-format observations |
-| observation / dim_series / dim_dataset | Normalized generic CBA exports and trilingual dimensions |
+| observation / dim_series / dim_dataset | Normalized generic CBA exports with frequency, measure, unit, edge-zero status and trilingual dimensions |
+| dim_unit | Units and scales of every unit_code in v_observation |
 | price.* | Complete specialist price-statistics tables imported from arm-cba-pricemon |
 | property.* | Complete specialist residential-property tables imported from arm-cba-propmon |
 | meta_page / meta_file / meta_extraction | Source inventory, checksums and explicit parser outcomes |
@@ -81,9 +94,11 @@ Each notebook contains read-only SQL, practical examples across the monetary, fi
 
 ## Important caveats
 
-- Generic analytical observations come from complete JSON exports. Values retain their published units and are never implicitly rescaled. The generic schema does not infer a common unit or comparison basis from heterogeneous labels.
+- Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
 - Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`; they are not falsely coerced into one time-series model. Complete JSON exports supply the normalized generic series.
-- `period_date` uses the first day of the published year, month, quarter or exact date as a sorting key. The original `period_label` is always retained. Unparsed period labels remain available with a null date.
+- `period_date` and `observation_date` are period end dates as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025). `period_month` is empty for quarterly and annual series, and `period_quarter` is empty for annual series. The original `period_label` is always retained.
+- CBA exports write 0 both for true zeros and for periods outside an indicator's compiled range. Zero runs at the start or end of a series and all-zero series are flagged in `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); treat them as missing unless a true zero is known.
+- Some portal sections serve a byte-identical export of another section (273 and 275, 51 and 245). Such data is normalized once, under the lower section number, and `dim_dataset.duplicate_of` links the other section to it.
 - Price indices around 100 are not percentage changes; specialist price views provide derived changes. Property calculation modes and units must not be mixed.
 - Only documents linked from the recursively discovered statistics portal at collection time are included. Broken links and parser failures remain visible in `meta_file` and `meta_extraction`.
 - Official English labels are preserved in `en_official`. Other English and Russian outputs are machine-generated locally, marked unreviewed and cached. Required coverage is limited to analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian. Manual terminology belongs in `data/translations/overrides.csv`.

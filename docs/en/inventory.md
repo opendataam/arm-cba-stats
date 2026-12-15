@@ -125,7 +125,7 @@
 | cba_233 | 233 | Commercial Banks and Credit organizations Loans by Fields (monthly) | Առևտրային բանկերի եւ վարկային կազմակերպությունների վարկերն ըստ ոլորտների (ամսական) | Кредиты коммерческих банков и кредитных организаций по отраслям (ежемесячно). | 0 | — | — |
 | cba_235 | 235 | Payment cards transactions | Վճարային քարտերով կատարված գործառնություններ | Операции, совершенные с использованием платежных карт. | 0 | — | — |
 | cba_237 | 237 | Payment cards circulation in Armenia | ՀՀ բանկերի կողմից թողարկված վճարային քարտերը | Платежные карты, выпущенные банками Республики Армения. | 0 | — | — |
-| cba_245 | 245 | International reserves | Միջազգային պահուստներ | Международные резервы. | 1376 | 2003-01-31 | 2026-11-30 |
+| cba_245 | 245 | International reserves | Միջազգային պահուստներ | Международные резервы. | 0 | — | — |
 | cba_247 | 247 | Total quantities of money transfers by individuals sent to and received from abroad through commercial banks of RA by countries | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումների քանակներ ըստ երկրների | Объемы денежных переводов физических лиц из-за рубежа в Республику Армения и из Республики Армения за границу, осуществленные через банки, по странам. | 0 | — | — |
 | cba_251 | 251 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA via fast money transfer system | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արագ դրամական համակարգերով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ երկրների | Объемы денежных переводов, осуществляемых физическими лицами через банки Армении с использованием быстрых платежных систем из-за рубежа и в Армению, по странам. | 0 | — | — |
 | cba_253 | 253 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by region and the city of Yerevan | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ մարզերի և Երևան քաղաքի | Информация о денежных переводах, поступающих из-за рубежа и осуществляемых физическими лицами через банки Армении, а также о переводах, отправляемых за границу физическими лицами из Армении, с разбивкой по областям и городу Ереван. | 0 | — | — |
@@ -136,7 +136,7 @@
 | cba_265 | 265 | Meth.notes | Մեթոդական պարզաբանում | Методические пояснения. | 0 | — | — |
 | cba_267 | 267 | Meth.notes | Մեթոդական պարզաբանում | Методические пояснения. | 0 | — | — |
 | cba_273 | 273 | Current and capital accounts | Ընթացիկ և կապիտալ հաշիվներ | Текущие и капитальные счета. | 60769 | 1993-03-31 | 2026-06-30 |
-| cba_275 | 275 | Financial account | Ֆինանսական հաշիվ | Финансовый счет. | 60769 | 1993-03-31 | 2026-06-30 |
+| cba_275 | 275 | Financial account | Ֆինանսական հաշիվ | Финансовый счет. | 0 | — | — |
 | propmon | 277 | Residential Property Price Index | Բնակելի անշարժ գույքի գների ինդեքս | Индекс цен на жилую недвижимость. | 1940 | 2018-03-31 | 2026-09-30 |
 | cba_278 | 278 | Statistical overview | Վիճակագրական ակնարկ | Статистический обзор. | 0 | — | — |
 | cba_279 | 279 | Claims | Հատուցում | Компенсация. | 0 | — | — |
@@ -651,19 +651,26 @@
 | Check | Status | Details |
 |---|---|---|
 | cross_language_value_mismatch | OK | 0 values differing by more than 1e-8 |
+| duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
+| edge_zero_observations | WARN | 26212 leading zeros, 24744 trailing zeros and 36621 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 455976 canonical observations |
-| generic_series | OK | 4018 series in 43 datasets |
+| generic_observations | OK | 393831 canonical observations |
+| generic_series | OK | 3265 series in 41 datasets |
+| generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
+| generic_series_units | OK | 0 generic series without unit and scale; 513 from source labels, 2518 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
 | integrated_project_qc | OK | 2 vendored source databases verified with no ERROR quality checks |
 | integrated_property_observations | OK | 1940 observations imported from arm-cba-propmon |
 | raw_pdf_pages | OK | 2468 extracted PDF pages |
 | raw_word_documents | OK | 963 extracted DOC/DOCX text units |
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
-| source_cell_lineage | OK | 911952 generic value-level source links |
+| source_cell_lineage | OK | 787662 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
 | translation_russian | OK | 0 Armenian source strings awaiting Russian translation |
+| unified_observation_keys | OK | 0 duplicate (origin, series, comparison, date) keys in v_observation |
+| unknown_unit_codes | OK | 0 unit codes used in v_observation but missing from dim_unit |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |
+| unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |

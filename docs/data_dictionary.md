@@ -15,17 +15,23 @@ Type: `BASE TABLE`. Top-level CBA statistical datasets and the two integrated sp
 | title_ru | VARCHAR | True | — |
 | source_url | VARCHAR | False | — |
 | integration | VARCHAR | False | — |
+| duplicate_of | VARCHAR | True | Canonical dataset whose complete export is byte-identical to this section's export. Series are normalized once, under the canonical dataset; NULL for canonical datasets. |
 
 ## `main.dim_series`
 
-Type: `BASE TABLE`. Long-format generic series identified by CBA section, exported table and source row; translated labels are presentation fields.
+Type: `BASE TABLE`. Long-format generic series from complete CBA exports with explicit frequency, measure and unit; translated labels are presentation fields.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
-| series_id | VARCHAR | False | — |
+| series_id | VARCHAR | False | Content-based identifier cba_<section>_<frequency>_<measure>_<hash>. The hash covers the section, export table label, normalized English row label and its occurrence number among identical labels, so it does not shift when CBA inserts or reorders other rows. |
 | dataset_id | VARCHAR | False | — |
-| table_index | INTEGER | False | — |
-| row_index | INTEGER | False | — |
+| frequency | VARCHAR | True | daily, monthly, quarterly, annual or irregular, from the export table label. |
+| measure_code | VARCHAR | True | value, weight, base_index or same_period_previous_year_cumulative, from the export table label. Also exposed as v_observation.comparison_code. |
+| unit_code | VARCHAR | True | Unit and scale of published values; see dim_unit. NULL when neither the labels nor a documented rule establish them. |
+| unit_basis | VARCHAR | True | label: stated in the English or Armenian source label; cross_check: equal to a labelled series of another section; inferred: magnitude evidence. Rules are in data/metadata/unit_rules.csv. |
+| unit_note | VARCHAR | True | Evidence for a unit that the source labels do not state. |
+| table_index | INTEGER | False | Position of the table in the source export. Source position only, not an identifier. |
+| row_index | INTEGER | False | Position of the row in the source table; preserves the source ordering and its implicit hierarchy. Not an identifier. |
 | label_hy | VARCHAR | True | — |
 | label_en | VARCHAR | True | — |
 | label_ru | VARCHAR | True | — |
@@ -33,6 +39,20 @@ Type: `BASE TABLE`. Long-format generic series identified by CBA section, export
 | table_label_hy | VARCHAR | True | — |
 | table_label_en | VARCHAR | True | — |
 | source_metadata | VARCHAR | True | — |
+
+## `main.dim_unit`
+
+Type: `BASE TABLE`. Units of v_observation.unit_code for generic, price and property series. Values are stored as published; multiply by multiplier to express them in base_unit.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| unit_code | VARCHAR | False | — |
+| base_unit | VARCHAR | True | — |
+| multiplier | DOUBLE | True | Scale of a published value in base_unit: 1e6 for million, 1 for unscaled units, percentages and indices. |
+| value_kind | VARCHAR | False | monetary_amount, exchange_rate, percentage, percentage_change, index_level, index_percent, count or ratio. |
+| label_hy | VARCHAR | False | — |
+| label_en | VARCHAR | False | — |
+| label_ru | VARCHAR | False | — |
 
 ## `main.integration_manifest`
 
@@ -149,11 +169,12 @@ Type: `BASE TABLE`. Canonical numeric observations from generic English JSON exp
 | observation_id | VARCHAR | False | — |
 | series_id | VARCHAR | False | — |
 | period_label | VARCHAR | False | — |
-| period_date | DATE | True | — |
+| period_date | DATE | True | Period end date as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025). |
 | period_year | INTEGER | True | — |
-| period_month | INTEGER | True | — |
-| period_quarter | INTEGER | True | — |
+| period_month | INTEGER | True | Calendar month for daily, monthly and irregular series; NULL for quarterly and annual series. |
+| period_quarter | INTEGER | True | Calendar quarter; NULL for annual series. |
 | value | DOUBLE | False | — |
+| value_status | VARCHAR | False | reported, or a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator's compiled range; treat edge zeros as missing unless a true zero is known. |
 
 ## `main.observation_source`
 
@@ -297,7 +318,7 @@ Type: `VIEW`. Armenian DOC/DOCX text units joined to trilingual translations and
 
 ## `main.v_latest_observation`
 
-Type: `VIEW`. Latest period for every logical series and comparison basis; endpoints may differ by series.
+Type: `VIEW`. Latest period for every logical series and comparison basis; endpoints may differ by series. value_status shows whether the latest value is an edge zero.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
@@ -311,18 +332,20 @@ Type: `VIEW`. Latest period for every logical series and comparison basis; endpo
 | series_hy | VARCHAR | True | — |
 | series_en | VARCHAR | True | — |
 | series_ru | VARCHAR | True | — |
+| frequency | VARCHAR | True | — |
 | comparison_code | VARCHAR | True | — |
 | observation_date | DATE | True | — |
 | period_label | VARCHAR | True | — |
 | period_year | INTEGER | True | — |
 | period_month | INTEGER | True | — |
-| period_quarter | INTEGER | True | — |
+| period_quarter | BIGINT | True | — |
 | unit_code | VARCHAR | True | — |
 | value | DOUBLE | True | — |
+| value_status | VARCHAR | True | — |
 
 ## `main.v_observation`
 
-Type: `VIEW`. Unified long-format analytical observations from generic CBA sections, price statistics and residential property statistics.
+Type: `VIEW`. Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series; treat value_status other than reported as missing.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
@@ -336,14 +359,16 @@ Type: `VIEW`. Unified long-format analytical observations from generic CBA secti
 | series_hy | VARCHAR | True | — |
 | series_en | VARCHAR | True | — |
 | series_ru | VARCHAR | True | — |
+| frequency | VARCHAR | True | — |
 | comparison_code | VARCHAR | True | — |
 | observation_date | DATE | True | — |
 | period_label | VARCHAR | True | — |
 | period_year | INTEGER | True | — |
 | period_month | INTEGER | True | — |
-| period_quarter | INTEGER | True | — |
+| period_quarter | BIGINT | True | — |
 | unit_code | VARCHAR | True | — |
 | value | DOUBLE | True | — |
+| value_status | VARCHAR | True | — |
 
 ## `main.v_observation_lineage`
 
