@@ -18,7 +18,7 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 
 ## Install and build
 
-Python 3.10+ is required. `make install` uses `uv` when available. The two legacy DOC files also require `antiword` on `PATH`; DOCX and all other formats use project Python dependencies. Translation uses only **`translategemma-12b-it`** through LM Studio's OpenAI-compatible API at `http://127.0.0.1:1234`; no external translation service is called.
+The project uses Python 3.12: `make install` creates `.venv` with `uv` (`uv venv --python 3.12`) and falls back to `python3 -m venv` without `uv`; the package itself supports Python 3.10+. The two legacy DOC files also require `antiword` on `PATH`; DOCX and all other formats use project Python dependencies. Translation uses only **`translategemma-12b-it`** through LM Studio's OpenAI-compatible API at `http://127.0.0.1:1234`; no external translation service is called.
 
 ```bash
 make install
@@ -27,7 +27,7 @@ lms load translategemma-12b-it --ttl 7200
 make all
 ```
 
-`make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` to refresh the website snapshot.
+`make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` (`.venv/bin/python` on Linux) to refresh the website snapshot.
 
 A complete rebuild without network access is:
 
@@ -35,7 +35,7 @@ A complete rebuild without network access is:
 make integrate build docs notebook snapshot qc
 ```
 
-On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make test`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).
+On Windows, run `make` from PowerShell, cmd or Git Bash; it also works in WSL and Linux. The Makefile selects `.venv/Scripts/python.exe` or `.venv/bin/python` automatically. Useful commands include `make qc`, `make lint`, `make test`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).
 
 ## Query
 

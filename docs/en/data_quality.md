@@ -16,6 +16,21 @@ CBA exports write 0 both for true zeros and for periods before or after an indic
 
 Some published values cannot be right. A zero exchange rate or index level, which CBA writes for a month without deals (the buying and selling rates of section 56 and the euro interbank rates of the Statistical overview), is flagged `implausible_zero`. A rate, share, exchange rate or index value is flagged `implausible_spike` when it lies more than three interquartile ranges beyond the quartiles of its series and departs from the mean of both neighbouring periods by more than 30% of that mean, by ten times the median step of the series and by five times the difference between the neighbours; maxima, minima and standard deviations of individual deals and growth indices are not checked. This flags, for example, the October 2023 column of the term deposit workbook (section 117), whose rates of 26–93% appear in both language versions, and single extreme euro deposit rates of thin markets in section 221. The published value is kept, the `implausible_values` check counts the flags, and analyses should treat these values as missing, like edge zeros. The rule finds isolated errors only, so a value without a flag is not thereby confirmed. Operation tables have no status column: the `implausible_operation_rates` check counts market and REPO operations with a negative rate, a rate above 50% or a weighted average outside the minimum and maximum, such as two euro trades of bond AMGN36294269 at −13.5%.
 
+## Differences between language versions
+
+CBA publishes most tables in English and Armenian, and the build keeps both versions: the English one is canonical unless only the Armenian one covers a period, and every value of the other version stays in `observation_source` with `value_difference` = other value − canonical value. `v_language_difference` lists the values on which the two versions disagree, and the `cross_language_value_mismatch` check counts them by section. These are differences between the published workbooks, not parsing errors, and neither version is known to be right. In the current snapshot:
+
+- card transactions (235): in the second and third quarters of 2025 the Armenian sheets give other non-cash transactions of Armenian cards at ATMs abroad 40–60 times larger than the English sheets and move amounts between payments for goods and services and other non-cash transactions; in the fourth quarter the versions disagree on virtual POS transactions abroad;
+- investment companies (72): in February 2017, December 2019, May 2022 and May 2023 the Armenian sheet gives other balance-sheet values (assets, liabilities, capital, repo agreements or retained profit), up to 90% apart;
+- SME loans (110): in July 2025 the Armenian sheets give other loan volumes by maturity, currency, sector and size, up to 64% apart for one sector;
+- bank loan portfolio (116): the interest rates of May 2026 differ by up to 1.6 percentage points;
+- financial market rates (221): five rates of December 2013, November 2014 and June 2024 differ by up to 3%;
+- money transfers by country (194): the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in 2014;
+- reserve template (223): in November 2007 the English sheet repeats the October currency composition;
+- pension system (213): the net asset value per share of April 2025 differs by 0.4%.
+
+Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English.
+
 ## Units
 
 Units are taken from the English or Armenian row label when it states both scale and unit. For sections whose labels state only a currency, `data/metadata/unit_rules.csv` assigns the scale with written evidence: `cross_check` means equality with a labelled series of another section, `inferred` means magnitude evidence. Check `dim_series.unit_basis` and `unit_note` before relying on an inferred scale. The quality checks report series without a unit, unknown unit codes, byte-identical exports normalized twice and duplicate keys in `v_observation`.

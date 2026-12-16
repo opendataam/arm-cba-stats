@@ -4,6 +4,9 @@ en,hy,e9b6dcc17c409cdf0dee866b56d1e895ea48d7c11a7530f0e965205e2d295202,"
 Generic CBA series are selected the same way. Every series has a `frequency`, a measure in `comparison_code` and a `unit_code` described in `dim_unit`:
 
 ","Ցանկացած CBA շարք ընտրվում է նույն կերպ։ Յուրաքանչյուր շարքի համար կա `frequency` (հաճախականություն), որը արտահայտված է `comparison_code`-ում, և `unit_code`, որը περιγράφεται `dim_unit`-ում:",translategemma-12b-it,direct
+en,hy,00cd098e0f2d0b73706c24e4c1a5cdeff4c3a717fcb5fb23deefb57296137a6d,"
+
+On Windows, run `make` from PowerShell, cmd or Git Bash; it also works in WSL and Linux. The Makefile selects `.venv/Scripts/python.exe` or `.venv/bin/python` automatically. Useful commands include `make qc`, `make lint`, `make test`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","Windows-ում `make`-ը գործարկեք PowerShell-ից, cmd-ից կամ Git Bash-ից. այն աշխատում է նաև WSL-ում և Linux-ում։ Makefile-ն ինքն է ընտրում `.venv/Scripts/python.exe`-ը կամ `.venv/bin/python`-ը։ Օգտակար հրամաններ՝ `make qc`, `make lint`, `make test`, `make notebook` և `make lab LANG=ru` (նաև `en` կամ `hy`)։",manual,manual
 en,hy,6d6edb02acfdd4049d93790ae730f78ec85d7cd0117cfe50e78fe9212473ee2b,"
 
 On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","Windows-ում հրամանները կատարեք Git Bash-ի միջոցով: Makefile-ը ավտոմատորեն ընտրում է `.venv/Scripts/python.exe`-ը։ Օգտակար հրամաններից են՝ `make qc`, `make lint`, `make notebook` և `make lab LANG=ru` (կամ `en` կամ `hy`):",translategemma-12b-it,direct
@@ -18,6 +21,15 @@ Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observati
 en,hy,883640ec364f8f334f831181f6428da3f8d80ba8ad8a3f40c16bf820f66b4206,"
 
 Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) for joins. Trilingual labels are presentation fields. `v_latest_observation` returns the latest period per series and comparison basis; `v_observation_lineage` traces values to source URLs, files and checksums.","Միացումները իրականացնելու համար օգտագործեք կայուն ինդենտիֆիկատորներ (`dataset_id`, `series_id`, `comparison_code`, `observation_id`): եռալեզվային լեյբելները՝ ներկայացման դաշտեր են: `v_latest_observation`-ը վերադարձնում է վերջին ժամանակահատվածը յուրաքանչյուր շարքի և համեմատության համար, իսկ `v_observation_lineage`-ը հետագծում է արժեքները մինչև սկզբային URL-ները, ֆայլերը և հաշվարկային գումարները:",translategemma-12b-it,direct
+en,hy,e601e6f521ff1726e10eae283dc6dfed2f8276148e2c06fedcd58a5f1296d667,"
+
+`make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` (`.venv/bin/python` on Linux) to refresh the website snapshot.
+
+A complete rebuild without network access is:
+
+","`make all`-ը կատարում է կայքի կատալոգի ռեկուրսիվ շրջանցում, ներբեռնում, ինտեգրում, նախնական կառուցում, բացակայող թարգմանությունների լրացում, վերջնական կառուցում, փաստաթղթերի տեղայնացում, նոթբուքերի գործարկում և ստուգված պատկերների արտահանում։ `make catalog`-ը շարունակում է արխիվացված էջերից. կայքի պատկերը թարմացնելու համար օգտագործեք `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` (Linux-ում՝ `.venv/bin/python`)։
+
+Առանց ցանցային հասանելիության ամբողջական վերակառուցումը հետևյալն է.",manual,manual
 en,hy,f69de583659d6b6ba5160284be6b2fd1a4c424344630546a69551df3ff59de49,"
 
 `make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` to refresh the website snapshot.
@@ -902,6 +914,33 @@ en,hy,a40987a17c558d8f6418f648896592b3acfdbad70e89cccaa6e79101783bf6b2,"## Deliv
 - `docs/en/`, `docs/hy/`, `docs/ru/` — տեղայնացված փաստաթղթեր և գործարկված Jupyter նամականիշեր:
 
 դասագրքեր.",translategemma-12b-it,direct
+en,hy,16784a48a73e29747850f6c95a8c01817e308ba75956d028a39fad6a459f4d3f,"## Differences between language versions
+
+CBA publishes most tables in English and Armenian, and the build keeps both versions: the English one is canonical unless only the Armenian one covers a period, and every value of the other version stays in `observation_source` with `value_difference` = other value − canonical value. `v_language_difference` lists the values on which the two versions disagree, and the `cross_language_value_mismatch` check counts them by section. These are differences between the published workbooks, not parsing errors, and neither version is known to be right. In the current snapshot:
+
+- card transactions (235): in the second and third quarters of 2025 the Armenian sheets give other non-cash transactions of Armenian cards at ATMs abroad 40–60 times larger than the English sheets and move amounts between payments for goods and services and other non-cash transactions; in the fourth quarter the versions disagree on virtual POS transactions abroad;
+- investment companies (72): in February 2017, December 2019, May 2022 and May 2023 the Armenian sheet gives other balance-sheet values (assets, liabilities, capital, repo agreements or retained profit), up to 90% apart;
+- SME loans (110): in July 2025 the Armenian sheets give other loan volumes by maturity, currency, sector and size, up to 64% apart for one sector;
+- bank loan portfolio (116): the interest rates of May 2026 differ by up to 1.6 percentage points;
+- financial market rates (221): five rates of December 2013, November 2014 and June 2024 differ by up to 3%;
+- money transfers by country (194): the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in 2014;
+- reserve template (223): in November 2007 the English sheet repeats the October currency composition;
+- pension system (213): the net asset value per share of April 2025 differs by 0.4%.
+
+Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English.","## Լեզվական տարբերակների տարբերությունները
+
+ԿԲ-ն աղյուսակների մեծ մասը հրապարակում է անգլերենով և հայերենով, և կառուցումը պահպանում է երկու տարբերակները. կանոնականն անգլերենն է, եթե ժամանակաշրջանը միայն հայերենը չի ընդգրկում, իսկ մյուս տարբերակի յուրաքանչյուր արժեք մնում է `observation_source`-ում՝ `value_difference` = մյուս տարբերակի արժեք − կանոնական արժեք։ `v_language_difference`-ը թվարկում է այն արժեքները, որոնցում տարբերակները համաձայն չեն, իսկ `cross_language_value_mismatch` ստուգումը դրանք հաշվում է ըստ բաժինների։ Սրանք հրապարակված գրքերի տարբերություններ են, ոչ թե մշակման սխալներ, և հայտնի չէ, թե որ տարբերակն է ճիշտ։ Ընթացիկ պատկերում.
+
+- քարտային գործարքներ (235). 2025 թվականի երկրորդ և երրորդ եռամսյակներում հայերեն թերթերը արտերկրում ԱԳՄ-ներում հայկական քարտերով այլ անկանխիկ գործառնությունները տալիս են անգլերենից 40–60 անգամ ավելի մեծ և գումարներ են տեղափոխում ապրանքների ու ծառայությունների դիմաց վճարումների և այլ անկանխիկ գործառնությունների միջև. չորրորդ եռամսյակում տարբերակները համաձայն չեն արտերկրում վիրտուալ ՊՈՍ գործարքների հարցում.
+- ներդրումային ընկերություններ (72). 2017 թ. փետրվարին, 2019 թ. դեկտեմբերին, 2022 թ. մայիսին և 2023 թ. մայիսին հայերեն թերթը տալիս է հաշվեկշռի այլ արժեքներ (ակտիվներ, պարտավորություններ, կապիտալ, ռեպո համաձայնագրեր կամ չբաշխված շահույթ)՝ մինչև 90% տարբերությամբ.
+- ՓՄՁ վարկեր (110). 2025 թ. հուլիսի համար հայերեն թերթերը տալիս են վարկերի այլ ծավալներ՝ ըստ ժամկետների, արժույթների, ոլորտների և ձեռնարկությունների չափի, մեկ ոլորտի համար տարբերությունը հասնում է 64%-ի.
+- բանկերի վարկային պորտֆել (116). 2026 թ. մայիսի տոկոսադրույքները տարբերվում են մինչև 1,6 տոկոսային կետով.
+- ֆինանսական շուկայի տոկոսադրույքներ (221). 2013 թ. դեկտեմբերի, 2014 թ. նոյեմբերի և 2024 թ. հունիսի հինգ տոկոսադրույք տարբերվում են մինչև 3%-ով.
+- դրամական փոխանցումներ ըստ երկրների (194). 2014 թվականի համար հայերեն տարեկան թերթը 5,25 մլն ՀՀ դրամն այլ կերպ է բաշխում Լիբանանի և այլ երկրների միջև.
+- պահուստների ձևանմուշ (223). 2007 թ. նոյեմբերին անգլերեն թերթը կրկնում է հոկտեմբերի արժութային կառուցվածքը.
+- կենսաթոշակային համակարգ (213). 2025 թ. ապրիլի մեկ փայի զուտ ակտիվների արժեքը տարբերվում է 0,4%-ով։
+
+Առանց հայերեն զույգի արժեքներն այս կերպ ստուգել հնարավոր չէ. `workbook_values_without_armenian` ստուգումը դրանք հաշվում է ըստ բաժինների։ Դրանց մեծ մասը պահուստների ձևանմուշի (223) ամիսներ են. 2008 և 2011 թվականների բոլոր ամիսների և 2006–2023 թվականների առանձին ամիսների համար չկա հայերեն թերթ, որը հնարավոր լինի համադրել անգլերեն տողերի հետ։ Դրամական փոխանցումների համակարգերի գրքի (251) վերջին ամիսն առայժմ հրապարակված է միայն անգլերենով։",manual,manual
 en,hy,0f5e60cb075f4293054ec6674dcaea12dad48d5221f18b130a730aee7e95b423,"## Documentation
 
 [Sources](docs/en/sources.md) · [Database](docs/en/database.md) · [Data quality](docs/en/data_quality.md) · [Translations](docs/en/translations.md) · [Maintenance](docs/en/maintenance.md) · [Inventory](docs/en/inventory.md) · [Data dictionary](docs/data_dictionary.md)
@@ -1190,6 +1229,13 @@ lms server start
 lms load translategemma-12b-it --ttl 7200
 make all
 ```",translategemma-12b-it,direct
+en,hy,f3a672c6857b195dba4908d79f1c8563ab68757e7a26e221c0f5b59d209d76a3,"## Install and build
+
+The project uses Python 3.12: `make install` creates `.venv` with `uv` (`uv venv --python 3.12`) and falls back to `python3 -m venv` without `uv`; the package itself supports Python 3.10+. The two legacy DOC files also require `antiword` on `PATH`; DOCX and all other formats use project Python dependencies. Translation uses only **`translategemma-12b-it`** through LM Studio's OpenAI-compatible API at `http://127.0.0.1:1234`; no external translation service is called.
+
+","## Տեղադրում և կառուցում
+
+Նախագիծն օգտագործում է Python 3.12. `make install`-ը ստեղծում է `.venv`-ը `uv`-ի միջոցով (`uv venv --python 3.12`), իսկ առանց `uv`-ի՝ `python3 -m venv`-ով. փաթեթն ինքնին աջակցում է Python 3.10+։ Երկու հնացած DOC ֆայլերի համար անհրաժեշտ է նաև `antiword`-ը `PATH`-ում. DOCX-ի և մնացած բոլոր ձևաչափերի համար բավական են նախագծի Python կախվածությունները։ Թարգմանությունը կատարվում է միայն **`translategemma-12b-it`** մոդելով՝ LM Studio-ի OpenAI-համատեղելի API-ի միջոցով `http://127.0.0.1:1234` հասցեով. արտաքին թարգմանչական ծառայություններ չեն կանչվում։",manual,manual
 en,hy,184ed4aa6196dbcb0e4424c4ca81975b97fcf0fbedfa7cfaf24e9801f366ba3c,"## Jupyter notebooks
 
 - [English examples](docs/en/examples.ipynb)
@@ -2342,6 +2388,9 @@ en,ru,e9b6dcc17c409cdf0dee866b56d1e895ea48d7c11a7530f0e965205e2d295202,"
 Generic CBA series are selected the same way. Every series has a `frequency`, a measure in `comparison_code` and a `unit_code` described in `dim_unit`:
 
 ","Серии устройств общего назначения (CBA) выбираются аналогичным образом. Каждая серия имеет параметр ""частота"", значение которого указывается в коде сравнения (`comparison_code`), а также код единицы измерения, описанный в таблице `dim_unit`.",translategemma-12b-it,direct
+en,ru,00cd098e0f2d0b73706c24e4c1a5cdeff4c3a717fcb5fb23deefb57296137a6d,"
+
+On Windows, run `make` from PowerShell, cmd or Git Bash; it also works in WSL and Linux. The Makefile selects `.venv/Scripts/python.exe` or `.venv/bin/python` automatically. Useful commands include `make qc`, `make lint`, `make test`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","В Windows запускайте `make` из PowerShell, cmd или Git Bash; он работает и в WSL и Linux. Makefile сам выбирает `.venv/Scripts/python.exe` или `.venv/bin/python`. Полезные команды: `make qc`, `make lint`, `make test`, `make notebook` и `make lab LANG=ru` (также `en` или `hy`).",manual,manual
 en,ru,6d6edb02acfdd4049d93790ae730f78ec85d7cd0117cfe50e78fe9212473ee2b,"
 
 On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","В операционной системе Windows используйте Git Bash для выполнения команд. Файл Makefile автоматически выбирает исполняемый файл `python.exe`, расположенный в каталоге `.venv/Scripts/`. Полезные команды включают `make qc`, `make lint`, `make notebook` и `make lab LANG=ru` (а также `en` или `hy`).",translategemma-12b-it,direct
@@ -2354,6 +2403,15 @@ Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observati
 en,ru,883640ec364f8f334f831181f6428da3f8d80ba8ad8a3f40c16bf820f66b4206,"
 
 Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) for joins. Trilingual labels are presentation fields. `v_latest_observation` returns the latest period per series and comparison basis; `v_observation_lineage` traces values to source URLs, files and checksums.","Используйте стабильные идентификаторы (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) для объединения данных. Многоязычные метки – это поля для отображения. Функция `v_latest_observation` возвращает последние данные для каждой серии и каждого типа сравнения; функция `v_observation_lineage` позволяет отследить значения до исходных URL-адресов, файлов и контрольных сумм.",translategemma-12b-it,direct
+en,ru,e601e6f521ff1726e10eae283dc6dfed2f8276148e2c06fedcd58a5f1296d667,"
+
+`make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` (`.venv/bin/python` on Linux) to refresh the website snapshot.
+
+A complete rebuild without network access is:
+
+","`make all` выполняет рекурсивный обход каталога сайта, загрузку, интеграцию, первичную сборку, перевод недостающих текстов, окончательную сборку, локализацию документации, выполнение тетрадок и экспорт проверенных снимков. `make catalog` продолжает работу с архивных страниц; чтобы обновить снимок сайта, используйте `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` (`.venv/bin/python` в Linux).
+
+Полная пересборка без доступа к сети:",manual,manual
 en,ru,f69de583659d6b6ba5160284be6b2fd1a4c424344630546a69551df3ff59de49,"
 
 `make all` performs recursive catalogue discovery, downloads, integration, an initial build, missing translations, the final build, documentation localization, notebook execution and verified snapshot export. `make catalog` resumes from archived pages; use `PYTHONPATH=src .venv/Scripts/python.exe -m arm_cba_stats catalog --refresh` to refresh the website snapshot.
@@ -3132,6 +3190,33 @@ en,ru,a40987a17c558d8f6418f648896592b3acfdbad70e89cccaa6e79101783bf6b2,"## Deliv
 - `docs/en/`, `docs/hy/`, `docs/ru/` – локализованная документация и запущенные Jupyter-блокноты:
 
 учебники.",translategemma-12b-it,en_hy_ru
+en,ru,16784a48a73e29747850f6c95a8c01817e308ba75956d028a39fad6a459f4d3f,"## Differences between language versions
+
+CBA publishes most tables in English and Armenian, and the build keeps both versions: the English one is canonical unless only the Armenian one covers a period, and every value of the other version stays in `observation_source` with `value_difference` = other value − canonical value. `v_language_difference` lists the values on which the two versions disagree, and the `cross_language_value_mismatch` check counts them by section. These are differences between the published workbooks, not parsing errors, and neither version is known to be right. In the current snapshot:
+
+- card transactions (235): in the second and third quarters of 2025 the Armenian sheets give other non-cash transactions of Armenian cards at ATMs abroad 40–60 times larger than the English sheets and move amounts between payments for goods and services and other non-cash transactions; in the fourth quarter the versions disagree on virtual POS transactions abroad;
+- investment companies (72): in February 2017, December 2019, May 2022 and May 2023 the Armenian sheet gives other balance-sheet values (assets, liabilities, capital, repo agreements or retained profit), up to 90% apart;
+- SME loans (110): in July 2025 the Armenian sheets give other loan volumes by maturity, currency, sector and size, up to 64% apart for one sector;
+- bank loan portfolio (116): the interest rates of May 2026 differ by up to 1.6 percentage points;
+- financial market rates (221): five rates of December 2013, November 2014 and June 2024 differ by up to 3%;
+- money transfers by country (194): the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in 2014;
+- reserve template (223): in November 2007 the English sheet repeats the October currency composition;
+- pension system (213): the net asset value per share of April 2025 differs by 0.4%.
+
+Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English.","## Различия языковых версий
+
+ЦБА публикует большинство таблиц на английском и армянском, и сборка сохраняет обе версии: канонической считается английская, если только период не покрывает одна армянская, а каждое значение другой версии остаётся в `observation_source` с `value_difference` = значение другой версии − каноническое значение. `v_language_difference` перечисляет значения, по которым версии расходятся, а проверка `cross_language_value_mismatch` считает их по разделам. Это различия опубликованных книг, а не ошибки разбора, и какая версия верна, неизвестно. В текущем снимке:
+
+- операции по картам (235): во втором и третьем кварталах 2025 года армянские листы дают прочие безналичные операции армянских карт в банкоматах за рубежом в 40–60 раз больше, чем английские, и переносят суммы между оплатой товаров и услуг и прочими безналичными операциями; в четвёртом квартале версии расходятся в операциях через виртуальные POS-терминалы за рубежом;
+- инвестиционные компании (72): в феврале 2017, декабре 2019, мае 2022 и мае 2023 года армянский лист даёт другие значения баланса (активы, обязательства, капитал, соглашения РЕПО или нераспределённая прибыль), расходящиеся до 90%;
+- кредиты МСП (110): за июль 2025 года армянские листы дают другие объёмы кредитов по срокам, валютам, отраслям и размерам предприятий, по одной отрасли расхождение достигает 64%;
+- кредитный портфель банков (116): процентные ставки за май 2026 года расходятся до 1,6 процентного пункта;
+- ставки финансового рынка (221): пять ставок за декабрь 2013, ноябрь 2014 и июнь 2024 года расходятся до 3%;
+- денежные переводы по странам (194): армянский годовой лист за 2014 год иначе распределяет 5,25 млн драмов между Ливаном и другими странами;
+- шаблон резервов (223): в ноябре 2007 года английский лист повторяет валютную структуру октября;
+- пенсионная система (213): стоимость чистых активов на пай за апрель 2025 года расходится на 0,4%.
+
+Значения без армянской пары так проверить нельзя; проверка `workbook_values_without_armenian` считает их по разделам. Большинство из них — месяцы шаблона резервов (223): за весь 2008 и 2011 год и за отдельные месяцы 2006–2023 годов нет армянского листа, который можно сопоставить с английскими строками. Последний месяц книги систем денежных переводов (251) пока опубликован только на английском.",manual,manual
 en,ru,0f5e60cb075f4293054ec6674dcaea12dad48d5221f18b130a730aee7e95b423,"## Documentation
 
 [Sources](docs/en/sources.md) · [Database](docs/en/database.md) · [Data quality](docs/en/data_quality.md) · [Translations](docs/en/translations.md) · [Maintenance](docs/en/maintenance.md) · [Inventory](docs/en/inventory.md) · [Data dictionary](docs/data_dictionary.md)
@@ -3403,6 +3488,13 @@ lms server start
 lms load translategemma-12b-it --ttl 7200
 make all
 ```",translategemma-12b-it,direct
+en,ru,f3a672c6857b195dba4908d79f1c8563ab68757e7a26e221c0f5b59d209d76a3,"## Install and build
+
+The project uses Python 3.12: `make install` creates `.venv` with `uv` (`uv venv --python 3.12`) and falls back to `python3 -m venv` without `uv`; the package itself supports Python 3.10+. The two legacy DOC files also require `antiword` on `PATH`; DOCX and all other formats use project Python dependencies. Translation uses only **`translategemma-12b-it`** through LM Studio's OpenAI-compatible API at `http://127.0.0.1:1234`; no external translation service is called.
+
+","## Установка и сборка
+
+Проект использует Python 3.12: `make install` создаёт `.venv` с помощью `uv` (`uv venv --python 3.12`), а без `uv` — с помощью `python3 -m venv`; сам пакет поддерживает Python 3.10+. Для двух устаревших файлов DOC также нужна утилита `antiword` в `PATH`; для DOCX и всех остальных форматов достаточно зависимостей Python из проекта. Перевод выполняется только моделью **`translategemma-12b-it`** через OpenAI-совместимый API LM Studio по адресу `http://127.0.0.1:1234`; внешние сервисы перевода не вызываются.",manual,manual
 en,ru,184ed4aa6196dbcb0e4424c4ca81975b97fcf0fbedfa7cfaf24e9801f366ba3c,"## Jupyter notebooks
 
 - [English examples](docs/en/examples.ipynb)

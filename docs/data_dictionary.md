@@ -456,6 +456,28 @@ Type: `VIEW`. How far every catalogued file is processed. coverage: normalized (
 | normalized_into | VARCHAR | True | — |
 | coverage | VARCHAR | True | — |
 
+## `main.v_language_difference`
+
+Type: `VIEW`. Values on which the English and Armenian versions of a source disagree: value is the canonical (usually English) value, other_value the value of the other language version and value_difference = other_value - value. Statistical overview revisions between editions are excluded; see docs/en/data_quality.md, Differences between language versions.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| dataset_id | VARCHAR | True | — |
+| table_key | VARCHAR | True | — |
+| series_id | VARCHAR | True | — |
+| label_en | VARCHAR | True | — |
+| unit_code | VARCHAR | True | — |
+| observation_id | VARCHAR | True | — |
+| period_date | DATE | True | — |
+| period_label | VARCHAR | True | — |
+| value | DOUBLE | True | — |
+| other_lang | VARCHAR | True | — |
+| other_value | DOUBLE | True | — |
+| value_difference | DOUBLE | True | — |
+| relative_difference | DOUBLE | True | — |
+| other_file_id | VARCHAR | True | — |
+| other_source_section | VARCHAR | True | — |
+
 ## `main.v_latest_observation`
 
 Type: `VIEW`. Latest period for every logical series and comparison basis; endpoints may differ by series. value_status shows whether the latest value is an edge zero or implausible.
