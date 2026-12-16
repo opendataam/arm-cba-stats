@@ -109,6 +109,41 @@ def repair_latin(text: str | None) -> str | None:
                   if re.search(r"[A-Za-z]", match.group(0)) else match.group(0), text)
 
 
+# Cyrillic letters that look like Latin ones. CBA typed some English labels with them: a Latin word with a Cyrillic
+# letter ("Тransportations") means the Latin letter it looks like, and a word typed wholly in such letters is a
+# Russian abbreviation ("РА" for the Republic of Armenia, "АТМ"), which is transliterated ("RA", "ATM").
+CYRILLIC_LOOKALIKES = str.maketrans({
+    "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X",
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x",
+})
+CYRILLIC_TRANSLITERATION = str.maketrans({
+    "А": "A", "В": "V", "Е": "E", "К": "K", "М": "M", "Н": "N", "О": "O", "Р": "R", "С": "S", "Т": "T", "Х": "Kh",
+    "а": "a", "е": "e", "о": "o", "р": "r", "с": "s", "у": "u", "х": "kh",
+})
+
+
+def repair_english(text: str | None) -> str | None:
+    """repair_latin for English labels, also replacing Cyrillic letters that look like Latin ones.
+
+    A word is repaired only when every letter in it is Latin or such a Cyrillic letter, and only in a text with
+    Latin words, so Russian words and Russian text are left unchanged. normalize() keeps only the Armenian repair,
+    so series identifiers do not change.
+    """
+    text = repair_latin(text)
+    if text is None or not re.search(r"[A-Za-z]", text):
+        return text
+
+    def word(match: re.Match) -> str:
+        letters = [char for char in match.group(0) if char.isalpha()]
+        cyrillic = [char for char in letters if ord(char) in CYRILLIC_LOOKALIKES]
+        if not cyrillic or not all(ord(char) in CYRILLIC_LOOKALIKES or char.isascii() for char in letters):
+            return match.group(0)
+        mapping = CYRILLIC_TRANSLITERATION if len(cyrillic) == len(letters) else CYRILLIC_LOOKALIKES
+        return match.group(0).translate(mapping)
+
+    return re.sub(r"\S+", word, text)
+
+
 def normalize(text: str | None) -> str:
     """Casefolded, whitespace-normalized text; Armenian homoglyphs are repaired only inside Latin words."""
     return repair_latin(clean_text(text) or "").casefold()

@@ -13,6 +13,7 @@ from arm_cba_stats.series_meta import (
     implausible_status,
     normalize,
     parse_unit,
+    repair_english,
     repair_latin,
     series_id,
     table_semantics,
@@ -36,6 +37,20 @@ def test_display_labels_keep_case_and_armenian_words():
     assert repair_latin("օ/w: accrսed interest mlո, AMD") == "o/w: accrued interest mln, AMD"
     assert repair_latin("Total Assets thօսsand, ՀՀ դրամ") == "Total Assets thousand, ՀՀ դրամ"
     assert repair_latin(None) is None
+
+
+def test_english_labels_replace_cyrillic_lookalikes_but_keep_russian_words():
+    # Russian abbreviations typed in English labels are transliterated, look-alikes in Latin words replaced.
+    assert repair_english("РА Payment card infrastructure / АТМ / Yerevan") == "RA Payment card infrastructure / ATM / Yerevan"
+    assert repair_english("Тransportations and warehouse economy") == "Transportations and warehouse economy"
+    assert repair_english("Тousand drams, thօսsand") == "Tousand drams, thousand"
+    # Russian words, a Russian text and Armenian words stay as they are.
+    assert repair_english("Total, Ереван") == "Total, Ереван"
+    assert repair_english("Всего активов") == "Всего активов"
+    assert repair_english("ՀՀ դրամ АТМ") == "ՀՀ դրամ АТМ"
+    assert repair_english(None) is None
+    # Series identifiers keep the published text.
+    assert normalize("АТМ") == "атм"
 
 
 @pytest.mark.parametrize("label,measure,expected", [

@@ -16,7 +16,7 @@ from .markets import parse_markets
 from .parser import SourceParser
 from .pdf import read_pdf, significant_units
 from .repo import parse_repo
-from .series_meta import apply_scale_breaks, flag_implausible, load_scale_breaks, repair_latin, unit_records
+from .series_meta import apply_scale_breaks, flag_implausible, load_scale_breaks, repair_english, unit_records
 from .translations import translation_map
 from .utils import contains_armenian, read_json, sha256_file, stable_id
 from .workbook_series import parse_workbooks
@@ -327,10 +327,10 @@ def build() -> None:
         units = {unit["unit_code"]: unit for unit in unit_records()}
         log.info("Implausible values flagged: %s", flag_implausible(parser.series, parser.observations, units))
         for record in parser.series:
-            record["label_en"] = repair_latin(record.get("label_en"))
-            record["table_label_en"] = repair_latin(record.get("table_label_en"))
+            record["label_en"] = repair_english(record.get("label_en"))
+            record["table_label_en"] = repair_english(record.get("table_label_en"))
         for text in parser.texts.values():
-            text["en_official"] = repair_latin(text.get("en_official"))
+            text["en_official"] = repair_english(text.get("en_official"))
         hierarchy, breakdowns = infer_hierarchy(parser.series, parser.observations, units)
         for record in parser.series:
             record.update(hierarchy[record["series_id"]])
@@ -345,7 +345,7 @@ def build() -> None:
         for text in parser.texts.values():
             memory = translations.get(text["hy"], {})
             translation_records.append({
-                "text_id": text["text_id"], "hy": text["hy"], "en": repair_latin(memory.get("en") or text.get("en_official")),
+                "text_id": text["text_id"], "hy": text["hy"], "en": repair_english(memory.get("en") or text.get("en_official")),
                 "ru": memory.get("ru"), "en_official": text.get("en_official"),
                 "method": memory.get("method") or ("official_cba_en" if text.get("en_official") else None),
                 "model": memory.get("model"), "prompt_version": memory.get("prompt_version"),
