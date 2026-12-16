@@ -252,7 +252,7 @@ Type: `BASE TABLE`. Canonical numeric observations from generic English JSON exp
 | period_month | INTEGER | True | Calendar month for daily, monthly and irregular series; NULL for quarterly and annual series. |
 | period_quarter | INTEGER | True | Calendar quarter; NULL for annual series. |
 | value | DOUBLE | False | — |
-| value_status | VARCHAR | False | reported, or a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator's compiled range; treat edge zeros as missing unless a true zero is known. |
+| value_status | VARCHAR | False | reported; a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator's compiled range; treat edge zeros as missing unless a true zero is known. implausible_zero is a zero exchange rate or index level (a month without deals) and implausible_spike an isolated value of a rate, share, exchange rate or index far outside the series range and its neighbours (series_meta.implausible_status); the published value is kept, treat both as missing. |
 | scale_factor | DOUBLE | False | value * scale_factor is expressed in dim_series.unit_code. 1 except where data/metadata/scale_breaks.csv documents that CBA published some periods at another scale (for example million instead of thousand AMD). |
 
 ## `main.observation_source`
@@ -458,7 +458,7 @@ Type: `VIEW`. How far every catalogued file is processed. coverage: normalized (
 
 ## `main.v_latest_observation`
 
-Type: `VIEW`. Latest period for every logical series and comparison basis; endpoints may differ by series. value_status shows whether the latest value is an edge zero.
+Type: `VIEW`. Latest period for every logical series and comparison basis; endpoints may differ by series. value_status shows whether the latest value is an edge zero or implausible.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|

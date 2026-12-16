@@ -7,6 +7,11 @@ data/*.duckdb
 data/*.duckdb.wal
 data/*.building.duckdb
 data/release/
+# Snapshots written by make snapshot: build outputs published as release files, not kept in git
+data/parquet/
+data/parquet.building/
+data/*.duckdb.zst
+data/*.zst.tmp
 .pytest_cache/
 data/logs/
 

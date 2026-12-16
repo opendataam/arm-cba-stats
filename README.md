@@ -4,7 +4,7 @@
 
 A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
 
-The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **793,683 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **23,279 significant Armenian source strings**.
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **812,853 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **24,023 significant Armenian source strings**.
 
 ## Deliverables
 
@@ -12,7 +12,7 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 - `data/raw/pages/` and `data/raw/files/` — archived HTML and original source files;
 - `data/catalog/` — recursive page/file manifests, checksums, download and extraction diagnostics;
 - `data/translations/` — persistent local TranslateGemma memory and optional terminology overrides;
-- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots;
+- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots written by `make snapshot`, with the checksum of the database they were taken from in `data/parquet/manifest.json`; they are build outputs, not kept in git, and are published as release files;
 - `vendor/arm-cba-pricemon/` and `vendor/arm-cba-propmon/` — integrated source code, raw data and specialist databases;
 - `docs/en/`, `docs/hy/`, `docs/ru/` — localized documentation and executed Jupyter notebooks.
 
@@ -102,7 +102,7 @@ Each notebook contains read-only SQL, practical examples across the monetary, fi
 - Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
 - Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`. Complete JSON exports supply most normalized generic series; in addition, the workbook tables declared in `src/arm_cba_stats/workbook_series.py` (exchange rates, interest rates, GDP, money transfers, loans by sector and inflation expectations) are normalized with the same fields and `dim_series.source_kind = 'workbook'`, and 32 tables of the Armenian-only monthly Statistical overview (section 261) are merged over its editions by `bulletin.py` with `source_kind = 'bulletin'`. Other workbooks are not coerced into a time-series model.
 - `period_date` and `observation_date` are period end dates as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025). `period_month` is empty for quarterly and annual series, and `period_quarter` is empty for annual series. The original `period_label` is always retained.
-- CBA exports write 0 both for true zeros and for periods outside an indicator's compiled range. Zero runs at the start or end of a series and all-zero series are flagged in `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); treat them as missing unless a true zero is known.
+- CBA exports write 0 both for true zeros and for periods outside an indicator's compiled range. Zero runs at the start or end of a series and all-zero series are flagged in `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); treat them as missing unless a true zero is known. Zero exchange rates or index levels (`implausible_zero`) and isolated spikes of rates, shares, exchange rates and indices (`implausible_spike`) keep their published value but are flagged as well; treat them as missing too.
 - Some portal sections serve a byte-identical export of another section (273 and 275, 51 and 245). Such data is normalized once, under the lower section number, and `dim_dataset.duplicate_of` links the other section to it.
 - Price indices around 100 are not percentage changes; specialist price views provide derived changes. Property calculation modes and units must not be mixed.
 - Only documents linked from the recursively discovered statistics portal at collection time are included. Broken links and parser failures remain visible in `meta_file` and `meta_extraction`.
