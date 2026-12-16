@@ -49,7 +49,7 @@
 | cba_75 | 75 | Mandatory pension funds main indicators | Պարտադիր կենսաթոշակային ֆոնդերի հիմնական ցուցանիշներ | Основные показатели обязательных пенсионных фондов | 1143 | 2019-01-31 | 2026-10-31 |
 | cba_100 | 100 | Analytical Accounts of the CBA | ՀՀ Կենտրոնական բանկի ամփոփ ցուցանիշներ | Аналитические счета ЦБА | 4144 | 1995-01-31 | 2026-10-31 |
 | cba_101 | 101 | Analytical Accounts of Depository Corporations of RA | ՀՀ ավանդային կազմակերպությունների ամփոփ ցուցանիշներ | Аналитические счета депозитных организаций РА | 3432 | 2003-01-31 | 2026-10-31 |
-| cba_102 | 102 | International reserves | Միջազգային պահուստներ | Международные резервы | 0 | — | — |
+| cba_102 | 102 | International reserves | Միջազգային պահուստներ | Международные резервы | 2129 | 2011-12-31 | 2026-09-30 |
 | cba_103 | 103 | Inflation expectations surveys | Գնաճային սպասումների հարցումներ | Обследования инфляционных ожиданий | 756 | 2011-03-31 | 2026-09-30 |
 | cba_105 | 105 | Credit terms surveys | Վարկային պայմանների հարցումներ | Обследования условий кредитования | 0 | — | — |
 | cba_108 | 108 | Banking System Assets/GDP/Credits/GDP | Բանկային համակարգի ակտիվներ/ՀՆԱ/Վարկեր/ՀՆԱ | Активы банковской системы / ВВП, кредиты / ВВП | 52 | 2000-12-31 | 2025-12-31 |
@@ -117,7 +117,7 @@
 | cba_217 | 217 | Financial Market Interest Rates | Ֆինանսական շուկայի տոկոսադրույքներ | Процентные ставки финансового рынка | 0 | — | — |
 | cba_219 | 219 | Interest rates of the CBA operations in financial markets | Ֆինանսական շուկայում ՀՀ ԿԲ գործառնությունների տոկոսադրույքներ | Процентные ставки по операциям ЦБА на финансовом рынке | 438 | 2004-03-08 | 2026-11-03 |
 | cba_221 | 221 | Financial market interest rates (monthly) | Ֆինանսական շուկայի տոկոսադրույքները (ամսական) | Процентные ставки финансового рынка (ежемесячно) | 63282 | 2000-01-31 | 2026-10-31 |
-| cba_223 | 223 | International reserves and foreign currency liquidity data | Միջազգային պահուստների և արտարժույթային իրացվելիության ստանդարտ աղյուսակ | Стандартная таблица международных резервов и ликвидности в иностранной валюте | 0 | — | — |
+| cba_223 | 223 | International reserves and foreign currency liquidity data | Միջազգային պահուստների և արտարժույթային իրացվելիության ստանդարտ աղյուսակ | Стандартная таблица международных резервов и ликвидности в иностранной валюте | 16845 | 2003-09-30 | 2026-10-31 |
 | cba_225 | 225 | Real Sector | Իրական հատված | Реальный сектор | 0 | — | — |
 | cba_227 | 227 | Average and end of period exchange rates of several foreign currencies against AMD | Դրամի նկատմամբ որոշ արժույթների միջին և ժամանակահատվածի վերջի դրությամբ փոխարժեքներ | Средние курсы и курсы на конец периода некоторых иностранных валют к драму | 5792 | 1999-01-31 | 2026-11-30 |
 | cba_229 | 229 | Real and nominal effective exchange rates | Իրական և անվանական արդյունավետ փոխարժեքները | Реальный и номинальный эффективные обменные курсы | 604 | 2009-01-31 | 2026-10-31 |
@@ -652,15 +652,15 @@
 |---|---|---|
 | bulletin_revisions | OK | 721 of 9626 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source |
 | bulletin_scale_conflicts | OK | 0 Statistical overview edition values differ from the chosen value by about 1000 times (an undeclared change of scale between editions; declare it in bulletin.py) |
-| cross_language_value_mismatch | WARN | 103 values differing by more than 1e-9 of their magnitude (at least 1e-9) |
+| cross_language_value_mismatch | WARN | 106 values differing by more than 1e-9 of their magnitude (at least 1e-9) |
 | duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
-| edge_zero_observations | WARN | 27871 leading zeros, 26189 trailing zeros and 38140 values of all-zero series flagged in observation.value_status |
+| edge_zero_observations | WARN | 28016 leading zeros, 26767 trailing zeros and 39497 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 797654 canonical observations |
-| generic_series | OK | 9475 series in 64 datasets |
+| generic_observations | OK | 816628 canonical observations |
+| generic_series | OK | 9599 series in 66 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
-| generic_series_units | OK | 0 generic series without unit and scale; 6402 from source labels, 2839 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
+| generic_series_units | OK | 0 generic series without unit and scale; 6526 from source labels, 2839 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
 | implausible_operation_rates | WARN | 2 market and REPO operations with a negative rate, a rate above 50% or a weighted average outside the minimum and maximum (government_bonds EUR) |
 | implausible_values | WARN | 31 isolated spikes in 23 series (cba_117, cba_148, cba_221) and 322 zero exchange rates or index levels flagged in observation.value_status; the published value is kept |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
@@ -672,9 +672,9 @@
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
 | repo_operations | OK | 9683 REPO operation records on 411 days; 9683 matched to the Armenian workbook, 0 with rate differences |
 | scale_adjusted_observations | WARN | 2402 observations in 45 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
-| series_hierarchy | WARN | 1020 verified breakdowns of 1003 aggregates place 4817 series under a parent; 81 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
+| series_hierarchy | WARN | 1042 verified breakdowns of 1024 aggregates place 4887 series under a parent; 91 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
 | series_label_collisions | WARN | 32 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
-| source_cell_lineage | OK | 1617731 generic value-level source links |
+| source_cell_lineage | OK | 1655109 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
@@ -682,7 +682,7 @@
 | unexplained_scale_breaks | OK | 0 series with a stable level shift of about 1000 times; document real scale breaks in data/metadata/scale_breaks.csv |
 | unified_observation_keys | OK | 0 duplicate (origin, series, comparison, date) keys in v_observation |
 | unknown_unit_codes | OK | 0 unit codes used in v_observation but missing from dim_unit |
-| unnormalized_workbooks | WARN | 74 downloaded workbooks in 17 sections are kept only as raw cells, not normalized (sections 32, 36, 44, 102, 105, 110, 111, 134, 137, 215, 223, 255, 279, 294, 296, 301, 306); see v_file_coverage |
+| unnormalized_workbooks | WARN | 23 downloaded workbooks in 14 sections are kept only as raw cells, not normalized (sections 32, 44, 105, 110, 111, 134, 137, 215, 255, 279, 294, 296, 301, 306); see v_file_coverage |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
-| workbook_tables | OK | 126 of 126 declared workbook tables normalized into 6210 series; 6210 matched to Armenian workbooks |
+| workbook_tables | OK | 129 of 129 declared workbook tables normalized into 6334 series; 6334 matched to Armenian workbooks |
