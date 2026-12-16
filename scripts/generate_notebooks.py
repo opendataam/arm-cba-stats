@@ -26,7 +26,7 @@ Counts show the number of stored observations, not necessarily the number of eco
 Use translated labels for discovery, but stable `dataset_id` and `series_id` fields for joins and programmatic filters. Null translations indicate a pending or non-Armenian source label and are visible rather than fabricated."""),
     ("price_history", """## 5. Long-run consumer inflation
 
-The specialist price table stores index values around 100. For year-over-year CPI, `value - 100` is the percentage change. Early high-inflation observations are retained without smoothing; the chart starts in 2000 to keep recent patterns readable."""),
+The specialist price table stores index values around 100. For year-over-year CPI, `value - 100` is the percentage change. Early high-inflation observations are retained without smoothing; the chart starts in 2000 to keep recent patterns readable. The second chart shows the CBA quarterly household survey (section 103): shares of respondents by expected change of the general price level over the next 12 months."""),
     ("price_groups", """## 6. Latest inflation across COICOP divisions
 
 The 12 consumer-basket divisions are compared on the same year-over-year basis. Latest dates can differ by series, so the query retains each series' actual latest observation date."""),
@@ -197,7 +197,17 @@ show('''
       AND observation_date >= DATE '2000-01-01' ORDER BY observation_date
 ''')
 ax = frame.plot(x='observation_date', y='change_pct', legend=False)
-ax.set_title(T['price_history']); plt.show(); plt.close('all')""",
+ax.set_title(T['price_history']); plt.show(); plt.close('all')
+frame = q('''
+    SELECT o.period_date, split_part(s.label_{lang}, ' / ', 2) AS answer, o.value
+    FROM observation o JOIN dim_series s USING (series_id)
+    WHERE s.table_key = 'inflation_expectations/households' AND s.label_en LIKE 'Table 1.2%'
+    ORDER BY s.row_index, o.period_date
+'''.format(lang=LANG))
+shares = frame.pivot(index='period_date', columns='answer', values='value')[list(frame['answer'].unique())]
+ax = shares.plot.area(stacked=True, linewidth=0)
+ax.set_xlabel(''); ax.set_ylabel('%'); ax.legend(fontsize=8, loc='upper left', bbox_to_anchor=(1, 1))
+ax.set_title(T['inflation_expectations']); plt.show(); plt.close('all')""",
     "price_groups": """frame = q('''
     WITH ranked AS (
         SELECT p.*, i.label_{lang} AS label,
@@ -361,6 +371,7 @@ con.close()""",
 
 CHART_TITLES = {
     "price_history": "CPI, year-over-year change (%)",
+    "inflation_expectations": "Households' expected price change over the next 12 months (% of respondents)",
     "property_index": "Residential property price index, 2018=100",
     "monetary": "Monetary aggregates",
     "analytical": "Analytical accounts of the CBA, monthly",

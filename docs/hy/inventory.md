@@ -50,7 +50,7 @@
 | cba_100 | 100 | Analytical Accounts of the CBA | ՀՀ Կենտրոնական բանկի ամփոփ ցուցանիշներ | Основные показатели Центрального банка Республики Армения | 4144 | 1995-01-31 | 2026-10-31 |
 | cba_101 | 101 | Analytical Accounts of Depository Corporations of RA | ՀՀ ավանդային կազմակերպությունների ամփոփ ցուցանիշներ | Основные показатели кредитных организаций Республики Армения | 3432 | 2003-01-31 | 2026-10-31 |
 | cba_102 | 102 | International reserves | Միջազգային պահուստներ | Международные резервы | 0 | — | — |
-| cba_103 | 103 | Inflation expectations surveys | Գնաճային սպասումների հարցումներ | Опросы ожиданий инфляции | 0 | — | — |
+| cba_103 | 103 | Inflation expectations surveys | Գնաճային սպասումների հարցումներ | Опросы ожиданий инфляции | 756 | 2011-03-31 | 2026-09-30 |
 | cba_105 | 105 | Credit terms surveys | Վարկային պայմանների հարցումներ | Опросы условий кредитования | 0 | — | — |
 | cba_108 | 108 | Banking System Assets/GDP/Credits/GDP | Բանկային համակարգի ակտիվներ/ՀՆԱ/Վարկեր/ՀՆԱ | Активы/собственный капитал/кредиты/собственный капитал банковской системы | 52 | 2000-12-31 | 2025-12-31 |
 | cba_110 | 110 | SME loans granted to RA residents | ՀՀ ռեզիդենտներին տրված ՓՄՁ վարկերը | Кредиты малым и средним предприятиям, выданные резидентам Республики Армения | 0 | — | — |
@@ -655,10 +655,10 @@
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
 | edge_zero_observations | WARN | 27466 leading zeros, 25983 trailing zeros and 37182 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 748957 canonical observations |
-| generic_series | OK | 7526 series in 50 datasets |
+| generic_observations | OK | 749713 canonical observations |
+| generic_series | OK | 7538 series in 51 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
-| generic_series_units | OK | 0 generic series without unit and scale; 4462 from source labels, 2830 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
+| generic_series_units | OK | 0 generic series without unit and scale; 4474 from source labels, 2830 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
 | integrated_project_qc | OK | 2 vendored source databases verified with no ERROR quality checks |
 | integrated_property_observations | OK | 1940 observations imported from arm-cba-propmon |
@@ -668,7 +668,7 @@
 | repo_operations | OK | 9683 REPO operation records on 411 days; 9683 matched to the Armenian workbook, 0 with rate differences |
 | scale_adjusted_observations | WARN | 948 observations in 9 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv) |
 | series_label_collisions | WARN | 30 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
-| source_cell_lineage | OK | 1497751 generic value-level source links |
+| source_cell_lineage | OK | 1499263 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
@@ -678,4 +678,4 @@
 | unknown_unit_codes | OK | 0 unit codes used in v_observation but missing from dim_unit |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
-| workbook_tables | OK | 63 of 63 declared workbook tables normalized into 4261 series; 4261 matched to Armenian workbooks |
+| workbook_tables | OK | 64 of 64 declared workbook tables normalized into 4273 series; 4273 matched to Armenian workbooks |

@@ -180,6 +180,19 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 Վերարտադրելի տվյալների հավաքիչ և եռալեզու [DuckDB](https://duckdb.org/) տվյալների բազա Հայաստանի Կենտրոնական բանկի [վիճակագրական պորտալի](https://www.cba.am/en/statistics) համար։ Նախագիծը ռեկուրսիվ կերպով արխիվացնում է պորտալի անգլերեն և հայերեն տարբերակները, ամբողջական արտահանումները փոխարկում է նորմալացված դիտարկումների, պահպանում է կապակցված XLS/XLSX/PDF ֆայլերի բովանդակությունը և ինտեգրում է արդեն գոյություն ունեցող `arm-cba-pricemon` և `arm-cba-propmon` նախագծերը։ Ծագման և վերարտադրելիության մոտեցումը հետևում է `arm-tax-stats`-ին։
 
 Ընթացիկ պատկերը պարունակում է **352 HTML էջ**, **467 հաջողությամբ ներբեռնված ֆայլ** (256 ամբողջական արտահանում և 211 կապակցված փաստաթուղթ), **764,156 վերլուծական դիտարկում**, **2,282,448 պահպանված Excel բջիջ** և **2,468 դուրս բերված PDF էջ**։ Թարգմանության գործընթացն ընդգրկում է **22,014 նշանակալի հայերեն աղբյուրային տող**։",manual,manual
+en,hy,45c1a3b7319c2eeaf8ba4de69f228a5f6f8602601ca9ea44838942c6a581e884,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **764,912 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **22,027 significant Armenian source strings**.","# Հայաստանի Կենտրոնական բանկի վիճակագրությունը DuckDB-ում
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+Վերարտադրելի տվյալների հավաքիչ և եռալեզու [DuckDB](https://duckdb.org/) տվյալների բազա Հայաստանի Կենտրոնական բանկի [վիճակագրական պորտալի](https://www.cba.am/en/statistics) համար։ Նախագիծը ռեկուրսիվ կերպով արխիվացնում է պորտալի անգլերեն և հայերեն տարբերակները, ամբողջական արտահանումները փոխարկում է նորմալացված դիտարկումների, պահպանում է կապակցված XLS/XLSX/PDF ֆայլերի բովանդակությունը և ինտեգրում է արդեն գոյություն ունեցող `arm-cba-pricemon` և `arm-cba-propmon` նախագծերը։ Ծագման և վերարտադրելիության մոտեցումը հետևում է `arm-tax-stats`-ին։
+
+Ընթացիկ պատկերը պարունակում է **352 HTML էջ**, **467 հաջողությամբ ներբեռնված ֆայլ** (256 ամբողջական արտահանում և 211 կապակցված փաստաթուղթ), **764,912 վերլուծական դիտարկում**, **2,282,448 պահպանված Excel բջիջ** և **2,468 դուրս բերված PDF էջ**։ Թարգմանության գործընթացն ընդգրկում է **22,027 նշանակալի հայերեն աղբյուրային տող**։",manual,manual
 en,hy,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
 
 This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
@@ -677,6 +690,11 @@ en,hy,18497f827247592f519cd59027d9aa5a1bd9f8ca3de54bf20d68d1c0af0b789b,"## 5. Lo
 The specialist price table stores index values around 100. For year-over-year CPI, `value - 100` is the percentage change. Early high-inflation observations are retained without smoothing; the chart starts in 2000 to keep recent patterns readable.","## 5. Մարտահրավերների լուծումը երկարաժամկետ սպառողական գնագոյացության տեսանկյունից
 
 Արդյունահանման մասնագետի գինների աղյուսակը պահում է ցուցանիշների արժեքները մոտավորապես 100-ի շուրջ։ տարեկան CPI-ի համար `value - 100` արժեքը տոկոսային փոփոխությունն է։ Առաջին, բարձր գնագոյացության դեպքերը պահպանվում են առանց մաքրման. գրաֆիկը սկսվում է 2000 թվականից, որպեսզի վերջին շրջանի միտվածները հասկանալու համար։",translategemma-12b-it,direct_retry
+en,hy,854a6c39ffd8d29e94e1855a0f27683b3d4dadacf6036996665c9c97585c567a,"## 5. Long-run consumer inflation
+
+The specialist price table stores index values around 100. For year-over-year CPI, `value - 100` is the percentage change. Early high-inflation observations are retained without smoothing; the chart starts in 2000 to keep recent patterns readable. The second chart shows the CBA quarterly household survey (section 103): shares of respondents by expected change of the general price level over the next 12 months.","## 5. Երկարաժամկետ սպառողական գնաճ
+
+Գների մասնագիտացված աղյուսակը պահում է 100-ի շուրջ ինդեքսային արժեքներ։ Տարեկան կտրվածքով ՍԳԻ-ի համար `value - 100`-ը տոկոսային փոփոխությունն է։ Բարձր գնաճի վաղ դիտարկումները պահպանված են առանց հարթեցման. գրաֆիկը սկսվում է 2000 թվականից, որպեսզի վերջին միտումները ընթեռնելի լինեն։ Երկրորդ գրաֆիկը ցույց է տալիս ԿԲ-ի տնային տնտեսությունների եռամսյակային հարցումը (103-րդ բաժին)՝ հարցվածների բաժիններն ըստ գների ընդհանուր մակարդակի սպասվող փոփոխության առաջիկա 12 ամիսների ընթացքում։",manual,manual
 en,hy,b865eaa8358151f585b3d4a0b74193d3a70b6fd9c7642ea30546212e9f9634ca,"## 6. Latest inflation across COICOP divisions
 
 The 12 consumer-basket divisions are compared on the same year-over-year basis. Latest dates can differ by series, so the query retains each series' actual latest observation date.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլնի: Խնդրում ենք թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
@@ -1507,6 +1525,55 @@ The collection includes complete XLSX, JSON and XML exports where offered, plus 
 Երբ `PRESS_RELEASE_2025Q2.pdf` ֆայլի հետ կապը խափանվեց, նույնական հրապարակումը ձեռք է առվել պաշտոնական `old.cba.am` արխիվում; `requested_url` դաշտն պահպանում է սկզբնական վեբ-էջի հասցեն:
 
 Երկու section-108 XLSX ծառայությունները մնում են HTTP 500 սխալներ, մինչդեռ նրանց JSON և XML տվյալները ձեռք են առվում։",translategemma-12b-it,direct
+en,hy,e5d7135a49244bb27a3640bb28a9a751375f9ec79a68c6b79e0f100da345c860,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 764912 |
+| Generic | 749713 |
+| Series | 7663 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 22027 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Միջնորդային հաշվառում
+
+| Показатель | Արժեք |
+|---|---|
+| Էջեր | 352 |
+| Ֆայլեր | 467 |
+| Բեռնվելուներ | 256 |
+| Աղյուսակներ | 211 |
+| Նկատումներ | 764912 |
+| Համընդհանուր | 749713 |
+| Սերիաներ | 7663 |
+| Բջիջներ | 2282448 |
+| PDF էջեր | 2468 |
+| Word բլոկներ | 963 |
+| Անգլերեն թարգմանություններ | 22027 |
+
+Յուրաքանչյուր էջ և ֆայլ ունի կայուն նույնացուցիչ, մူտաբնական URL, հավաքագրման ժամանակ, տեղական գտնվելու վայր և SHA-256 (եթե առկա է):
+
+`meta_file_page`-ը պահպանում է յուրաքանչյուր էջը, որը կապված է մեկ փաստաթղթի հետ:
+
+`collection.json`, `files.json`, `pages.json`, `fetch_summary.json` և `integrations.json` ֆայլերը հանդիսանում են մեքենայական ընթեռնող ձևով ներկայացված տեղեկություններ:
+
+Հավաքածուն ներառում է ամբողջական XLSX, JSON և XML ձևաչափերով արտահանումներ, որոնք հասանելի են, ինչպես նաև կապված լինող հնացած XLS, XLSX, PDF, DOC և DOCX ֆայլեր:
+
+Արագույնները պահպանվում են, նույնիսկ այն դեպքում, երբ մի վերլուծիչ չի կարողանում մեկնաբանել հնացած կամ վնասված ֆայլ:
+
+Երբեք չենթարկվեք անձեռք առման գործընթացներին։
+
+Երբ `PRESS_RELEASE_2025Q2.pdf` ֆայլի հետ կապը խափանվեց, նույնական հրապարակումը ձեռք է առվել պաշտոնական `old.cba.am` արխիվում; `requested_url` դաշտն պահպանում է սկզբնական վեբ-էջի հասցեն:
+
+Երկու section-108 XLSX ծառայությունները մնում են HTTP 500 սխալներ, մինչդեռ նրանց JSON և XML տվյալները ձեռք են առվում։",translategemma-12b-it,direct
 en,hy,97eea5e7c38b2cc97c2f7a15c983299acc87ec8ce28e09efacebb656e835e4e7,"## Translations
 
 Machine translations are not human-reviewed. Official English source text takes precedence over generated English. The Armenian original remains the authoritative field for translation review.","## Թարգմանություններ
@@ -1547,6 +1614,11 @@ en,hy,32cd967329a5f890a07094622314f7ecf3b0216923e04c5ab63d6ca77d99a76f,"## Workb
 Exchange rates (section 227), interest rates (221), GDP by production and expenditure (28 and 297), historical GDP compiled under SNA 1993 by production, expenditure and income (307), money transfers of individuals by country (194, 247 and 251) and loans to residents by sector (233) have no complete JSON export. The tables declared in `workbook_series.py` are read from `raw_xlsx_cell` and stored in the same `dim_series` and `observation` tables with `source_kind = 'workbook'` and `source_file_id` pointing to the English workbook. Each declaration fixes the table layout, frequency, measure and unit, and the unit is checked against the sheet title. Armenian labels come from the Armenian workbook, whose series are matched by equal values. `observation_source.source_section` holds `sheet!cell` for both language versions, and `meta_workbook_table` records the outcome of every table.","## Excel գրքերից շարքեր
 
 Փոխարժեքների (227-րդ բաժին), տոկոսադրույքների (221), արտադրական ու օգտագործման եղանակներով ՀՆԱ-ի (28 և 297), ԱՀՀ 1993-ով կազմված պատմական ՀՆԱ-ի՝ արտադրական, օգտագործման և եկամուտների եղանակներով (307), ֆիզիկական անձանց դրամական փոխանցումների՝ ըստ երկրների (194, 247 և 251), և ռեզիդենտներին տրված վարկերի՝ ըստ ոլորտների (233), համար ամբողջական JSON արտահանում չկա։ `workbook_series.py`-ում հայտարարված աղյուսակները կարդացվում են `raw_xlsx_cell`-ից և պահվում նույն `dim_series` և `observation` աղյուսակներում՝ `source_kind = 'workbook'` արժեքով և անգլերեն գրքին հղվող `source_file_id`-ով։ Յուրաքանչյուր հայտարարություն սահմանում է աղյուսակի կառուցվածքը, հաճախականությունը, ցուցանիշը և միավորը, իսկ միավորը ստուգվում է թերթի վերնագրի հետ։ Հայերեն պիտակները վերցվում են հայերեն գրքից, որի շարքերը համադրվում են արժեքների համընկնմամբ։ `observation_source.source_section`-ը երկու լեզվական տարբերակների համար պարունակում է `sheet!cell`, իսկ `meta_workbook_table`-ը գրանցում է յուրաքանչյուր աղյուսակի մշակման արդյունքը։",manual,manual
+en,hy,cf0687f3c0ae2b9c6a8c1ce2a57b8b8fb1205e00e56efa8e649582e99aa5a6a6,"## Workbook series
+
+Exchange rates (section 227), interest rates (221), GDP by production and expenditure (28 and 297), historical GDP compiled under SNA 1993 by production, expenditure and income (307), money transfers of individuals by country (194, 247 and 251), loans to residents by sector (233) and household inflation expectations (103) have no complete JSON export. The tables declared in `workbook_series.py` are read from `raw_xlsx_cell` and stored in the same `dim_series` and `observation` tables with `source_kind = 'workbook'` and `source_file_id` pointing to the English workbook. Each declaration fixes the table layout, frequency, measure and unit, and the unit is checked against the sheet title. Armenian labels come from the Armenian workbook, whose series are matched by equal values. `observation_source.source_section` holds `sheet!cell` for both language versions, and `meta_workbook_table` records the outcome of every table.","## Excel գրքերից շարքեր
+
+Փոխարժեքների (227-րդ բաժին), տոկոսադրույքների (221), արտադրական ու օգտագործման եղանակներով ՀՆԱ-ի (28 և 297), ԱՀՀ 1993-ով կազմված պատմական ՀՆԱ-ի՝ արտադրական, օգտագործման և եկամուտների եղանակներով (307), ֆիզիկական անձանց դրամական փոխանցումների՝ ըստ երկրների (194, 247 և 251), ռեզիդենտներին տրված վարկերի՝ ըստ ոլորտների (233), և տնային տնտեսությունների գնաճային սպասումների (103) համար ամբողջական JSON արտահանում չկա։ `workbook_series.py`-ում հայտարարված աղյուսակները կարդացվում են `raw_xlsx_cell`-ից և պահվում նույն `dim_series` և `observation` աղյուսակներում՝ `source_kind = 'workbook'` արժեքով և անգլերեն գրքին հղվող `source_file_id`-ով։ Յուրաքանչյուր հայտարարություն սահմանում է աղյուսակի կառուցվածքը, հաճախականությունը, ցուցանիշը և միավորը, իսկ միավորը ստուգվում է թերթի վերնագրի հետ։ Հայերեն պիտակները վերցվում են հայերեն գրքից, որի շարքերը համադրվում են արժեքների համընկնմամբ։ `observation_source.source_section`-ը երկու լեզվական տարբերակների համար պարունակում է `sheet!cell`, իսկ `meta_workbook_table`-ը գրանցում է յուրաքանչյուր աղյուսակի մշակման արդյունքը։",manual,manual
 en,hy,a7c80147a8dfd8651c46aaa13e2ea13b87fb69cb33b6d4c857d309e2c1391a23,"## Workbook series
 
 Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. Section 299 (GDP by income approach) links the production-approach workbook, so no current income-approach series exists; historical income-approach workbooks of section 307 and the monthly volume-and-rate blocks of `14_Deposit_and_lending_rates` remain raw cells only.","## Excel գրքերից շարքեր
@@ -1611,6 +1683,7 @@ en,hy,2f343666aaa88c44430b12e6ab8a29591a069de76541125e83ff1b5acc367bf2,Format,"�
 
 Format",translategemma-12b-it,direct
 en,hy,a8b6e4adb65d7c16120f808f371f4bf9fe7b59ec527d3e37bc668e15fb8ac633,Gross external debt positions,Մաքրված արտաքին պարտքի ծավալները։,translategemma-12b-it,direct
+en,hy,3ea425bab43aa986c9276990a7d27efe8286b9777ed78ef9c74d9d0bcc86faa2,Households' expected price change over the next 12 months (% of respondents),Տնային տնտեսությունների սպասվող գների փոփոխությունը առաջիկա 12 ամիսների համար (% հարցվածների),manual,manual
 en,hy,10866be9ef1f4256f79f26d176d170bccfc2578f13b2cd73bc42defebcc75655,"Inflows through Armenian banks by sending country, latest year (million USD)","Հայկական բանկերի միջոցով ներհոսքն ըստ ուղարկող երկրների, վերջին տարի (մլն ԱՄՆ դոլար)",manual,manual
 en,hy,221b5d93b743e8f3d2397b6c72f488b75eca13f321a7e034ca5e78d4cbf926b2,International investment position,Միջազգային ներդրումների դիրքորոշում։,translategemma-12b-it,direct
 en,hy,34b5f9327457bf5a4077ef3aa78beec4f24104c8a8032185881c20622a215c5d,International reserves,Միջազգային պահուստներ։,translategemma-12b-it,direct
@@ -1815,6 +1888,19 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 Воспроизводимый сборщик данных и трёхъязычная база [DuckDB](https://duckdb.org/) для [статистического портала](https://www.cba.am/en/statistics) Центрального банка Армении. Проект рекурсивно архивирует английскую и армянскую версии портала, преобразует полные выгрузки данных в нормализованные наблюдения, сохраняет содержимое связанных файлов XLS/XLSX/PDF и включает существующие проекты `arm-cba-pricemon` и `arm-cba-propmon`. Подход к происхождению данных и воспроизводимости повторяет `arm-tax-stats`.
 
 Текущий снимок содержит **352 HTML-страницы**, **467 успешно загруженных файлов** (256 полных выгрузок и 211 связанных документов), **764 156 аналитических наблюдений**, **2 282 448 сохранённых ячеек книг Excel** и **2 468 извлечённых страниц PDF**. Конвейер перевода охватывает **22 014 значимые армянские строки источника**.",manual,manual
+en,ru,45c1a3b7319c2eeaf8ba4de69f228a5f6f8602601ca9ea44838942c6a581e884,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **764,912 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **22,027 significant Armenian source strings**.","# Статистика Центрального банка Армении в DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+Воспроизводимый сборщик данных и трёхъязычная база [DuckDB](https://duckdb.org/) для [статистического портала](https://www.cba.am/en/statistics) Центрального банка Армении. Проект рекурсивно архивирует английскую и армянскую версии портала, преобразует полные выгрузки данных в нормализованные наблюдения, сохраняет содержимое связанных файлов XLS/XLSX/PDF и включает существующие проекты `arm-cba-pricemon` и `arm-cba-propmon`. Подход к происхождению данных и воспроизводимости повторяет `arm-tax-stats`.
+
+Текущий снимок содержит **352 HTML-страницы**, **467 успешно загруженных файлов** (256 полных выгрузок и 211 связанных документов), **764 912 аналитических наблюдений**, **2 282 448 сохранённых ячеек книг Excel** и **2 468 извлечённых страниц PDF**. Конвейер перевода охватывает **22 027 значимые армянские строки источника**.",manual,manual
 en,ru,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
 
 This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
@@ -2234,6 +2320,11 @@ en,ru,18497f827247592f519cd59027d9aa5a1bd9f8ca3de54bf20d68d1c0af0b789b,"## 5. Lo
 The specialist price table stores index values around 100. For year-over-year CPI, `value - 100` is the percentage change. Early high-inflation observations are retained without smoothing; the chart starts in 2000 to keep recent patterns readable.","## 5. Инфляция потребительских цен в долгосрочной перспективе
 
 Специализированная таблица цен содержит значения индекса, близкие к 100. Для годовой инфляции по индексу потребительских цен (CPI), `value - 100` представляет собой процентное изменение. Данные о периодах с высокой инфляцией сохраняются без сглаживания; график начинается в 2000 году, чтобы сохранить читаемость последних тенденций.",translategemma-12b-it,direct
+en,ru,854a6c39ffd8d29e94e1855a0f27683b3d4dadacf6036996665c9c97585c567a,"## 5. Long-run consumer inflation
+
+The specialist price table stores index values around 100. For year-over-year CPI, `value - 100` is the percentage change. Early high-inflation observations are retained without smoothing; the chart starts in 2000 to keep recent patterns readable. The second chart shows the CBA quarterly household survey (section 103): shares of respondents by expected change of the general price level over the next 12 months.","## 5. Долгосрочная потребительская инфляция
+
+Специализированная таблица цен хранит значения индекса около 100. Для годовой инфляции по ИПЦ `value - 100` — это изменение в процентах. Ранние наблюдения периода высокой инфляции сохранены без сглаживания; график начинается с 2000 года, чтобы были видны недавние закономерности. Второй график показывает квартальный опрос домохозяйств ЦБА (раздел 103): доли респондентов по ожидаемому изменению общего уровня цен в следующие 12 месяцев.",manual,manual
 en,ru,b865eaa8358151f585b3d4a0b74193d3a70b6fd9c7642ea30546212e9f9634ca,"## 6. Latest inflation across COICOP divisions
 
 The 12 consumer-basket divisions are compared on the same year-over-year basis. Latest dates can differ by series, so the query retains each series' actual latest observation date.","## 6. Последние данные об инфляции по категориям потребительских товаров (COICOP)
@@ -2985,6 +3076,55 @@ The collection includes complete XLSX, JSON and XML exports where offered, plus 
 Когда прямая ссылка на `PRESS_RELEASE_2025Q2.pdf` перестала работать, идентичная публикация была получена из официального архива `old.cba.am`; поле `requested_url` сохраняет исходный адрес веб-сайта.
 
 Два конечных пункта для XLSX в разделе 108 по-прежнему вызывают ошибки HTTP 500 на стороне сервера, но данные JSON и XML для них собираются.",translategemma-12b-it,direct
+en,ru,e5d7135a49244bb27a3640bb28a9a751375f9ec79a68c6b79e0f100da345c860,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 764912 |
+| Generic | 749713 |
+| Series | 7663 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 22027 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Краткая сводка данных
+
+| Показатель | Значение |
+|---|---|
+| Страницы | 352 |
+| Файлы | 467 |
+| Экспорты | 256 |
+| Документы | 211 |
+| Записи | 764912 |
+| Общие записи | 749713 |
+| Серии | 7663 |
+| Ячейки | 2282448 |
+| Страницы PDF | 2468 |
+| Единицы текста (Word) | 963 |
+| Переводы | 22027 |
+
+Каждая страница и файл имеет уникальный идентификатор, исходный URL-адрес, временную метку получения, локальный путь и хеш SHA-256 (если доступно).
+
+Таблица `meta_file_page` содержит информацию о каждой странице, связанной с документом.
+
+Файлы `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` и `integrations.json` являются машиночитаемыми файлами манифестов.
+
+В коллекцию включены полные экспорты в форматах XLSX, JSON и XML, где это возможно, а также ссылки на устаревшие публикации в форматах XLS, XLSX, PDF, DOC и DOCX.
+
+Исходные данные сохраняются даже в тех случаях, когда парсер не может интерпретировать устаревший или поврежденный файл.
+
+Ошибки никогда не игнорируются.
+
+Когда прямая ссылка на `PRESS_RELEASE_2025Q2.pdf` перестала работать, идентичная публикация была получена из официального архива `old.cba.am`; поле `requested_url` сохраняет исходный адрес веб-сайта.
+
+Два конечных пункта для XLSX в разделе 108 по-прежнему вызывают ошибки HTTP 500 на стороне сервера, но данные JSON и XML для них собираются.",translategemma-12b-it,direct
 en,ru,97eea5e7c38b2cc97c2f7a15c983299acc87ec8ce28e09efacebb656e835e4e7,"## Translations
 
 Machine translations are not human-reviewed. Official English source text takes precedence over generated English. The Armenian original remains the authoritative field for translation review.","## Переводы
@@ -3025,6 +3165,11 @@ en,ru,32cd967329a5f890a07094622314f7ecf3b0216923e04c5ab63d6ca77d99a76f,"## Workb
 Exchange rates (section 227), interest rates (221), GDP by production and expenditure (28 and 297), historical GDP compiled under SNA 1993 by production, expenditure and income (307), money transfers of individuals by country (194, 247 and 251) and loans to residents by sector (233) have no complete JSON export. The tables declared in `workbook_series.py` are read from `raw_xlsx_cell` and stored in the same `dim_series` and `observation` tables with `source_kind = 'workbook'` and `source_file_id` pointing to the English workbook. Each declaration fixes the table layout, frequency, measure and unit, and the unit is checked against the sheet title. Armenian labels come from the Armenian workbook, whose series are matched by equal values. `observation_source.source_section` holds `sheet!cell` for both language versions, and `meta_workbook_table` records the outcome of every table.","## Ряды из книг Excel
 
 Для курсов валют (раздел 227), процентных ставок (221), ВВП производственным методом и методом использования (28 и 297), исторического ВВП по СНС 1993 производственным методом, методом использования и методом доходов (307), денежных переводов физических лиц по странам (194, 247 и 251) и кредитов резидентам по отраслям (233) полной JSON-выгрузки нет. Таблицы, объявленные в `workbook_series.py`, читаются из `raw_xlsx_cell` и сохраняются в те же таблицы `dim_series` и `observation` с `source_kind = 'workbook'` и `source_file_id`, указывающим на английскую книгу. Каждое объявление фиксирует структуру таблицы, частоту, тип показателя и единицу измерения, а единица сверяется с заголовком листа. Армянские подписи берутся из армянской книги, ряды которой сопоставляются по совпадению значений. `observation_source.source_section` содержит `sheet!cell` для обеих языковых версий, а `meta_workbook_table` фиксирует результат разбора каждой таблицы.",manual,manual
+en,ru,cf0687f3c0ae2b9c6a8c1ce2a57b8b8fb1205e00e56efa8e649582e99aa5a6a6,"## Workbook series
+
+Exchange rates (section 227), interest rates (221), GDP by production and expenditure (28 and 297), historical GDP compiled under SNA 1993 by production, expenditure and income (307), money transfers of individuals by country (194, 247 and 251), loans to residents by sector (233) and household inflation expectations (103) have no complete JSON export. The tables declared in `workbook_series.py` are read from `raw_xlsx_cell` and stored in the same `dim_series` and `observation` tables with `source_kind = 'workbook'` and `source_file_id` pointing to the English workbook. Each declaration fixes the table layout, frequency, measure and unit, and the unit is checked against the sheet title. Armenian labels come from the Armenian workbook, whose series are matched by equal values. `observation_source.source_section` holds `sheet!cell` for both language versions, and `meta_workbook_table` records the outcome of every table.","## Ряды из книг Excel
+
+Для курсов валют (раздел 227), процентных ставок (221), ВВП производственным методом и методом использования (28 и 297), исторического ВВП по СНС 1993 производственным методом, методом использования и методом доходов (307), денежных переводов физических лиц по странам (194, 247 и 251), кредитов резидентам по отраслям (233) и инфляционных ожиданий домохозяйств (103) полной JSON-выгрузки нет. Таблицы, объявленные в `workbook_series.py`, читаются из `raw_xlsx_cell` и сохраняются в те же таблицы `dim_series` и `observation` с `source_kind = 'workbook'` и `source_file_id`, указывающим на английскую книгу. Каждое объявление фиксирует структуру таблицы, частоту, тип показателя и единицу измерения, а единица сверяется с заголовком листа. Армянские подписи берутся из армянской книги, ряды которой сопоставляются по совпадению значений. `observation_source.source_section` содержит `sheet!cell` для обеих языковых версий, а `meta_workbook_table` фиксирует результат разбора каждой таблицы.",manual,manual
 en,ru,a7c80147a8dfd8651c46aaa13e2ea13b87fb69cb33b6d4c857d309e2c1391a23,"## Workbook series
 
 Workbook series are produced only for declared tables and fail visibly: `meta_workbook_table` and the `workbook_tables` check report a missing file, a sheet whose title no longer confirms the declared unit, or a period that cannot be parsed. Values from the English and Armenian workbooks are compared cell by cell in `cross_language_value_mismatch`; the financial-market workbook currently differs between the two language versions in a few cells. Section 299 (GDP by income approach) links the production-approach workbook, so no current income-approach series exists; historical income-approach workbooks of section 307 and the monthly volume-and-rate blocks of `14_Deposit_and_lending_rates` remain raw cells only.","## Ряды из книг Excel
@@ -3075,6 +3220,7 @@ en,ru,040dcadcfa6ab142b84702dfbe9c08bd21f54c53b73103bcde77588fb016080e,Export an
 en,ru,2b27ef60fea662b8e72ef5c6553c92e46f2735f16f1932456742911946eb1684,File ID,Идентификатор файла.,translategemma-12b-it,direct
 en,ru,a151ceb1711aad529a7704248f03333990022ebbfa07a7f04c004d70c167919f,First,Первый.,translategemma-12b-it,direct
 en,ru,a8b6e4adb65d7c16120f808f371f4bf9fe7b59ec527d3e37bc668e15fb8ac633,Gross external debt positions,Общий объем внешнего долга.,translategemma-12b-it,direct
+en,ru,3ea425bab43aa986c9276990a7d27efe8286b9777ed78ef9c74d9d0bcc86faa2,Households' expected price change over the next 12 months (% of respondents),Ожидаемое домохозяйствами изменение цен на следующие 12 месяцев (% респондентов),manual,manual
 en,ru,10866be9ef1f4256f79f26d176d170bccfc2578f13b2cd73bc42defebcc75655,"Inflows through Armenian banks by sending country, latest year (million USD)","Поступления через банки Армении по странам-отправителям, последний год (млн долларов США)",manual,manual
 en,ru,221b5d93b743e8f3d2397b6c72f488b75eca13f321a7e034ca5e78d4cbf926b2,International investment position,Международное инвестиционное положение.,translategemma-12b-it,direct
 en,ru,34b5f9327457bf5a4077ef3aa78beec4f24104c8a8032185881c20622a215c5d,International reserves,Международные резервы.,translategemma-12b-it,direct

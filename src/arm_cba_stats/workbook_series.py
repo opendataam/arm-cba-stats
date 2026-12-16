@@ -216,6 +216,11 @@ TABLES = [
     *_gdp("gdp_expenditure", 297, "GDPexp.q.Eng_2008.xlsx", "GDPexp.q.Arm_2008.xlsx", True),
     *_transfers(),
     *_loans_by_sector(),
+    Table(key="inflation_expectations/households", section=103, en_file="Infl_Exp_for_housholds_Eng.xlsx",
+          hy_file="Infl_Exp_for_housholds_Arm.xlsx", sheet=1, layout="columns", frequency="quarterly",
+          measure="share_of_total", unit="percent", en=Layout(first=2, period_row=3), hy=Layout(first=2, period_row=3),
+          unit_text=r"% of total respondents", levels=(r"^table 1\.[12]\b",), leaf_pattern=r".",
+          skip_rows=r"^(general price level|գների ընդհանուր մակարդակը)$"),
     # Section 307: historical GDP compiled under SNA 1993, kept apart from the current SNA 2008 tables.
     *_gdp("gdp_production_sna1993_nace11", 307, "GDPprod.a.Eng_NACE_1.1_1993.xls", "GDPprod.a.Arm NACE 1.1_1993.xls",
           False),
@@ -313,6 +318,13 @@ class PeriodParser:
         if value is not None and text is None:
             if 1900 < value < 2100 and float(value).is_integer():
                 return period_end(int(value), 12, "annual")
+            if self.frequency == "quarterly" and 1900 < value < 2100:
+                # Quarters written as numbers: 2011.1 is the first quarter of 2011.
+                year = int(value)
+                quarter = round((value - year) * 10)
+                if 1 <= quarter <= 4 and abs(value - year - quarter / 10) < 1e-6:
+                    return period_end(year, quarter * 3, "quarterly")
+                return None
             if 20000 < value < 80000:  # Excel 1900 date serial
                 parsed = date(1899, 12, 30) + timedelta(days=int(value))
                 self.year, self.month = parsed.year, parsed.month
@@ -323,6 +335,8 @@ class PeriodParser:
             return None
         if match := re.fullmatch(r"((?:19|20)\d{2})", text):
             return period_end(int(match.group(1)), 12, "annual")
+        if self.frequency == "quarterly" and (match := re.fullmatch(r"((?:19|20)\d{2})\.([1-4])", text)):
+            return period_end(int(match.group(1)), int(match.group(2)) * 3, "quarterly")
         if match := re.fullmatch(r"((?:19|20)\d{2})\s*-?\s*Q([1-4])", text, re.IGNORECASE):
             return period_end(int(match.group(1)), int(match.group(2)) * 3, "quarterly")
         if match := re.fullmatch(r"\d{1,2}[/.](\d{1,2})[/.]((?:19|20)\d{2})", text):
