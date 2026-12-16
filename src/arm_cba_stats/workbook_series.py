@@ -2,7 +2,8 @@
 
 Exchange rates (section 227), financial-market interest rates (221), GDP by production and expenditure
 (28, 297), loans by region (114), loan portfolio and term deposit rates and volumes (116, 117), payment cards
-(235, 237) and the other declared tables are published only as XLS/XLSX workbooks. Every non-empty cell is already preserved in raw_xlsx_cell;
+(235, 237), investment companies (72, 73), pension funds (75, 213), money transfers (42, 253, 303) and the
+other declared tables are published only as XLS/XLSX workbooks. Every non-empty cell is already preserved in raw_xlsx_cell;
 this module reads those cells for the tables declared in TABLES and turns them into dim_series/observation
 records with frequency, measure, unit, edge-zero status and cell-level lineage.
 
@@ -63,6 +64,11 @@ class Layout:
                                      # an empty outer cell (merged cell) inherits the label above
     title_cell: tuple | None = None  # (row, col) of a block title appended to the sheet title
     title_rows: tuple = (1, 2)       # rows holding the sheet title; () when every block has its own title
+    period_cell: tuple | None = None  # snapshot layout: (row, col) of the cell giving the date of the table
+    header_cells: tuple = ()         # (row, col, text) of header cells this language version leaves empty,
+                                     # with the text of the matching cell of the other version
+    last_period_cell: tuple | None = None  # rows layout: (row, col) of the date of the last row, when the rows
+                                     # name months without years; earlier rows count back month by month
 
 
 @dataclass(frozen=True)
@@ -75,7 +81,8 @@ class Table:
     layout: str                      # "rows": periods down a column; "columns": periods across a row;
                                      # "blocks": one stacked block per period (monthly volume-and-rate tables);
                                      # "grouped": a group of component columns per period (GDP income approach);
-                                     # "sheets": one sheet per period, items by columns (card transactions)
+                                     # "sheets": one sheet per period, items by columns (card transactions);
+                                     # "snapshot": items by columns for the one period of period_cell
     frequency: str
     measure: str
     unit: str | None                 # None: per-column currency units (exchange rates)
@@ -95,9 +102,15 @@ class Table:
     group_rows: int = 0              # the outer label column names groups of this many value rows, in the order
                                      # of the leading codes of the names (see row_labels)
     code_parents: bool = False       # prefix row labels with the label of the parent code ("2.1" under "2")
-    row_units: tuple = ()            # sheets layout: (regex of the top-level row label, unit) pairs
-    block: int = 0                   # order of the table on its sheet when a sheet stacks several tables; it is
-                                     # then dim_series.table_index instead of the sheet number
+    label_units: tuple = ()          # (regex of the normalized top-level label, unit[, scale]) per series, the
+                                     # first match wins: units that differ by row or column group
+    child_rows: str | None = None    # regex of normalized row labels ("male") prefixed with the label of the
+                                     # nearest row above that does not match it
+    more_sheets: tuple = ()          # rows layout: sheets that continue the series of table.sheet over earlier
+                                     # periods; series are joined by label
+    block: int = 0                   # dim_series.table_index of a table that shares its sheet with others, instead
+                                     # of the sheet number; unique within the workbook (sheet * 10 + order when
+                                     # the workbook has other sheets)
 
 
 @dataclass(frozen=True)
@@ -251,8 +264,116 @@ def _payment_cards():
             key=f"card_transactions/{block}", section=235, en_file="Payment_card_transactions_eng.xls",
             hy_file="Payment_card_transactions_arm.xls", sheet=1, layout="sheets", frequency="quarterly",
             measure="value", unit=None, strip_footnotes=True, code_parents=True, unit_cell=(3, 5),
-            unit_text=r"^\(mm amd\)$", row_units=((r"^volume$", "million_amd"), (r"^number$", "piece")),
+            unit_text=r"^\(mm amd\)$", label_units=((r"^volume$", "million_amd"), (r"^number$", "piece")),
             en=layouts["en"], hy=layouts["hy"], block=order))
+    return tables
+
+
+def _investment_companies():
+    """Balance sheet (72: year ends 2003-2008 over monthly values from 2009) and turnover (73) of investment
+    companies."""
+    main_en, main_hy = "IC_main ind_eng.xls", "IC_main ind_arm.xls"
+    common = {"layout": "rows", "measure": "value", "unit": "million_amd", "strip_footnotes": True,
+              "unit_cell": (3, 1), "unit_text": r"^mln amd$"}
+    annual, monthly = Layout(first=5, last=10, header_rows=(4,)), Layout(first=11, header_rows=(4,))
+    return [
+        Table(key="investment_companies/annual", section=72, en_file=main_en, hy_file=main_hy, sheet=1,
+              frequency="annual", en=annual, hy=annual, block=1, **common),
+        Table(key="investment_companies/monthly", section=72, en_file=main_en, hy_file=main_hy, sheet=1,
+              frequency="monthly", en=monthly, hy=monthly, block=2, **common),
+        Table(key="investment_companies_turnover", section=73, en_file="IC_turnover_eng.xls",
+              hy_file="IC_turnover_arm.xls", sheet=1, frequency="monthly", en=Layout(first=5, header_rows=(4,)),
+              hy=Layout(first=5, header_rows=(4,)), **common),
+    ]
+
+
+def _pension_funds():
+    """Mandatory pension funds: monthly time series (213) and the tables of the last month (75)."""
+    series_en, series_hy = "PF_series_eng.xlsx", "PF_series_arm.xlsx"
+    funds_en, funds_hy = "PF_eng.xlsx", "PF_arm.xlsx"
+    members = Layout(first=3, header_rows=(1, 2), title_rows=())
+    tables = [
+        Table(key="pension_system/assets", section=213, en_file=series_en, hy_file=series_hy, sheet=1,
+              more_sheets=(2,), layout="rows", frequency="monthly", measure="value", unit="amd",
+              unit_text=r"\(amd\)", en=Layout(first=4, header_rows=(3,)), hy=Layout(first=4, header_rows=(3,))),
+        Table(key="pension_system/members_and_shares", section=213, en_file=series_en, hy_file=series_hy, sheet=3,
+              layout="rows", frequency="monthly", measure="value", unit=None, en=members, hy=members,
+              label_units=((r"^number of shares$", "piece"), (r"^number of members$", "person"))),
+    ]
+
+    def snapshot(first, last, header_rows, period_cell, **kwargs):
+        return Layout(first=first, last=last, header_rows=header_rows, label_col=1, first_col=2,
+                      period_cell=period_cell, **kwargs)
+
+    assets = snapshot(10, 23, (7, 8, 9), (4, 3), title_rows=(3,))
+    # The Armenian sheet has no "Total" over the last two columns (the English one has).
+    hy_assets = snapshot(10, 23, (7, 8, 9), (4, 3), title_rows=(3,), header_cells=((7, 8, "Ընդամենը"),))
+    shares = snapshot(5, 22, (4,), (1, 1), title_rows=(), title_cell=(1, 1))
+    people = snapshot(28, 45, (27,), (25, 1), title_rows=(), title_cell=(25, 1))
+    changes = snapshot(4, 23, (3,), (1, 1), title_rows=(), title_cell=(1, 1))
+    issuance = Layout(first=31, header_rows=(29, 30), last_period_cell=(1, 1), title_rows=(), title_cell=(27, 1))
+    common = {"section": 75, "en_file": funds_en, "hy_file": funds_hy, "frequency": "monthly", "measure": "value"}
+    return tables + [
+        Table(key="pension_funds/assets", sheet=1, layout="snapshot", unit=None, en=assets, hy=hy_assets,
+              strip_footnotes=True, unit_cell=(5, 1), unit_text=r"^tnd amd$",
+              label_units=((r"^net asset value per share", "amd"), (r"yield", "percent", 100.0),
+                           (r".", "thousand_amd")),
+              unit_note="Thousand AMD as stated above the table, except the net asset value per share (AMD) and "
+                        "the yields, which are Excel fractions (0.0826 is 8.26%) with observation.scale_factor = "
+                        "100", **common),
+        Table(key="pension_funds/shares_by_age", sheet=2, layout="snapshot", unit="piece", en=shares, hy=shares,
+              unit_cell=(3, 1), unit_text=r"^num$", child_rows=r"^(male|female|արական սեռի|իգական սեռի)$",
+              block=21, **common),
+        Table(key="pension_funds/members_by_age", sheet=2, layout="snapshot", unit="person", en=people, hy=people,
+              unit_cell=(26, 1), unit_text=r"^people$", child_rows=r"^(male|female|արական սեռի|իգական սեռի)$",
+              block=22, **common),
+        Table(key="pension_funds/share_changes", sheet=3, layout="snapshot", unit="piece", en=changes, hy=changes,
+              unit_cell=(2, 1), unit_text=r"^num$", block=31, **common),
+        Table(key="pension_funds/share_issuance_redemption", sheet=3, layout="rows", unit="thousand_amd",
+              en=issuance, hy=issuance, block=32, unit_basis="cross_check",
+              unit_note="Table 5 names months without years: they are counted back from the month of Table 4 on "
+                        "the same sheet (October 2026 in the 2026 edition). The English table states no unit; the "
+                        "Armenian one states thousand AMD. Both are confirmed by section 213: the monthly net "
+                        "change equals the change in the number of shares times the net asset value per share "
+                        "with a median difference of 1.9% (over 40% when shifted by a year). The Armenian table "
+                        "starts in August 2014, the English one in January 2019.", **common),
+    ]
+
+
+def _transfer_totals():
+    """Money transfers of individuals through Armenian banks: totals (303), by currency (42) and by region (253)."""
+    flows = r"^(inflow|outflow|net inflow)$"
+    total_en = "5_Money_transfers_of_individuals_total-eng_0.xls"
+    total_hy = "5_Money_transfers_of_individuals_total-arm_0.xls"
+    currency_en = "5_Money_transfers_of_individuals_total_by currencies_eng.xls"
+    currency_hy = "5_Money_transfers_of_individuals_total_by currencies_arm.xls"
+    region_en = "Statistics of individual transfers by region_eng.xlsx"
+    region_hy = "Statistics of individual transfers by region_arm.xlsx"
+    totals = Layout(first=5, period_row=4, label_col=1, first_col=2)
+    currencies = Layout(first=5, period_row=3, label_col=1, first_col=2)
+    by_month = Layout(first=6, period_row=4, year_row=3, header_rows=(4, 5), label_col=1, first_col=2)
+    by_year = Layout(first=6, period_row=4, header_rows=(4, 5), label_col=1, first_col=2)
+    tables = [Table(key=f"money_transfers_total/{frequency}/{unit}", section=303, en_file=total_en,
+                    hy_file=total_hy, sheet=sheet, layout="columns", frequency=frequency, measure="value", unit=unit,
+                    en=totals, hy=totals, unit_cell=(3, 1), unit_text=unit_text, levels=(flows,),
+                    leaf_pattern=r"^of which non-commercial$")
+              for sheet, frequency, unit, unit_text in (
+                  (1, "monthly", "thousand_usd", r"^\(thousand usd\)$"), (2, "annual", "thousand_usd", r"^\(thousand usd\)$"),
+                  (3, "monthly", "million_amd", r"^\(mln amd\)$"), (4, "annual", "million_amd", r"^\(mln amd\)$"))]
+    tables += [Table(key=f"money_transfers_by_currency/{frequency}", section=42, en_file=currency_en,
+                     hy_file=currency_hy, sheet=sheet, layout="columns", frequency=frequency, measure="value",
+                     unit="thousand_usd", en=currencies, hy=currencies, unit_cell=(2, 1),
+                     unit_text=r"^\(thousand usd\)$", levels=(flows, r"^of which non-commercial$"),
+                     leaf_pattern=r"^(armenian dram|us dollar|russian ruble|euro|other)$")
+               for sheet, frequency in ((1, "monthly"), (2, "annual"))]
+    tables += [Table(key=f"money_transfers_by_region/{frequency}/{unit}", section=253, en_file=region_en,
+                     hy_file=region_hy, sheet=sheet, layout="grouped", frequency=frequency, measure="value",
+                     unit=unit, en=layout, hy=layout, unit_cell=(4, 1), unit_text=unit_text, strip_footnotes=True)
+               for sheet, frequency, layout, unit, unit_text in (
+                   (1, "monthly", by_month, "thousand_usd", r"^thousand usd$"),
+                   (2, "annual", by_year, "thousand_usd", r"^thousand usd$"),
+                   (3, "monthly", by_month, "piece", r"^quantity$"),
+                   (4, "annual", by_year, "piece", r"^quantity$"))]
     return tables
 
 
@@ -330,6 +451,9 @@ TABLES = [
     *_rates_and_volumes(116, "bank_loan_portfolio", "Asset_eng.xlsx", "Asset_arm.xlsx"),
     *_rates_and_volumes(117, "term_deposits", "Liab_eng.xlsx", "Liab_arm.xlsx"),
     *_payment_cards(),
+    *_investment_companies(),
+    *_pension_funds(),
+    *_transfer_totals(),
 ]
 
 
@@ -426,11 +550,28 @@ class PeriodParser:
             return period_end(int(match.group(1)), int(match.group(2)) * 3, "quarterly")
         if self.frequency == "quarterly" and (match := re.fullmatch(r"(I|II|III|IV)\s*-\s*((?:19|20)\d{2})", text)):
             return period_end(int(match.group(2)), ROMAN_QUARTERS[match.group(1)] * 3, "quarterly")
-        if match := re.fullmatch(r"\d{1,2}[/.](\d{1,2})[/.]((?:19|20)\d{2})", text):
-            month, parsed_year = int(match.group(1)), int(match.group(2))
+        if match := re.fullmatch(r"(\d{1,2})([/.])(\d{1,2})[/.]((?:19|20)\d{2})", text):
+            first, separator, month, parsed_year = (int(match.group(1)), match.group(2), int(match.group(3)),
+                                                    int(match.group(4)))
+            if not 1 <= month <= 12 and separator == "/" and 1 <= first <= 12:
+                # A text date whose second number cannot be a month is month first, like the Excel dates
+                # around it: the pension workbooks type "6/31/2026" for an impossible 31 June.
+                month = first
             if 1 <= month <= 12:
                 self.year, self.month = parsed_year, month
                 return period_end(parsed_year, month, self.frequency)
+            return None
+        if self.frequency != "annual" and (match := re.fullmatch(r"((?:19|20)\d{2})\s*/\s*(\d{1,2})", text)):
+            month = int(match.group(2))  # "2009/1": year and month
+            if 1 <= month <= 12:
+                self.year, self.month = int(match.group(1)), month
+                return period_end(self.year, month, self.frequency)
+            return None
+        if self.frequency != "annual" and (match := re.fullmatch(r"(\d{1,2})\s*/\s*((?:19|20)\d{2})", text)):
+            month = int(match.group(1))  # "10/2026": month and year
+            if 1 <= month <= 12:
+                self.year, self.month = int(match.group(2)), month
+                return period_end(self.year, month, self.frequency)
             return None
         words = re.findall(r"[^\W\d_]+|\d{4}", text.casefold())
         month = next((month_number(word) for word in words if month_number(word)), None)
@@ -457,23 +598,73 @@ def clean_label(text: str | None, table: Table) -> str | None:
     return text or None
 
 
+def is_year(text: str | None, value: float | None) -> bool:
+    if text is None:
+        return value is not None and float(value).is_integer() and 1900 < value < 2100
+    return bool(re.fullmatch(r"(?:19|20)\d{2}", clean_text(text) or ""))
+
+
+def cell_period(grid: Grid, cell: tuple, frequency: str) -> tuple[date, str] | None:
+    """Date of a cell holding a date, or a title ending in one: "Table 2. ... (10/2026)"."""
+    text, value, _ = grid.raw(*cell)
+    if text is None:
+        parsed = PeriodParser(frequency)(None, value) if value is not None else None
+        return (parsed, f"{value:g}") if parsed else None
+    for candidate in [*re.findall(r"\(([^()]*)\)", text), text]:
+        if parsed := PeriodParser(frequency)(candidate, None):
+            return parsed, clean_text(candidate)
+    return None
+
+
+def counted_months(grid: Grid, layout: Layout, table: Table) -> list[tuple[int, date, str]]:
+    """Rows naming months without years, dated back from the date of the last row (layout.last_period_cell).
+
+    Every row must name the month before the next one, so a missing or repeated month fails the table, and a
+    year written next to a month name ("Հունվար 2025թ․") must be the counted year.
+    """
+    anchor = cell_period(grid, layout.last_period_cell, table.frequency)
+    if anchor is None or table.frequency != "monthly":
+        raise ValueError(f"No monthly date in {cell_ref(*layout.last_period_cell)} for the last row")
+    rows = []
+    for row in range(layout.first, last_row(grid, layout) + 1):
+        text = clean_text(grid.raw(row, layout.period_col)[0])
+        words = re.findall(r"[^\W\d_]+|\d{4}", (text or "").casefold())
+        if words and (month := month_number(words[0])):
+            rows.append((row, month, next((int(word) for word in words if word.isdigit()), None), text))
+    year, month = anchor[0].year, anchor[0].month
+    periods = []
+    for row, named, written_year, text in reversed(rows):
+        if named != month or written_year not in (None, year):
+            raise ValueError(f"{cell_ref(row, layout.period_col)} names {text!r}, counting back from "
+                             f"{anchor[1]} gives {month}/{year}")
+        periods.append((row, period_end(year, month, "monthly"), text))
+        year, month = (year, month - 1) if month > 1 else (year - 1, 12)
+    return periods[::-1]
+
+
 def rows_table(grid: Grid, layout: Layout, table: Table, english: bool) -> tuple[list[Series], int]:
     """Periods down layout.period_col; one series per value column."""
     parse = PeriodParser(table.frequency)
     above = layout.first - 1
     if above > max(layout.header_rows, default=0):
         text, value, _ = grid.raw(above, layout.period_col)
+        # A year above a monthly table ends the annual table stacked over it (investment companies, section 72).
         if PeriodParser(table.frequency)(text, value) is not None and any(
-                grid.number(above, col) is not None for col in range(layout.first_col, grid.max_col + 1)):
+                grid.number(above, col) is not None for col in range(layout.first_col, grid.max_col + 1)) and not (
+                is_year(text, value) and table.frequency != "annual"):
             raise ValueError(f"Row {above} above the declared first data row holds a period with values")
-    periods = []
-    for row in range(layout.first, grid.max_row + 1):
-        text, value, _ = grid.raw(row, layout.period_col)
-        parsed = parse(text, value)
-        if parsed is not None:
-            periods.append((row, parsed, text if text is not None else f"{value:g}"))
+    end = last_row(grid, layout)
+    if layout.last_period_cell:
+        periods = counted_months(grid, layout, table)
+    else:
+        periods = []
+        for row in range(layout.first, end + 1):
+            text, value, _ = grid.raw(row, layout.period_col)
+            parsed = parse(text, value)
+            if parsed is not None:
+                periods.append((row, parsed, text if text is not None else f"{value:g}"))
     parsed_rows = {row for row, _, _ in periods}
-    unparsed = sum(1 for row in range(layout.first, grid.max_row + 1)
+    unparsed = sum(1 for row in range(layout.first, end + 1)
                    if row not in parsed_rows
                    and any(grid.number(row, col) is not None for col in range(layout.first_col, grid.max_col + 1)))
     series = []
@@ -500,10 +691,51 @@ def rows_table(grid: Grid, layout: Layout, table: Table, english: bool) -> tuple
         for row, parsed, raw_period in periods:
             value = grid.number(row, col)
             if value is not None:
+                if parsed in item.values:
+                    raise ValueError(f"Rows {item.values[parsed][2]} and {cell_ref(row, col)} give the same period")
                 item.values[parsed] = (value, raw_period, cell_ref(row, col))
         if item.values:
+            label_unit(table, item, english)
             series.append(item)
     return series, unparsed
+
+
+def rows_sheets(connection, file: dict, table: Table, layout: Layout, english: bool) -> tuple[list[Series], int]:
+    """rows_table over table.sheet and table.more_sheets, which continue its series over earlier periods.
+
+    Series are joined by normalized label; a period on two sheets must have equal values. The pension workbook
+    keeps June 2015 - June 2024 on a second sheet without the later "Shares" column.
+    """
+    series, unparsed = rows_table(load_grid(connection, file["file_id"], table.sheet), layout, table, english)
+    by_label = {series_meta.normalize(item.label): item for item in series}
+    for sheet in table.more_sheets:
+        name = sheet_name(connection, file, sheet)
+        more, count = rows_table(load_grid(connection, file["file_id"], sheet), layout, table, english)
+        unparsed += count
+        for item in more:
+            target = by_label.get(series_meta.normalize(item.label))
+            if target is None:
+                raise ValueError(f"Sheet {name!r}: series {item.label!r} is not on sheet {table.sheet}")
+            for period_date, (value, raw_period, ref) in item.values.items():
+                if period_date in target.values:
+                    if not equal(target.values[period_date][0], value):
+                        raise ValueError(f"Sheet {name!r}: {item.label} {period_date} differs from sheet {table.sheet}")
+                    continue
+                target.values[period_date] = (value, raw_period, f"{name}!{ref}")
+    return series, unparsed
+
+
+def label_unit(table: Table, item: Series, english: bool) -> None:
+    """Unit and scale of a series from its top-level label (table.label_units); English labels must match one."""
+    if not table.label_units:
+        return
+    top = series_meta.normalize(item.path[0].split(" / ", 1)[0])
+    for pattern, unit, *scale in table.label_units:
+        if re.search(pattern, top):
+            item.unit, item.scale = unit, scale[0] if scale else 1.0
+            return
+    if english:
+        raise ValueError(f"Label {item.label!r} matches no declared unit")
 
 
 def column_periods(grid: Grid, layout: Layout, table: Table) -> dict:
@@ -568,6 +800,13 @@ def row_labels(grid: Grid, layout: Layout, table: Table) -> dict[int, str]:
         for index, row in enumerate(value_rows):
             parts[row][0] = re.sub(r"^\s*\d+\s*[.․]?\s*", "", names[index // table.group_rows])
     labels = {row: " / ".join(text for text in texts if text) for row, texts in parts.items()}
+    if table.child_rows:
+        parent = None
+        for row in sorted(labels):
+            if not re.search(table.child_rows, series_meta.normalize(labels[row])):
+                parent = labels[row]
+            elif parent:
+                labels[row] = f"{parent} / {labels[row]}"
     if table.code_parents and layout.code_col:
         # Item codes give the hierarchy: "1.2 VISA" under "1 Volume" is labelled "Volume / VISA". A code used
         # twice (the source numbers "of which ARCA-MIR" and "Magnetic stripe cards" both 1.1) keeps the first.
@@ -846,12 +1085,17 @@ def grouped_table(grid: Grid, layout: Layout, table: Table, english: bool) -> li
 
 def column_paths(grid: Grid, layout: Layout, table: Table, columns: list[int]) -> dict[int, list[str]]:
     """Header path of every column; an empty header cell continues the group to its left (merged cells)."""
+    declared = {(row, col): text for row, col, text in layout.header_cells}
+
+    def header(row: int, col: int) -> str | None:
+        return clean_label(grid.text(row, col) or declared.get((row, col)), table)
+
     paths, previous = {}, {}
     for col in columns:
         path = []
         for level, row in enumerate(layout.header_rows):
-            label = clean_label(grid.text(row, col), table)
-            parent_starts = any(clean_label(grid.text(upper, col), table) for upper in layout.header_rows[:level])
+            label = header(row, col)
+            parent_starts = any(header(upper, col) for upper in layout.header_rows[:level])
             if label is None and not parent_starts and col > columns[0]:
                 label = previous.get(row)
             previous[row] = label
@@ -861,12 +1105,36 @@ def column_paths(grid: Grid, layout: Layout, table: Table, columns: list[int]) -
     return paths
 
 
-def sheets_table(connection, file: dict, table: Table, layout: Layout) -> list[Series]:
-    """One sheet per period, named like 'III - 2026'; on every sheet rows are items and columns a header path.
+def cross_section(grid: Grid, layout: Layout, table: Table, english: bool, period_date: date, raw_period: str,
+                  series: dict, sheet_title: str | None = None) -> None:
+    """Add the values of a table of one period, rows items and columns a header path, to series keyed by labels.
 
-    Series are keyed by their row and column labels, not by position, so a row or column added in later
-    sheets becomes a series of its own. The unit of a series follows its top-level row label (table.row_units).
+    Keys are row and column labels, not positions, so a row or column added in a later period becomes a
+    series of its own. The unit of a series may follow its top-level row label (table.label_units).
     """
+    columns = value_columns(grid, layout)
+    headers = column_paths(grid, layout, table, list(range(layout.first_col, max(columns, default=0) + 1)))
+    for row, label in row_labels(grid, layout, table).items():
+        for col in columns:
+            value = grid.number(row, col)
+            if value is None:
+                continue
+            ref = f"{sheet_title}!{cell_ref(row, col)}" if sheet_title else cell_ref(row, col)
+            if not headers.get(col):
+                raise ValueError(f"Value in {ref} has no column header")
+            key = (series_meta.normalize(label), tuple(series_meta.normalize(text) for text in headers[col]))
+            item = series.get(key)
+            if item is None:
+                item = Series(position=len(series) + 1, path=[label, *headers[col]])
+                label_unit(table, item, english)
+                series[key] = item
+            if period_date in item.values:
+                raise ValueError(f"{ref} repeats {period_date} for {item.label}")
+            item.values[period_date] = (value, raw_period, ref)
+
+
+def sheets_table(connection, file: dict, table: Table, layout: Layout) -> list[Series]:
+    """One sheet per period, named like 'III - 2026', each a cross_section."""
     sheets = connection.execute("SELECT sheet_index, sheet_name FROM meta_sheet WHERE file_id = ? ORDER BY sheet_index",
                                 [file["file_id"]]).fetchall()
     series = {}
@@ -874,30 +1142,19 @@ def sheets_table(connection, file: dict, table: Table, layout: Layout) -> list[S
         period_date = PeriodParser(table.frequency)(sheet_title, None)
         if period_date is None:
             raise ValueError(f"Sheet name {sheet_title!r} of {file['original_filename']} is not a period")
-        grid = load_grid(connection, file["file_id"], sheet_index)
-        columns = value_columns(grid, layout)
-        headers = column_paths(grid, layout, table, list(range(layout.first_col, max(columns, default=0) + 1)))
-        for row, label in row_labels(grid, layout, table).items():
-            for col in columns:
-                value = grid.number(row, col)
-                if value is None:
-                    continue
-                if not headers.get(col):
-                    raise ValueError(f"Sheet {sheet_title!r}: value in {cell_ref(row, col)} has no column header")
-                key = (series_meta.normalize(label), tuple(series_meta.normalize(text) for text in headers[col]))
-                item = series.get(key)
-                if item is None:
-                    item = Series(position=len(series) + 1, path=[label, *headers[col]])
-                    if table.row_units:
-                        top = series_meta.normalize(label.split(" / ", 1)[0])
-                        item.unit = next((unit for pattern, unit in table.row_units if re.search(pattern, top)), None)
-                        if item.unit is None and file["lang"] == "en":
-                            raise ValueError(f"Row {label!r} matches no declared unit")
-                    series[key] = item
-                if period_date in item.values:
-                    raise ValueError(f"Two sheets of {file['original_filename']} give {period_date} for {item.label}")
-                item.values[period_date] = (value, sheet_title, f"{sheet_title}!{cell_ref(row, col)}")
+        cross_section(load_grid(connection, file["file_id"], sheet_index), layout, table, file["lang"] == "en",
+                      period_date, sheet_title, series, sheet_title)
     return list(series.values())
+
+
+def snapshot_table(grid: Grid, layout: Layout, table: Table, english: bool) -> tuple[list[Series], date]:
+    """A cross_section for the single date in layout.period_cell (the pension fund workbook of the last month)."""
+    found = cell_period(grid, layout.period_cell, table.frequency)
+    if found is None:
+        raise ValueError(f"No date in {cell_ref(*layout.period_cell)}")
+    series = {}
+    cross_section(grid, layout, table, english, *found, series)
+    return list(series.values()), found[0]
 
 
 # ------------------------------------------------------------------------------------------- matching
@@ -951,11 +1208,18 @@ def match_armenian(english: list[Series], armenian: list[Series]) -> dict[int, S
 # --------------------------------------------------------------------------------------------- build
 
 
+DATED_TITLE = re.compile(r"\s*\((?:\d{1,2}[./]){0,2}\d{4}(?:/\d{4})?\)\s*$")
+
+
 def title(grid: Grid, layout: Layout | None = None) -> str | None:
     rows = layout.title_rows if layout is not None else (1, 2)
     parts = [grid.text(row, col) for row in rows for col in range(1, 4)]
     if layout is not None and layout.title_cell:
         parts.append(grid.text(*layout.title_cell))
+    if layout is not None and (layout.period_cell or layout.last_period_cell):
+        # Tables of the last month name it in their titles ("(10/2026)"); the observations carry the date, and
+        # an undated title keeps its reviewed translation from month to month.
+        parts = [DATED_TITLE.sub("", part) if part else part for part in parts]
     return " — ".join(part for part in parts if part and not UNIT_MARKER.match(part)) or None
 
 
@@ -981,7 +1245,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
     if hy_sheet is None:
         hy_file = None
     en_grid = load_grid(connection, en_file["file_id"], table.sheet)
-    en_title = title(en_grid, table.en)
+    en_title = title(en_grid, table.en) or en_sheet  # a sheet without a title row is named by its sheet
     unit_source = en_grid.text(*table.unit_cell) if table.unit_cell else en_title
     if table.unit_text and not re.search(table.unit_text, series_meta.normalize(unit_source).replace("-", " ")):
         raise ValueError(f"Unit text {unit_source!r} does not confirm the declared unit ({table.unit_text})")
@@ -993,10 +1257,13 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         en_series = grouped_table(en_grid, table.en, table, True)
     elif table.layout == "sheets":
         en_series = sheets_table(connection, en_file, table, table.en)
+    elif table.layout == "snapshot":
+        en_series, en_date = snapshot_table(en_grid, table.en, table, True)
     elif table.layout == "blocks":
         en_series, roles = blocks_table(en_grid, table.en, table, True, None)
     elif table.layout == "rows":
-        en_series, unparsed = rows_table(en_grid, table.en, table, True)
+        en_series, unparsed = (rows_sheets(connection, en_file, table, table.en, True) if table.more_sheets
+                               else rows_table(en_grid, table.en, table, True))
     else:
         en_periods = column_periods(en_grid, table.en, table)
         unparsed = len(set(value_columns(en_grid, table.en)) - set(en_periods))
@@ -1008,10 +1275,15 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
             hy_series = grouped_table(hy_grid, table.hy, table, False)
         elif table.layout == "sheets":
             hy_series = sheets_table(connection, hy_file, table, table.hy)
+        elif table.layout == "snapshot":
+            hy_series, hy_date = snapshot_table(hy_grid, table.hy, table, False)
+            if hy_date != en_date:
+                raise ValueError(f"Armenian table is dated {hy_date}, English {en_date}")
         elif table.layout == "blocks":
             hy_series, _ = blocks_table(hy_grid, table.hy, table, False, roles)
         elif table.layout == "rows":
-            hy_series, _ = rows_table(hy_grid, table.hy, table, False)
+            hy_series, _ = (rows_sheets(connection, hy_file, table, table.hy, False) if table.more_sheets
+                            else rows_table(hy_grid, table.hy, table, False))
         else:
             hy_periods = column_periods(hy_grid, table.hy, table)
             hy_columns = value_columns(hy_grid, table.hy)
@@ -1028,7 +1300,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         raise ValueError(f"{unparsed} value rows or columns have an unrecognised period")
     pairs = match_armenian(en_series, hy_series)
     dataset_id = f"cba_{table.section}"
-    hy_title = title(hy_grid, table.hy) if hy_grid is not None else None
+    hy_title = (title(hy_grid, table.hy) or hy_sheet) if hy_grid is not None else None
     parser.register_text("table_title", f"workbook/{table.key}", hy_title, en_title)
     occurrences = {}
     new_series, new_observations, new_sources = [], [], []
@@ -1051,6 +1323,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
                     else f"series {item.position} of the period blocks" if table.layout == "blocks"
                     else f"series {item.position} of the period column groups" if table.layout == "grouped"
                     else f"series {item.position} of the period sheets" if table.layout == "sheets"
+                    else f"series {item.position} of the table" if table.layout == "snapshot"
                     else f"row {item.position}")
         new_series.append({
             "series_id": series_id, "dataset_id": dataset_id, "source_kind": "workbook", "table_key": table.key,

@@ -167,7 +167,7 @@ def test_sheets_layout_reads_one_period_per_sheet_and_keys_series_by_labels():
     file = {"file_id": "f", "lang": "en", "original_filename": "cards.xls"}
     layout = Layout(first=3, last=5, header_rows=(1, 2), label_col=2, code_col=1, first_col=3)
     card_table = table(layout="sheets", frequency="quarterly", unit=None, strip_footnotes=True, code_parents=True,
-                       row_units=((r"^volume$", "million_amd"), (r"^number$", "piece")))
+                       label_units=((r"^volume$", "million_amd"), (r"^number$", "piece")))
     series = {item.label: item for item in sheets_table(connection, file, card_table, layout)}
     visa = series["Volume / VISA / Cash Out / ATM"]
     assert visa.unit == "million_amd"
