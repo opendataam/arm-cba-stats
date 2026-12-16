@@ -25,7 +25,7 @@
 | cba_39 | 39 | Inflow of Personal Remittances by Balance of Payments | Դեպի ՀՀ անձնական դրամական փոխանցումներն ըստ վճարային հաշվեկշռի | Поступления личных денежных переводов по данным платежного баланса | 776 | 2004-03-31 | 2026-06-30 |
 | cba_42 | 42 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by currencies | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրներից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ արժույթների | Денежные переводы физических лиц из-за рубежа и за рубеж через коммерческие банки РА, по валютам | 6427 | 2013-01-31 | 2026-10-31 |
 | cba_43 | 43 | Export and import of goods | Ապրանքների արտահանում և ներմուծում | Экспорт и импорт товаров | 1680 | 2003-01-31 | 2026-10-31 |
-| cba_44 | 44 | Service schedule of foreign debt principals | Արտաքին պարտքի մայր գումարների սպասարկման ժամանակացույց | График погашения основного долга по внешним обязательствам | 0 | — | — |
+| cba_44 | 44 | Service schedule of foreign debt principals | Արտաքին պարտքի մայր գումարների սպասարկման ժամանակացույց | График погашения основного долга по внешним обязательствам | 53 | 2026-06-30 | 2026-06-30 |
 | cba_47 | 47 | International Investment Position, other changes | Միջազգային ներդրումային դիրք, այլ փոփոխություններ | Международная инвестиционная позиция, прочие изменения | 99186 | 1998-12-31 | 2026-06-30 |
 | cba_48 | 48 | Analytical Accounts of the CBA, daily | ՀՀ ԿԲ ամփոփ ցուցանիշներ, օրական | Аналитические счета ЦБА, ежедневно | 109654 | 2008-01-07 | 2026-12-09 |
 | cba_49 | 49 | Analytical Accounts of Depository Corporations of RA | ՀՀ ավանդային կազմակերպությունների ամփոփ ցուցանիշները | Аналитические счета депозитных организаций РА | 7139 | 2003-01-31 | 2026-10-31 |
@@ -69,8 +69,8 @@
 | cba_129 | 129 | E-Money | Էլեկտրոնային փողերի սպասարկման վերաբերյալ տեղեկատվություն | Электронные деньги | 0 | — | — |
 | cba_130 | 130 | Mandatory of pension funds | Պարտադիր կենսաթոշակային ֆոնդեր | Обязательные пенсионные фонды | 0 | — | — |
 | cba_132 | 132 | Payment sysytem | Վճարահաշվարկային համակարգ | Платежная система | 0 | — | — |
-| cba_134 | 134 | Financial Stability | Ֆինանսական կայունություն | Финансовая стабильность | 0 | — | — |
-| cba_137 | 137 | RA payment infrastructure | ՀՀ վճարային ենթակառուցվածքը | Платежная инфраструктура РА | 0 | — | — |
+| cba_134 | 134 | Financial Stability | Ֆինանսական կայունություն | Финансовая стабильность | 1355 | 2012-01-31 | 2026-10-31 |
+| cba_137 | 137 | RA payment infrastructure | ՀՀ վճարային ենթակառուցվածքը | Платежная инфраструктура РА | 800 | 2020-03-31 | 2026-09-30 |
 | cba_138 | 138 | Statistics of the External Sector | Արտաքին հատվածի վիճակագրություն | Статистика внешнего сектора | 0 | — | — |
 | cba_139 | 139 | Balance of Payment of RA | ՀՀ վճարային հաշվեկշիռ | Платежный баланс РА | 0 | — | — |
 | cba_140 | 140 | International Investment Position | ՀՀ միջազգային նեդրումային դիրք | Международная инвестиционная позиция РА | 0 | — | — |
@@ -129,7 +129,7 @@
 | cba_247 | 247 | Total quantities of money transfers by individuals sent to and received from abroad through commercial banks of RA by countries | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումների քանակներ ըստ երկրների | Количество денежных переводов физических лиц из-за рубежа и за рубеж через коммерческие банки РА | 54917 | 2013-01-31 | 2026-10-31 |
 | cba_251 | 251 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA via fast money transfer system | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արագ դրամական համակարգերով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ երկրների | Денежные переводы физических лиц из-за рубежа и за рубеж через коммерческие банки РА по системам быстрых денежных переводов | 27878 | 2013-01-31 | 2026-10-31 |
 | cba_253 | 253 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by region and the city of Yerevan | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ մարզերի և Երևան քաղաքի | Денежные переводы физических лиц из-за рубежа и за рубеж через коммерческие банки РА, по марзам и городу Ереван | 5040 | 2024-01-31 | 2026-09-30 |
-| cba_255 | 255 | Survey for Financial System Participants | Մակրոտնտեսական ցուցանիշների սպասումների վերաբերյալ ֆինանսական շուկայի մասնակիցների հարցում | Опрос участников финансового рынка об ожиданиях макроэкономических показателей | 0 | — | — |
+| cba_255 | 255 | Survey for Financial System Participants | Մակրոտնտեսական ցուցանիշների սպասումների վերաբերյալ ֆինանսական շուկայի մասնակիցների հարցում | Опрос участников финансового рынка об ожиданиях макроэкономических показателей | 13440 | 2017-09-30 | 2026-12-31 |
 | cba_257 | 257 | Survey for Financial System Participants | Մակրոտնտեսական ցուցանիշների սպասումների վերաբերյալ ֆինանսական շուկայի մասնակիցների հարցում | Опрос участников финансового рынка об ожиданиях макроэкономических показателей | 0 | — | — |
 | cba_259 | 259 | Households’ inflation perceptions and expectations survey data (quarterly) | ՀՀ տնային տնտեսությունների գնաճային ընկալումների և սպասումների հարցման արդյունքներ (եռամսյակային) | Данные обследования восприятия и ожиданий инфляции домашними хозяйствами (ежеквартально) | 0 | — | — |
 | cba_261 | 261 | Statistical overview | Վիճակագրական ամփոփագիր | Статистический обзор | 9626 | 2024-01-31 | 2026-09-30 |
@@ -139,7 +139,7 @@
 | cba_275 | 275 | Financial account | Ֆինանսական հաշիվ | Финансовый счет | 0 | — | — |
 | propmon | 277 | Residential Property Price Index | Բնակելի անշարժ գույքի գների ինդեքս | Индекс цен на жилую недвижимость | 1940 | 2018-03-31 | 2026-09-30 |
 | cba_278 | 278 | Statistical overview | Վիճակագրական ակնարկ | Статистический обзор | 0 | — | — |
-| cba_279 | 279 | Claims | Հատուցում | Страховые выплаты | 0 | — | — |
+| cba_279 | 279 | Claims | Հատուցում | Страховые выплаты | 800 | 2010-03-31 | 2026-09-30 |
 | cba_282 | 282 | Financial markets (Time series) | Ֆինանսական շուկաներ (ժամանակային շարքեր) | Финансовые рынки (временные ряды) | 0 | — | — |
 | cba_286 | 286 | Secondary market turnover of Armenian dram-denominated government bonds | ՀՀ դրամով պետական պարտատոմսերով երկրորդային շուկայի շրջանառություն | Оборот вторичного рынка государственных облигаций в драмах | 0 | — | — |
 | cba_288 | 288 | Repo market turnover | Ռեպո շուկայի շրջանառություն | Оборот рынка репо | 0 | — | — |
@@ -149,9 +149,9 @@
 | cba_296 | 296 | Financial leasing by credit organizations | ՀՀ վարկային կազմակերպությունների կողմից տրամադրված լիզինգի վերաբերյալ | Финансовый лизинг кредитных организаций | 384 | 2024-03-31 | 2025-12-31 |
 | cba_297 | 297 | GDP components calculated by Expenditure approach | Եկամուտների օգտագործման եղանակով հաշվարկված ՀՆԱ-ի բաղադրատարրերը | Компоненты ВВП, рассчитанные методом использования доходов | 3016 | 2012-12-31 | 2026-09-30 |
 | cba_299 | 299 | GDP components calculated by Income approach (NACE 2) | Եկամուտների ձևավորման եղանակով հաշվարկված ՀՆԱ-ի բաղադրատարրերն ՏԳՏՀԴ Խմբ. 2 | Компоненты ВВП, рассчитанные методом формирования по источникам доходов (КДЕС ред. 2) | 0 | — | — |
-| cba_301 | 301 | Guaranteed Attracted Funds Of the RA Banking System | ՀՀ բանկային համակարգի երաշխավորված ներգրավված միջոցներ | Гарантированные привлеченные средства банковской системы РА | 0 | — | — |
+| cba_301 | 301 | Guaranteed Attracted Funds Of the RA Banking System | ՀՀ բանկային համակարգի երաշխավորված ներգրավված միջոցներ | Гарантированные привлеченные средства банковской системы РА | 92 | 2021-03-31 | 2026-09-30 |
 | cba_303 | 303 | Monthly transfers received from abroad in the name of individuals through RA banks and made abroad by individuals from RA | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրներից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված ամսական փոխանցումներ | Ежемесячные переводы из-за рубежа на имя физических лиц через банки РА и переводы физических лиц из РА за рубеж | 2616 | 2007-01-31 | 2026-10-31 |
-| cba_306 | 306 | RA Banking System Capital adequacy and liqudity normativs | ՀՀ բանկային համակարգի կապիտալի համարժեքության և իրացվելիության նորմատիվները | Нормативы достаточности капитала и ликвидности банковской системы РА | 0 | — | — |
+| cba_306 | 306 | RA Banking System Capital adequacy and liqudity normativs | ՀՀ բանկային համակարգի կապիտալի համարժեքության և իրացվելիության նորմատիվները | Нормативы достаточности капитала и ликвидности банковской системы РА | 747 | 2006-12-31 | 2026-10-31 |
 | cba_307 | 307 | Gross Domestic Product, according to the methodology of system of national accounts (SNA 1993) | Համախառն ներքին արդյունք (Աղբյուրը` ՀՀ Վիճակագրական Կոմիտե), ըստ Ազգային հաշիվների համակարգ 1993թ. ձեռնարկի մեթոդաբանության | Валовой внутренний продукт (источник: Статистический комитет РА) по методологии Системы национальных счетов 1993 года | 11557 | 2000-03-31 | 2014-12-31 |
 | cba_309 | 309 | Money Transfers | Դրամական փոխանցումներ | Денежные переводы | 0 | — | — |
 | cba_313 | 313 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by currencies | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ արժույթների | Денежные переводы физических лиц из-за рубежа и за рубеж через коммерческие банки РА, по валютам | 0 | — | — |
@@ -652,15 +652,15 @@
 |---|---|---|
 | bulletin_revisions | OK | 721 of 9626 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source |
 | bulletin_scale_conflicts | OK | 0 Statistical overview edition values differ from the chosen value by about 1000 times (an undeclared change of scale between editions; declare it in bulletin.py) |
-| cross_language_value_mismatch | WARN | 132 values on which the English and Armenian versions differ by more than 1e-9 of their magnitude (cba_235 76, cba_110 26, cba_72 12, cba_116 5, cba_221 5, cba_194 4, cba_223 3, cba_213 1); see v_language_difference |
+| cross_language_value_mismatch | WARN | 143 values on which the English and Armenian versions differ by more than 1e-9 of their magnitude (cba_235 76, cba_110 26, cba_72 12, cba_134 7, cba_116 5, cba_221 5, cba_194 4, cba_223 3, cba_306 3, cba_213 1, cba_279 1); see v_language_difference |
 | duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
-| edge_zero_observations | WARN | 28120 leading zeros, 26821 trailing zeros and 39627 values of all-zero series flagged in observation.value_status |
+| edge_zero_observations | WARN | 28147 leading zeros, 26827 trailing zeros and 39633 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 821115 canonical observations |
-| generic_series | OK | 10269 series in 72 datasets |
+| generic_observations | OK | 838402 canonical observations |
+| generic_series | OK | 11235 series in 79 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
-| generic_series_units | OK | 0 generic series without unit and scale; 7196 from source labels, 2839 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
+| generic_series_units | OK | 0 generic series without unit and scale; 8152 from source labels, 2849 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
 | implausible_operation_rates | WARN | 2 market and REPO operations with a negative rate, a rate above 50% or a weighted average outside the minimum and maximum (government_bonds EUR) |
 | implausible_values | WARN | 31 isolated spikes in 23 series (cba_117, cba_148, cba_221) and 322 zero exchange rates or index levels flagged in observation.value_status; the published value is kept |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
@@ -671,10 +671,10 @@
 | raw_word_documents | OK | 963 extracted DOC/DOCX text units |
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
 | repo_operations | OK | 9683 REPO operation records on 411 days; 9683 matched to the Armenian workbook, 0 with rate differences |
-| scale_adjusted_observations | WARN | 2516 observations in 47 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
-| series_hierarchy | WARN | 1048 verified breakdowns of 1030 aggregates place 4910 series under a parent; 91 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
+| scale_adjusted_observations | WARN | 3263 observations in 55 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
+| series_hierarchy | WARN | 1051 verified breakdowns of 1033 aggregates place 4933 series under a parent; 92 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
 | series_label_collisions | WARN | 32 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
-| source_cell_lineage | OK | 1661312 generic value-level source links |
+| source_cell_lineage | OK | 1695786 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
@@ -682,8 +682,8 @@
 | unexplained_scale_breaks | OK | 0 series with a stable level shift of about 1000 times; document real scale breaks in data/metadata/scale_breaks.csv |
 | unified_observation_keys | OK | 0 duplicate (origin, series, comparison, date) keys in v_observation |
 | unknown_unit_codes | OK | 0 unit codes used in v_observation but missing from dim_unit |
-| unnormalized_workbooks | WARN | 15 downloaded workbooks in 8 sections are kept only as raw cells, not normalized (sections 32, 44, 134, 137, 255, 279, 301, 306); see v_file_coverage |
+| unnormalized_workbooks | WARN | 2 downloaded workbooks in 1 sections are kept only as raw cells, not normalized (sections 32); see v_file_coverage |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
-| workbook_tables | OK | 150 of 150 declared workbook tables normalized into 7004 series; 7004 matched to Armenian workbooks |
-| workbook_values_without_armenian | WARN | 1821 workbook values have no Armenian counterpart to check them against (an Armenian sheet or column that is missing or cannot be paired) (cba_223 1657 in 53 periods, cba_251 156 in 1 periods, cba_221 7 in 1 periods, cba_102 1 in 1 periods) |
+| workbook_tables | OK | 160 of 160 declared workbook tables normalized into 7970 series; 7970 matched to Armenian workbooks |
+| workbook_values_without_armenian | WARN | 1829 workbook values have no Armenian counterpart to check them against (an Armenian sheet or column that is missing or cannot be paired) (cba_223 1657 in 53 periods, cba_251 156 in 1 periods, cba_279 8 in 1 periods, cba_221 7 in 1 periods, cba_102 1 in 1 periods) |
