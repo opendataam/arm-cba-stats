@@ -10,6 +10,7 @@ import xlrd
 from lxml import etree
 
 from . import config
+from .bulletin import parse_bulletins
 from .hierarchy import infer_hierarchy
 from .parser import SourceParser
 from .pdf import read_pdf, significant_units
@@ -307,7 +308,8 @@ def build() -> None:
                 insert(connection, "meta_extraction", [{"file_id": file["file_id"], "extractor": "json",
                                                         "status": "ok", "n_items": 1, "error": None}])
         process_workbooks(connection, files, parser)
-        insert(connection, "meta_workbook_table", parse_workbooks(connection, files, parser))
+        insert(connection, "meta_workbook_table",
+               parse_workbooks(connection, files, parser) + parse_bulletins(connection, files, parser))
         repo_records, repo_error = parse_repo(connection, files)
         if repo_error:
             log.error("REPO workbook not normalized: %s", repo_error)

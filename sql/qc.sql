@@ -42,8 +42,15 @@ SELECT * FROM (
     SELECT 'scale_adjusted_observations', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' observations in ' || count(DISTINCT series_id)::VARCHAR
            || ' series were published at another scale than their unit; value_in_unit = value * scale_factor'
-           || ' (data/metadata/scale_breaks.csv)'
+           || ' (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py)'
     FROM observation WHERE scale_factor <> 1
+    UNION ALL
+    SELECT 'bulletin_scale_conflicts', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*)::VARCHAR || ' Statistical overview edition values differ from the chosen value by about 1000 times'
+           || ' (an undeclared change of scale between editions; declare it in bulletin.py)'
+    FROM observation_source src JOIN observation o USING (observation_id) JOIN dim_series s USING (series_id)
+    WHERE s.source_kind = 'bulletin' AND o.value * o.scale_factor <> 0
+      AND abs((src.value_difference + o.value * o.scale_factor) / (o.value * o.scale_factor)) BETWEEN 700 AND 1400
     UNION ALL
     SELECT 'unexplained_scale_breaks', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(DISTINCT series_id)::VARCHAR || ' series with a stable level shift of about 1000 times'
@@ -133,7 +140,16 @@ SELECT * FROM (
     SELECT 'cross_language_value_mismatch',
            CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' values differing by more than 1e-8'
-    FROM observation_source WHERE abs(value_difference) > 1e-8
+    FROM observation_source src JOIN observation o USING (observation_id) JOIN dim_series s USING (series_id)
+    WHERE abs(src.value_difference) > 1e-8 AND s.source_kind <> 'bulletin'
+    UNION ALL
+    SELECT 'bulletin_revisions', 'OK',
+           count(DISTINCT o.observation_id)::VARCHAR || ' of ' || (SELECT count(*) FROM observation JOIN dim_series USING (series_id)
+                                                                  WHERE source_kind = 'bulletin')::VARCHAR
+           || ' Statistical overview observations were revised between monthly editions; the latest edition is kept'
+           || ' and every edition remains in observation_source'
+    FROM observation_source src JOIN observation o USING (observation_id) JOIN dim_series s USING (series_id)
+    WHERE s.source_kind = 'bulletin' AND abs(src.value_difference) > 1e-8
     UNION ALL
     SELECT 'translation_english', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' Armenian source strings awaiting English translation'

@@ -25,7 +25,7 @@ Type: `BASE TABLE`. Long-format generic series from complete CBA exports and sel
 |---|---|---|---|
 | series_id | VARCHAR | False | Content-based identifier cba_<section>_<frequency>_<measure>_<hash>. The hash covers the section, the export table label (or the declared workbook table key), the normalized English row label and its occurrence number among identical labels, so it does not shift when CBA inserts or reorders other rows. |
 | dataset_id | VARCHAR | False | — |
-| source_kind | VARCHAR | False | json_export: complete JSON export of a portal section; workbook: table declared in workbook_series.py and read from raw_xlsx_cell. |
+| source_kind | VARCHAR | False | json_export: complete JSON export of a portal section; workbook: table declared in workbook_series.py and read from raw_xlsx_cell; bulletin: Armenian-only table of the monthly Statistical overview (section 261) declared in bulletin.py, merged over its editions. |
 | source_file_id | VARCHAR | False | English source file (meta_file) of the series: the JSON export or the workbook. |
 | table_key | VARCHAR | False | Stable key of the source table: export/<table label> for JSON exports, the declared key for workbook tables. With the label it distinguishes series that share a label, such as the NACE 1.1 and NACE 2 tables of section 307. |
 | frequency | VARCHAR | True | daily, monthly, quarterly, annual or irregular, from the export table label. |
@@ -171,7 +171,7 @@ Type: `BASE TABLE`. Inventory and extraction outcome for every XLSX or legacy XL
 
 ## `main.meta_workbook_table`
 
-Type: `BASE TABLE`. Outcome of every workbook table declared in workbook_series.py: source files, series and observations produced, Armenian series matched by value, and errors.
+Type: `BASE TABLE`. Outcome of every workbook table declared in workbook_series.py or bulletin.py: source files, series and observations produced, Armenian series matched by value (for the Armenian-only Statistical overview, every series), and errors. For the Statistical overview hy_file_id is the latest edition and error lists editions that could not be read.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
@@ -218,7 +218,7 @@ Type: `BASE TABLE`. Value-level lineage from canonical generic observations to E
 | source_period | VARCHAR | False | — |
 | source_value | DOUBLE | True | — |
 | source_value_text | VARCHAR | True | — |
-| value_difference | DOUBLE | True | — |
+| value_difference | DOUBLE | True | Source value minus the canonical value: the difference between language versions, or for the Statistical overview the revision of an earlier monthly edition against the latest one. |
 
 ## `main.pdf_link`
 

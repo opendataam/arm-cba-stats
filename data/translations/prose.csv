@@ -193,6 +193,19 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 Վերարտադրելի տվյալների հավաքիչ և եռալեզու [DuckDB](https://duckdb.org/) տվյալների բազա Հայաստանի Կենտրոնական բանկի [վիճակագրական պորտալի](https://www.cba.am/en/statistics) համար։ Նախագիծը ռեկուրսիվ կերպով արխիվացնում է պորտալի անգլերեն և հայերեն տարբերակները, ամբողջական արտահանումները փոխարկում է նորմալացված դիտարկումների, պահպանում է կապակցված XLS/XLSX/PDF ֆայլերի բովանդակությունը և ինտեգրում է արդեն գոյություն ունեցող `arm-cba-pricemon` և `arm-cba-propmon` նախագծերը։ Ծագման և վերարտադրելիության մոտեցումը հետևում է `arm-tax-stats`-ին։
 
 Ընթացիկ պատկերը պարունակում է **352 HTML էջ**, **467 հաջողությամբ ներբեռնված ֆայլ** (256 ամբողջական արտահանում և 211 կապակցված փաստաթուղթ), **764,912 վերլուծական դիտարկում**, **2,282,448 պահպանված Excel բջիջ** և **2,468 դուրս բերված PDF էջ**։ Թարգմանության գործընթացն ընդգրկում է **22,027 նշանակալի հայերեն աղբյուրային տող**։",manual,manual
+en,hy,8c067f35ae66220912d405d8be2b8aa6c4971522d1db5681d4131e7a719af2b5,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **774,538 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **22,485 significant Armenian source strings**.","# Հայաստանի Կենտրոնական բանկի վիճակագրությունը DuckDB-ում
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+Վերարտադրելի տվյալների հավաքիչ և եռալեզու [DuckDB](https://duckdb.org/) տվյալների բազա Հայաստանի Կենտրոնական բանկի [վիճակագրական պորտալի](https://www.cba.am/en/statistics) համար։ Նախագիծը ռեկուրսիվ կերպով արխիվացնում է պորտալի անգլերեն և հայերեն տարբերակները, ամբողջական արտահանումները փոխարկում է նորմալացված դիտարկումների, պահպանում է կապակցված XLS/XLSX/PDF ֆայլերի բովանդակությունը և ինտեգրում է արդեն գոյություն ունեցող `arm-cba-pricemon` և `arm-cba-propmon` նախագծերը։ Ծագման և վերարտադրելիության մոտեցումը հետևում է `arm-tax-stats`-ին։
+
+Ընթացիկ պատկերը պարունակում է **352 HTML էջ**, **467 հաջողությամբ ներբեռնված ֆայլ** (256 ամբողջական արտահանում և 211 կապակցված փաստաթուղթ), **774,538 վերլուծական դիտարկում**, **2,282,448 պահպանված Excel բջիջ** և **2,468 դուրս բերված PDF էջ**։ Թարգմանության գործընթացն ընդգրկում է **22,485 նշանակալի հայերեն աղբյուրային տող**։",manual,manual
 en,hy,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
 
 This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
@@ -544,6 +557,11 @@ en,hy,158eb3fa87fd9bc4f722d1e06aac7777ae7b8f05c8ebd867ce53317447c3922e,"## 24. A
 Section 227 publishes official exchange rates only as a workbook. Its four sheets (monthly and annual, end of period and period average) are normalized into one series per currency, with units such as AMD per US dollar; the Iranian rial is quoted per 100 rials. Armenian labels come from the Armenian workbook, whose series are matched to the English ones by equal values.","## 24. Դրամի փոխարժեքներ
 
 227-րդ բաժինը պաշտոնական փոխարժեքները հրապարակում է միայն Excel գրքի տեսքով։ Դրա չորս թերթերը (ամսական և տարեկան, ժամանակաշրջանի վերջի և միջին) նորմալացվում են յուրաքանչյուր արժույթի համար առանձին շարքի՝ «ՀՀ դրամ / ԱՄՆ դոլար» տիպի միավորներով։ Իրանական ռիալը գնանշվում է 100 ռիալի համար։ Հայերեն պիտակները վերցվում են գրքի հայերեն տարբերակից, որի շարքերը անգլերենի հետ համադրվում են արժեքների համընկնմամբ։",manual,manual
+en,hy,c05c95938404747cb4fcb1bb3c42def18f5a0fd5e2061f457367a544315a94c7,"## 24. AMD exchange rates
+
+Section 227 publishes official exchange rates only as a workbook. Its four sheets (monthly and annual, end of period and period average) are normalized into one series per currency, with units such as AMD per US dollar; the Iranian rial is quoted per 100 rials. Armenian labels come from the Armenian workbook, whose series are matched to the English ones by equal values. The second chart shows the daily average AMD/USD rate formed in the foreign exchange market, which only the Armenian monthly Statistical overview (section 261) publishes; its editions are merged into one daily series from December 2024.","## 24. Դրամի փոխարժեքներ
+
+227-րդ բաժինը պաշտոնական փոխարժեքները հրապարակում է միայն Excel գրքի տեսքով։ Դրա չորս թերթերը (ամսական և տարեկան, ժամանակաշրջանի վերջի և միջին) նորմալացվում են յուրաքանչյուր արժույթի համար առանձին շարքի՝ «ՀՀ դրամ / ԱՄՆ դոլար» տիպի միավորներով։ Իրանական ռիալը գնանշվում է 100 ռիալի համար։ Հայերեն պիտակները վերցվում են գրքի հայերեն տարբերակից, որի շարքերը անգլերենի հետ համադրվում են արժեքների համընկնմամբ։ Երկրորդ գրաֆիկը ցույց է տալիս արժութային շուկայում ձևավորված ՀՀ դրամ / ԱՄՆ դոլար օրական միջին փոխարժեքը, որը հրապարակում է միայն հայերեն ամսական Վիճակագրական ամփոփագիրը (261-րդ բաժին). դրա թողարկումները համախմբված են մեկ օրական շարքում՝ 2024 թ. դեկտեմբերից։",manual,manual
 en,hy,9fe8a07afccb88bee074b593770fdde657762997ead55947fd16b5eff877a357,"## 24. Linked workbook preservation
 
 Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This is a lossless document layer, distinct from normalized JSON observations.","Պիտանի է միայն թարգմանությունը, առանց ծանոթագրությունների և այլ լրացուցիչ տեղեկությունների: Խնդրում եմ թարգմանել հետևյալ անգլերեն տեքստը հայերեն:
@@ -585,6 +603,11 @@ Complete extracted page text is stored for collected PDFs, including methodology
 ## 26. PDF էջերի ցանկ
 
 Ավելացված բոլոր PDF ֆայլերի համար պահպանվում է էջերի ամբողջական տեքստը, ներառյալ մեթոդաբարաշարերը և վիճակագրական հրատարակությունները: Անփոփոխ PDF ֆայլերը պահվում են `data/raw/files` ֆոլդերում և երկու արտաքին նախագծերում:",translategemma-12b-it,direct
+en,hy,f008c1ad28e882134e69ddec4746311296c8b874a7a599fa8c53ae2c0027d00e,"## 27. Linked workbook preservation
+
+Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This lossless document layer is distinct from normalized observations; only the workbook tables declared in `workbook_series.py` (sections 24–26) and the Statistical overview tables declared in `bulletin.py` are also normalized into series, and `meta_workbook_table` records their outcome.","## 27. Կապակցված Excel գրքերի պահպանում
+
+Շատ հին և մասնագիտացված հրապարակումներ առկա են միայն XLS կամ XLSX տեսքով՝ տարաբնույթ կառուցվածքով։ Յուրաքանչյուր ոչ դատարկ բջիջ պահվում է ըստ ֆայլի, թերթի և կոորդինատների։ Առանց կորուստների այս փաստաթղթային շերտն առանձին է նորմալացված դիտարկումներից. շարքերի են նորմալացվում միայն `workbook_series.py`-ում հայտարարված գրքերի աղյուսակները (24–26 բաժիններ) և `bulletin.py`-ում հայտարարված Վիճակագրական ամփոփագրի աղյուսակները, իսկ `meta_workbook_table`-ը գրանցում է դրանց մշակման արդյունքը։",manual,manual
 en,hy,0ef814dddc6499b9d18713e0b16c6c6ce94b9a9be25e8d134ddc1eec101983ae,"## 27. Linked workbook preservation
 
 Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This lossless document layer is distinct from normalized observations; only the workbook tables declared in `workbook_series.py` (sections 24–26) are also normalized into series, and `meta_workbook_table` records their outcome.","## 27. Կապակցված Excel գրքերի պահպանում
@@ -897,6 +920,27 @@ en,hy,668429cef24a2ae0814f990532635abc5b4cebccd0f513e81d441c58366be7fc,"## Impor
 Պարտադիր թարգմանությունը ընդգրկում է միայն վերլուծական լեյբելները, գրածանոցները և մեթոդաբանությունը. ամբողջական PDF ֆայլերը/աշխատանքային ձևաչափերը մնում են հասանելի արևելահայերեն լեզվով։
 
 Ձեռքով թարգմանված տերմինները պետք է տեղադրվեն `data/translations/overrides.csv` ֆայլում։",translategemma-12b-it,direct_retry
+en,hy,adfe732f87aadd62719bbb1765dfa28ba420b1ed1176870fb9ee27e73d41e41e,"## Important caveats
+
+- Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
+- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`. Complete JSON exports supply most normalized generic series; in addition, the workbook tables declared in `src/arm_cba_stats/workbook_series.py` (exchange rates, interest rates, GDP, money transfers, loans by sector and inflation expectations) are normalized with the same fields and `dim_series.source_kind = 'workbook'`, and 32 tables of the Armenian-only monthly Statistical overview (section 261) are merged over its editions by `bulletin.py` with `source_kind = 'bulletin'`. Other workbooks are not coerced into a time-series model.
+- `period_date` and `observation_date` are period end dates as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025). `period_month` is empty for quarterly and annual series, and `period_quarter` is empty for annual series. The original `period_label` is always retained.
+- CBA exports write 0 both for true zeros and for periods outside an indicator's compiled range. Zero runs at the start or end of a series and all-zero series are flagged in `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); treat them as missing unless a true zero is known.
+- Some portal sections serve a byte-identical export of another section (273 and 275, 51 and 245). Such data is normalized once, under the lower section number, and `dim_dataset.duplicate_of` links the other section to it.
+- Price indices around 100 are not percentage changes; specialist price views provide derived changes. Property calculation modes and units must not be mixed.
+- Only documents linked from the recursively discovered statistics portal at collection time are included. Broken links and parser failures remain visible in `meta_file` and `meta_extraction`.
+- `dim_series.parent_series_id` links a component to the aggregate it adds up to. The hierarchy is inferred from the values: an aggregate equals the signed sum of a group of rows of the same table in the checked periods, and `series_breakdown` keeps the evidence. Rows of incomplete breakdowns and memorandum items stay without a parent, and some aggregates have alternative breakdowns (`hierarchy_breakdown`). Exclude `is_aggregate` rows, or keep one level, before summing series.
+- Official English labels are preserved in `en_official`. The Russian labels of all generic series and the Russian names of sections and workbook tables are reviewed (`data/translations/overrides.csv`); balance-of-payments, investment-position and external-debt labels are composed from BPM6 terms. Other English and Russian outputs, such as page and file titles, notes and prose, are machine-generated locally, marked unreviewed and cached. Required coverage is limited to analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian.","## Կարևոր վերապահումներ
+
+- Ընդհանուր վերլուծական դիտարկումները վերցված են ամբողջական JSON արտահանումներից։ Արժեքները պահպանում են հրապարակված միավորները և երբեք չեն վերահաշվարկվում։ Հաճախականությունը և ցուցանիշը վերցվում են արտահանման աղյուսակի պիտակից (օրինակ՝ `value, quarter`)։ Միավորները վերցվում են տողի անգլերեն կամ հայերեն պիտակից. եթե պիտակները նշում են միայն արժույթը, մասշտաբը սահմանվում է `data/metadata/unit_rules.csv`-ում փաստաթղթավորված կանոնով։ `dim_series.unit_basis`-ը ցույց է տալիս՝ միավորը նշված է պիտակում (`label`), սահմանված է այլ բաժնի պիտակավորված շարքի հետ համընկնմամբ (`cross_check`), թե արտածված է մեծությունների կարգից (`inferred`)։
+- Կապված XLS/XLSX հրապարակումներն ունեն տարբեր կառուցվածք։ Յուրաքանչյուր ոչ դատարկ բջիջ պահպանվում է `raw_xlsx_cell`-ում։ Նորմալացված ընդհանուր շարքերի մեծ մասը տալիս են ամբողջական JSON արտահանումները. բացի այդ, `src/arm_cba_stats/workbook_series.py`-ում հայտարարված Excel գրքերի աղյուսակները (փոխարժեքներ, տոկոսադրույքներ, ՀՆԱ, դրամական փոխանցումներ, վարկեր ըստ ոլորտների և գնաճային սպասումներ) նորմալացվում են նույն դաշտերով և `dim_series.source_kind = 'workbook'` արժեքով, իսկ միայն հայերենով հրապարակվող ամսական Վիճակագրական ամփոփագրի (261-րդ բաժին) 32 աղյուսակները `bulletin.py`-ն համախմբում է ըստ թողարկումների՝ `source_kind = 'bulletin'` արժեքով։ Մյուս գրքերը չեն բերվում ժամանակային շարքերի մոդելի։
+- `period_date`-ը և `observation_date`-ը ժամանակաշրջանի ավարտի ամսաթվերն են, ինչպես հրապարակում է ԿԲ-ն (2025-03-31՝ 2025 թ. I եռամսյակի համար, 2025-12-31՝ 2025 թ. համար)։ `period_month`-ը դատարկ է եռամսյակային և տարեկան շարքերի համար, իսկ `period_quarter`-ը՝ տարեկան շարքերի համար։ Սկզբնական `period_label`-ը միշտ պահպանվում է։
+- ԿԲ արտահանումները 0 են գրում թե՛ իրական զրոների, թե՛ ցուցանիշի հաշվարկման միջակայքից դուրս ժամանակաշրջանների համար։ Շարքի սկզբի կամ վերջի զրոների հաջորդականությունները և ամբողջությամբ զրոյական շարքերը նշված են `value_status`-ում (`leading_zero`, `trailing_zero`, `all_zero_series`). դրանք դիտարկեք որպես բացակայող արժեքներ, եթե հայտնի չէ, որ զրոն իրական է։
+- Պորտալի որոշ բաժիններ տրամադրում են այլ բաժնի բայթ առ բայթ նույնական արտահանումը (273 և 275, 51 և 245)։ Այդպիսի տվյալները նորմալացվում են մեկ անգամ՝ բաժնի փոքր համարի ներքո, իսկ `dim_dataset.duplicate_of`-ը դրան կապում է մյուս բաժինը։
+- 100-ի շուրջ գների ինդեքսները տոկոսային փոփոխություններ չեն. գների մասնագիտացված դիտումները տալիս են ածանցյալ փոփոխություններ։ Անշարժ գույքի վիճակագրության հաշվարկման եղանակներն ու միավորները մի խառնեք։
+- Ներառված են միայն այն փաստաթղթերը, որոնց հղումները հավաքման պահին կային ռեկուրսիվ շրջանցված վիճակագրական պորտալում։ Կոտրված հղումներն ու մշակման սխալները տեսանելի են մնում `meta_file`-ում և `meta_extraction`-ում։
+- `dim_series.parent_series_id`-ը բաղադրիչը կապում է այն ագրեգատի հետ, որի գումարի մեջ այն մտնում է։ Հիերարխիան արտածված է արժեքներից. ագրեգատը ստուգված ժամանակաշրջաններում հավասար է նույն աղյուսակի տողերի խմբի՝ նշաններով հաշված գումարին, իսկ `series_breakdown`-ը պահում է ապացույցը։ Թերի բաշխումների տողերը և տեղեկատու հոդվածները մնում են առանց ծնողի, իսկ որոշ ագրեգատներ ունեն այլընտրանքային բաշխումներ (`hierarchy_breakdown`)։ Շարքերը գումարելուց առաջ բացառեք `is_aggregate` տողերը կամ թողեք մեկ մակարդակ։
+- Պաշտոնական անգլերեն պիտակները պահպանված են `en_official`-ում։ Բոլոր ընդհանուր շարքերի ռուսերեն պիտակները և բաժինների ու Excel գրքերի աղյուսակների ռուսերեն անվանումները ստուգված են (`data/translations/overrides.csv`). վճարային հաշվեկշռի, միջազգային ներդրումային դիրքի և արտաքին պարտքի պիտակները կազմված են ՎՀՁ6-ի տերմիններից։ Մյուս անգլերեն և ռուսերեն տեքստերը՝ էջերի և ֆայլերի անվանումները, ծանոթագրությունները և շարադրանքը, թարգմանված են տեղային մոդելով, նշված են որպես չստուգված և պահվում են քեշում։ Պարտադիր ծածկույթը սահմանափակված է վերլուծական պիտակներով, ծանոթագրություններով և մեթոդաբանությամբ. PDF-երի և Excel գրքերի ամբողջական տեքստը հասանելի է հայերենով։",manual,manual
 en,hy,e5072b8de2cd0b43c2ad00114eaf73cfcaacb2dc89cb44c6ed052ae1dbb06cbd,"## Important caveats
 
 - Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
@@ -1147,6 +1191,7 @@ en,hy,1009c89bbd53273d30334d91505e1d9fd232c4cf7e352b52202fb9b026562b73,"## Main 
 | meta_page / meta_file / meta_extraction | Աղբյուրների ցանկ, ստուգիչ գումարներ և մշակման արդյունքներ |
 | meta_workbook_table | Excel գրքերի յուրաքանչյուր նորմալացված աղյուսակի մշակման արդյունքը՝ ֆայլեր, շարքեր, հայերեն համապատասխանություններ և սխալներ |
 | repo_operation / v_repo_daily | 288-րդ բաժնի ռեպո գործառնությունները և դրանց օրական հանրագումարներն ըստ արժույթների |
+| v_series_hierarchy / series_breakdown | Ընդհանուր շարքերի գումարային հիերարխիան (ծնող, բաշխում, նշան, մակարդակ, պիտակների ուղիներ) և ապացույցը, որ յուրաքանչյուր բաշխում գումարվում է |
 | v_series_hierarchy / series_breakdown | Ընդհանուր շարքերի գումարային հիերարխիան (ծնող, բաշխում, նշան, մակարդակ, պիտակների ուղիներ) և ապացույցը, որ յուրաքանչյուր բաշխում գումարվում է |
 | raw_xlsx_cell / raw_pdf_page / raw_document_text | Excel գրքերի բջիջներն առանց կորուստների և PDF/DOC/DOCX ֆայլերի ամբողջական դուրս բերված տեքստը |
 | observation_source / v_observation_lineage | Յուրաքանչյուր արժեքի ծագումը |
@@ -1643,6 +1688,65 @@ The collection includes complete XLSX, JSON and XML exports where offered, plus 
 Երբ `PRESS_RELEASE_2025Q2.pdf` ֆայլի հետ կապը խափանվեց, նույնական հրապարակումը ձեռք է առվել պաշտոնական `old.cba.am` արխիվում; `requested_url` դաշտն պահպանում է սկզբնական վեբ-էջի հասցեն:
 
 Երկու section-108 XLSX ծառայությունները մնում են HTTP 500 սխալներ, մինչդեռ նրանց JSON և XML տվյալները ձեռք են առվում։",translategemma-12b-it,direct
+en,hy,1f6dec059804ad888326676db872c1af4696f40c77e44feb397810fd0b921c62,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 774538 |
+| Generic | 759339 |
+| Series | 8092 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 22485 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Միջնորդային հաշվառում
+
+| Показатель | Արժեք |
+|---|---|
+| Էջեր | 352 |
+| Ֆայլեր | 467 |
+| Բեռնվելուներ | 256 |
+| Աղյուսակներ | 211 |
+| Նկատումներ | 774538 |
+| Համընդհանուր | 759339 |
+| Սերիաներ | 8092 |
+| Բջիջներ | 2282448 |
+| PDF էջեր | 2468 |
+| Word բլոկներ | 963 |
+| Անգլերեն թարգմանություններ | 22485 |
+
+Յուրաքանչյուր էջ և ֆայլ ունի կայուն նույնացուցիչ, մူտաբնական URL, հավաքագրման ժամանակ, տեղական գտնվելու վայր և SHA-256 (եթե առկա է):
+
+`meta_file_page`-ը պահպանում է յուրաքանչյուր էջը, որը կապված է մեկ փաստաթղթի հետ:
+
+`collection.json`, `files.json`, `pages.json`, `fetch_summary.json` և `integrations.json` ֆայլերը հանդիսանում են մեքենայական ընթեռնող ձևով ներկայացված տեղեկություններ:
+
+Հավաքածուն ներառում է ամբողջական XLSX, JSON և XML ձևաչափերով արտահանումներ, որոնք հասանելի են, ինչպես նաև կապված լինող հնացած XLS, XLSX, PDF, DOC և DOCX ֆայլեր:
+
+Արագույնները պահպանվում են, նույնիսկ այն դեպքում, երբ մի վերլուծիչ չի կարողանում մեկնաբանել հնացած կամ վնասված ֆայլ:
+
+Երբեք չենթարկվեք անձեռք առման գործընթացներին։
+
+Երբ `PRESS_RELEASE_2025Q2.pdf` ֆայլի հետ կապը խափանվեց, նույնական հրապարակումը ձեռք է առվել պաշտոնական `old.cba.am` արխիվում; `requested_url` դաշտն պահպանում է սկզբնական վեբ-էջի հասցեն:
+
+Երկու section-108 XLSX ծառայությունները մնում են HTTP 500 սխալներ, մինչդեռ նրանց JSON և XML տվյալները ձեռք են առվում։",translategemma-12b-it,direct
+en,hy,b0485524b9ba2a8a8dce5457c2b70c1d6fdecdbb05a98d1a483b756b9ce4371a,"## Statistical overview
+
+The monthly Statistical overview (section 261) is the statistics part of the CBA bulletin and is published only in Armenian. Every edition repeats the same tables for December of the previous year and the months of the current year, so the 14 collected editions (August 2025 to September 2026) cover December 2024 to September 2026; the table of seasonally adjusted monetary aggregates starts in January 2024, and three tables give daily exchange rates. `bulletin.py` normalizes the 32 tables that have no other machine-readable source (seasonally adjusted aggregates, credit organizations, net foreign assets of depository corporations, CBA operations, the foreign exchange market, interbank loans, financial organizations, insurance, investment services, pawnshops, exchange offices and payment systems) into `dim_series` and `observation` with `source_kind = 'bulletin'`. Tables that repeat another section (balance of payments, investment position, external debt, monetary aggregates, analytical accounts, loans and deposits by sector) are not normalized again. Month columns are headed by a single Armenian letter, which is ambiguous (Հ is January, June, July or October), so months are counted on from the first column and checked against the letters. Editions are merged per series and period: equal values form a group, a value confirmed by at least two editions is preferred and among those the latest (a revision), and an unconfirmed value is chosen by closeness to the neighbouring months. Every edition stays in `observation_source`, whose `value_difference` is its revision against the chosen value. An edition of a table is rejected when a heading row holds values (values shifted against the labels) or its parts cover different periods. English and Russian labels are reviewed translations of the Armenian labels.","## Վիճակագրական ամփոփագիր
+
+Ամսական Վիճակագրական ամփոփագիրը (261-րդ բաժին) ԿԲ տեղեկագրի վիճակագրական մասն է և հրապարակվում է միայն հայերենով։ Յուրաքանչյուր թողարկում կրկնում է նույն աղյուսակները նախորդ տարվա դեկտեմբերի և ընթացիկ տարվա ամիսների համար, ուստի հավաքված 14 թողարկումները (2025 թ. օգոստոսից մինչև 2026 թ. սեպտեմբեր) ընդգրկում են 2024 թ. դեկտեմբերից մինչև 2026 թ. սեպտեմբեր ժամանակահատվածը. սեզոնայնորեն հարթեցված փողի ագրեգատների աղյուսակը սկսվում է 2024 թ. հունվարից, իսկ երեք աղյուսակ տալիս են օրական փոխարժեքներ։ `bulletin.py`-ն այն 32 աղյուսակները, որոնք այլ մեքենայաընթեռնելի աղբյուր չունեն (սեզոնայնորեն հարթեցված ագրեգատներ, վարկային կազմակերպություններ, ավանդային կազմակերպությունների զուտ արտաքին ակտիվներ, ԿԲ գործառնություններ, արժութային շուկա, միջբանկային վարկեր, ֆինանսական կազմակերպություններ, ապահովագրություն, ներդրումային ծառայություններ, գրավատներ, փոխանակման կետեր և վճարային համակարգեր), նորմալացնում է `dim_series` և `observation` աղյուսակներում՝ `source_kind = 'bulletin'` արժեքով։ Այլ բաժիններ կրկնող աղյուսակները (վճարային հաշվեկշիռ, ներդրումային դիրք, արտաքին պարտք, փողի ագրեգատներ, վերլուծական հաշիվներ, վարկեր և ավանդներ ըստ հատվածների) կրկին չեն նորմալացվում։ Ամիսների սյուները վերնագրված են մեկ հայերեն տառով, որը միանշանակ չէ (Հ-ն հունվարն է, հունիսը, հուլիսը կամ հոկտեմբերը), ուստի ամիսները հաշվվում են առաջին սյունից և ստուգվում տառերի հետ։ Թողարկումները համախմբվում են ըստ յուրաքանչյուր շարքի և ժամանակաշրջանի. հավասար արժեքները կազմում են խումբ, նախընտրվում է առնվազն երկու թողարկումով հաստատված արժեքը, իսկ դրանց մեջ՝ ամենաուշ թողարկման արժեքը (վերանայում), իսկ չհաստատված արժեքն ընտրվում է հարևան ամիսներին մոտիկությամբ։ Յուրաքանչյուր թողարկում մնում է `observation_source`-ում, որի `value_difference`-ը դրա վերանայումն է ընտրված արժեքի նկատմամբ։ Աղյուսակի թողարկումը մերժվում է, եթե վերնագրային տողը արժեքներ է պարունակում (արժեքները շեղված են պիտակների նկատմամբ) կամ աղյուսակի մասերն ընդգրկում են տարբեր ժամանակաշրջաններ։ Անգլերեն և ռուսերեն պիտակները հայերեն պիտակների ստուգված թարգմանություններն են։",manual,manual
+en,hy,ab94c87c3bda3c2a01d8cb763860e24e2fb3eba01734872af6ccfa505896bbe6,"## Statistical overview editions
+
+The Statistical overview window is short: most series cover December 2024 to September 2026, and the tables of main indicators give only the previous and the current month of each edition, so their series start in July 2025. Three table editions are rejected because their values are shifted against the labels or a part is headed with the wrong year (table 8.2 in August 2026, 8.6 in November 2025 and 5.16 in January 2026); `meta_workbook_table.error` names them. From January 2026 the income and expense rows of table 8.4 (credit organizations) are filled in thousand AMD although the unit row reads million AMD; a declared scale rule sets `observation.scale_factor` for them, and the `bulletin_scale_conflicts` check reports any other thousandfold difference between editions. `bulletin_revisions` counts observations revised between editions, such as the number of paper payment orders, which was redefined from the October 2025 edition. Table 6.5 (non-performing assets by sector) is not normalized because its date headers skip months and contain invalid dates.","## Վիճակագրական ամփոփագրի թողարկումներ
+
+Վիճակագրական ամփոփագրի պատուհանը կարճ է. շարքերի մեծ մասն ընդգրկում է 2024 թ. դեկտեմբերից մինչև 2026 թ. սեպտեմբեր ժամանակահատվածը, իսկ հիմնական ցուցանիշների աղյուսակները տալիս են յուրաքանչյուր թողարկման միայն նախորդ և ընթացիկ ամիսը, ուստի դրանց շարքերը սկսվում են 2025 թ. հուլիսից։ Աղյուսակների երեք թողարկում մերժված են, քանի որ դրանցում արժեքները շեղված են պիտակների նկատմամբ կամ աղյուսակի մի մասը վերնագրված է սխալ տարով (8.2 աղյուսակը 2026 թ. օգոստոսին, 8.6-ը՝ 2025 թ. նոյեմբերին և 5.16-ը՝ 2026 թ. հունվարին). `meta_workbook_table.error`-ը նշում է դրանք։ 2026 թ. հունվարից 8.4 աղյուսակի (վարկային կազմակերպություններ) եկամուտների և ծախսերի տողերը լրացված են հազար դրամով, թեև միավորի տողում նշված է միլիոն դրամ. հայտարարված մասշտաբի կանոնը դրանց համար սահմանում է `observation.scale_factor`, իսկ `bulletin_scale_conflicts` ստուգումը հայտնում է թողարկումների միջև ցանկացած այլ հազարապատիկ տարբերության մասին։ `bulletin_revisions`-ը հաշվում է թողարկումների միջև վերանայված դիտարկումները, օրինակ՝ թղթային վճարային հանձնարարականների քանակը, որի սահմանումը փոխվել է 2025 թ. հոկտեմբերի թողարկումից։ 6.5 աղյուսակը (չաշխատող ակտիվներն ըստ ոլորտների) նորմալացված չէ, քանի որ դրա ամսաթվերի վերնագրերում ամիսներ են բաց թողնված և կան գոյություն չունեցող ամսաթվեր։",manual,manual
 en,hy,97eea5e7c38b2cc97c2f7a15c983299acc87ec8ce28e09efacebb656e835e4e7,"## Translations
 
 Machine translations are not human-reviewed. Official English source text takes precedence over generated English. The Armenian original remains the authoritative field for translation review.","## Թարգմանություններ
@@ -1727,6 +1831,7 @@ en,hy,900d7f6ad3117019882c038958e61b319586575cb5231bf5a509ad3e1f2c6cfc,"AMD exch
 en,hy,8e125d19546698c67e1b1b7f31f4da48d329edb0a017feda222b401a84cfde88,"Analytical accounts of the CBA, monthly","Անալիտիկ զեկուցներ CBA-ի մասին, ամսական հաճախությամբ։",translategemma-12b-it,direct
 en,hy,abbea274f37597ceb45b117d193bae7095e4c44bb98ccebe8f676bc9527daa40,Armenian title,Հայերեն վերնագիր:,translategemma-12b-it,direct
 en,hy,1e193a1595593cc2259327638e277a3572959b8201d3ae2d5e6dd6c7ff0c595b,Average AMD interest rates of commercial banks (%),Առևտրային բանկերի միջին դրամային տոկոսադրույքներ (%),manual,manual
+en,hy,c03676200f4188376b0a55ec11229e83beac233bed99b202f45804082c60e48f,"Average AMD/USD rate in the foreign exchange market, daily","ՀՀ դրամ / ԱՄՆ դոլար միջին փոխարժեքն արժութային շուկայում, օրական",manual,manual
 en,hy,33b02e60e2bd783f527ae6565f1786a91c3a5e460df380946298d24155ba410c,Balance of payments: current account,Վճարային հաշվեկշիռ. ընթացիկ հաշիվ,manual,manual
 en,hy,d15b1ab2a52d31fb67df898afbfa89a1cb20d4f847b51d76f2d01d436a39a2f7,Banking-system balance indicators,Բանկային համակարգի հաշվեկշռման ցուցիչներ։,translategemma-12b-it,direct
 en,hy,4d8000301fccdede067922398f6b85d64c49a3c407b8ba4981196fdd2710562b,Bytes,"Դուք պրոֆեսիոնալ անգլերենից հայերեն թարգմանիչ եք։ Ձեր նպատակը՝ ճշտորեն փոխանցել բնօրինակի անգլերեն տեքստի իմաստն ու դետալները, ինչպես նաև պահպանել հայերեն գրականության կանոնները, բառապաշարը և մշակութային առանձնահատկությունները։
@@ -1976,6 +2081,19 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 Воспроизводимый сборщик данных и трёхъязычная база [DuckDB](https://duckdb.org/) для [статистического портала](https://www.cba.am/en/statistics) Центрального банка Армении. Проект рекурсивно архивирует английскую и армянскую версии портала, преобразует полные выгрузки данных в нормализованные наблюдения, сохраняет содержимое связанных файлов XLS/XLSX/PDF и включает существующие проекты `arm-cba-pricemon` и `arm-cba-propmon`. Подход к происхождению данных и воспроизводимости повторяет `arm-tax-stats`.
 
 Текущий снимок содержит **352 HTML-страницы**, **467 успешно загруженных файлов** (256 полных выгрузок и 211 связанных документов), **764 912 аналитических наблюдений**, **2 282 448 сохранённых ячеек книг Excel** и **2 468 извлечённых страниц PDF**. Конвейер перевода охватывает **22 027 значимые армянские строки источника**.",manual,manual
+en,ru,8c067f35ae66220912d405d8be2b8aa6c4971522d1db5681d4131e7a719af2b5,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **774,538 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **22,485 significant Armenian source strings**.","# Статистика Центрального банка Армении в DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+Воспроизводимый сборщик данных и трёхъязычная база [DuckDB](https://duckdb.org/) для [статистического портала](https://www.cba.am/en/statistics) Центрального банка Армении. Проект рекурсивно архивирует английскую и армянскую версии портала, преобразует полные выгрузки данных в нормализованные наблюдения, сохраняет содержимое связанных файлов XLS/XLSX/PDF и включает существующие проекты `arm-cba-pricemon` и `arm-cba-propmon`. Подход к происхождению данных и воспроизводимости повторяет `arm-tax-stats`.
+
+Текущий снимок содержит **352 HTML-страницы**, **467 успешно загруженных файлов** (256 полных выгрузок и 211 связанных документов), **774 538 аналитических наблюдений**, **2 282 448 сохранённых ячеек книг Excel** и **2 468 извлечённых страниц PDF**. Конвейер перевода охватывает **22 485 значимые армянские строки источника**.",manual,manual
 en,ru,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
 
 This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
@@ -2277,6 +2395,11 @@ en,ru,158eb3fa87fd9bc4f722d1e06aac7777ae7b8f05c8ebd867ce53317447c3922e,"## 24. A
 Section 227 publishes official exchange rates only as a workbook. Its four sheets (monthly and annual, end of period and period average) are normalized into one series per currency, with units such as AMD per US dollar; the Iranian rial is quoted per 100 rials. Armenian labels come from the Armenian workbook, whose series are matched to the English ones by equal values.","## 24. Курсы драма
 
 Раздел 227 публикует официальные курсы валют только в виде книги Excel. Её четыре листа (месячные и годовые, на конец периода и средние за период) нормализуются в отдельный ряд для каждой валюты с единицами вроде «армянских драмов за доллар США»; иранский риал котируется за 100 риалов. Армянские подписи берутся из армянской версии книги, ряды которой сопоставляются с английскими по совпадению значений.",manual,manual
+en,ru,c05c95938404747cb4fcb1bb3c42def18f5a0fd5e2061f457367a544315a94c7,"## 24. AMD exchange rates
+
+Section 227 publishes official exchange rates only as a workbook. Its four sheets (monthly and annual, end of period and period average) are normalized into one series per currency, with units such as AMD per US dollar; the Iranian rial is quoted per 100 rials. Armenian labels come from the Armenian workbook, whose series are matched to the English ones by equal values. The second chart shows the daily average AMD/USD rate formed in the foreign exchange market, which only the Armenian monthly Statistical overview (section 261) publishes; its editions are merged into one daily series from December 2024.","## 24. Курсы драма
+
+Раздел 227 публикует официальные курсы валют только в виде книги Excel. Её четыре листа (месячные и годовые, на конец периода и средние за период) нормализуются в отдельный ряд для каждой валюты с единицами вроде «армянских драмов за доллар США»; иранский риал котируется за 100 риалов. Армянские подписи берутся из армянской версии книги, ряды которой сопоставляются с английскими по совпадению значений. Второй график показывает ежедневный средний курс драма к доллару США на валютном рынке, который публикует только армянский ежемесячный Статистический обзор (раздел 261); его выпуски сведены в один ежедневный ряд с декабря 2024 года.",manual,manual
 en,ru,9fe8a07afccb88bee074b593770fdde657762997ead55947fd16b5eff877a357,"## 24. Linked workbook preservation
 
 Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This is a lossless document layer, distinct from normalized JSON observations.","## 24. Сохранение связанных рабочих книг
@@ -2312,6 +2435,11 @@ en,ru,342e3f6f2337b2019264e590c0b4d35f2b442d6bf8e543c487f4a8ec209e5a7b,"## 26. P
 Complete extracted page text is stored for collected PDFs, including methodology and statistical publications. Original PDF bytes remain in `data/raw/files` and in the two vendored projects.","## 26. Инвентаризация страниц в формате PDF
 
 Полный текст, извлеченный со страниц, сохраняется для всех собранных файлов PDF, включая методические материалы и статистические публикации. Оригинальные байты файлов PDF остаются в каталогах `data/raw/files` и в двух сторонних проектах.",translategemma-12b-it,direct
+en,ru,f008c1ad28e882134e69ddec4746311296c8b874a7a599fa8c53ae2c0027d00e,"## 27. Linked workbook preservation
+
+Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This lossless document layer is distinct from normalized observations; only the workbook tables declared in `workbook_series.py` (sections 24–26) and the Statistical overview tables declared in `bulletin.py` are also normalized into series, and `meta_workbook_table` records their outcome.","## 27. Сохранение связанных книг Excel
+
+Многие старые и специализированные публикации существуют только в виде XLS или XLSX с разнородной структурой. Каждая непустая ячейка хранится с указанием файла, листа и координат. Этот слой документов без потерь отделён от нормализованных наблюдений; в ряды нормализуются только таблицы книг, объявленные в `workbook_series.py` (разделы 24–26), и таблицы Статистического обзора, объявленные в `bulletin.py`, а `meta_workbook_table` фиксирует результат их разбора.",manual,manual
 en,ru,0ef814dddc6499b9d18713e0b16c6c6ce94b9a9be25e8d134ddc1eec101983ae,"## 27. Linked workbook preservation
 
 Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This lossless document layer is distinct from normalized observations; only the workbook tables declared in `workbook_series.py` (sections 24–26) are also normalized into series, and `meta_workbook_table` records their outcome.","## 27. Сохранение связанных книг Excel
@@ -2586,6 +2714,27 @@ en,ru,668429cef24a2ae0814f990532635abc5b4cebccd0f513e81d441c58366be7fc,"## Impor
 Требуемый объем охватывает только аналитические метки, примечания и методологию; полный текст PDF-файлов и рабочих тетрадей остается доступным на армянском языке.
 
 Ручная терминология должна быть размещена в файле `data/translations/overrides.csv`.",translategemma-12b-it,direct
+en,ru,adfe732f87aadd62719bbb1765dfa28ba420b1ed1176870fb9ee27e73d41e41e,"## Important caveats
+
+- Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
+- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`. Complete JSON exports supply most normalized generic series; in addition, the workbook tables declared in `src/arm_cba_stats/workbook_series.py` (exchange rates, interest rates, GDP, money transfers, loans by sector and inflation expectations) are normalized with the same fields and `dim_series.source_kind = 'workbook'`, and 32 tables of the Armenian-only monthly Statistical overview (section 261) are merged over its editions by `bulletin.py` with `source_kind = 'bulletin'`. Other workbooks are not coerced into a time-series model.
+- `period_date` and `observation_date` are period end dates as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025). `period_month` is empty for quarterly and annual series, and `period_quarter` is empty for annual series. The original `period_label` is always retained.
+- CBA exports write 0 both for true zeros and for periods outside an indicator's compiled range. Zero runs at the start or end of a series and all-zero series are flagged in `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); treat them as missing unless a true zero is known.
+- Some portal sections serve a byte-identical export of another section (273 and 275, 51 and 245). Such data is normalized once, under the lower section number, and `dim_dataset.duplicate_of` links the other section to it.
+- Price indices around 100 are not percentage changes; specialist price views provide derived changes. Property calculation modes and units must not be mixed.
+- Only documents linked from the recursively discovered statistics portal at collection time are included. Broken links and parser failures remain visible in `meta_file` and `meta_extraction`.
+- `dim_series.parent_series_id` links a component to the aggregate it adds up to. The hierarchy is inferred from the values: an aggregate equals the signed sum of a group of rows of the same table in the checked periods, and `series_breakdown` keeps the evidence. Rows of incomplete breakdowns and memorandum items stay without a parent, and some aggregates have alternative breakdowns (`hierarchy_breakdown`). Exclude `is_aggregate` rows, or keep one level, before summing series.
+- Official English labels are preserved in `en_official`. The Russian labels of all generic series and the Russian names of sections and workbook tables are reviewed (`data/translations/overrides.csv`); balance-of-payments, investment-position and external-debt labels are composed from BPM6 terms. Other English and Russian outputs, such as page and file titles, notes and prose, are machine-generated locally, marked unreviewed and cached. Required coverage is limited to analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian.","## Важные оговорки
+
+- Общие аналитические наблюдения взяты из полных JSON-выгрузок. Значения сохраняют опубликованные единицы и никогда не пересчитываются. Частота и тип показателя берутся из подписи таблицы выгрузки (например, `value, quarter`). Единицы берутся из английской или армянской подписи строки; если подписи называют только валюту, масштаб задаётся документированным правилом в `data/metadata/unit_rules.csv`. `dim_series.unit_basis` показывает, указана ли единица в подписи (`label`), установлена по совпадению с подписанным рядом другого раздела (`cross_check`) или выведена по порядку величин (`inferred`).
+- Связанные публикации XLS/XLSX имеют разную структуру. Каждая непустая ячейка сохраняется в `raw_xlsx_cell`. Большую часть нормализованных общих рядов дают полные JSON-выгрузки; кроме того, таблицы книг Excel, объявленные в `src/arm_cba_stats/workbook_series.py` (курсы валют, процентные ставки, ВВП, денежные переводы, кредиты по отраслям и инфляционные ожидания), нормализуются с теми же полями и `dim_series.source_kind = 'workbook'`, а 32 таблицы ежемесячного Статистического обзора (раздел 261), который выходит только на армянском, сводятся по выпускам модулем `bulletin.py` с `source_kind = 'bulletin'`. Остальные книги не приводятся к модели временных рядов.
+- `period_date` и `observation_date` — даты окончания периода в том виде, в каком их публикует ЦБА (2025-03-31 для I квартала 2025 года, 2025-12-31 для 2025 года). `period_month` пуст для квартальных и годовых рядов, а `period_quarter` — для годовых. Исходная `period_label` сохраняется всегда.
+- Выгрузки ЦБА записывают 0 и для настоящих нулей, и для периодов вне диапазона расчёта показателя. Серии нулей в начале или конце ряда и полностью нулевые ряды помечены в `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); считайте их пропусками, если не известно, что это настоящий ноль.
+- Некоторые разделы портала отдают побайтно идентичную выгрузку другого раздела (273 и 275, 51 и 245). Такие данные нормализуются один раз, под меньшим номером раздела, а `dim_dataset.duplicate_of` связывает с ним другой раздел.
+- Индексы цен около 100 — не процентные изменения; специализированные представления цен дают производные изменения. Не смешивайте способы расчёта и единицы в статистике недвижимости.
+- Включены только документы, на которые на момент сбора были ссылки с рекурсивно обойдённого статистического портала. Битые ссылки и ошибки разбора остаются видны в `meta_file` и `meta_extraction`.
+- `dim_series.parent_series_id` связывает компонент с агрегатом, в сумму которого он входит. Иерархия выведена по значениям: агрегат равен сумме группы строк той же таблицы с учётом знаков в проверенных периодах, а `series_breakdown` хранит подтверждение. Строки неполных разбивок и справочные статьи остаются без родителя, а у некоторых агрегатов есть альтернативные разбивки (`hierarchy_breakdown`). Перед суммированием рядов исключайте строки с `is_aggregate` или оставляйте один уровень.
+- Официальные английские подписи сохранены в `en_official`. Русские подписи всех общих рядов и русские названия разделов и таблиц книг Excel проверены (`data/translations/overrides.csv`); подписи платёжного баланса, международной инвестиционной позиции и внешнего долга составлены из терминов РПБ6. Остальные английские и русские тексты — названия страниц и файлов, примечания, связный текст — переведены машинно локальной моделью, помечены как непроверенные и кэшируются. Обязательный охват ограничен аналитическими подписями, примечаниями и методологией; полный текст PDF и книг Excel доступен на армянском.",manual,manual
 en,ru,e5072b8de2cd0b43c2ad00114eaf73cfcaacb2dc89cb44c6ed052ae1dbb06cbd,"## Important caveats
 
 - Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
@@ -2816,6 +2965,7 @@ en,ru,1009c89bbd53273d30334d91505e1d9fd232c4cf7e352b52202fb9b026562b73,"## Main 
 | meta_page / meta_file / meta_extraction | Перечень источников, контрольные суммы и результаты разбора |
 | meta_workbook_table | Результат разбора каждой нормализованной таблицы из книг Excel: файлы, ряды, армянские пары и ошибки |
 | repo_operation / v_repo_daily | Операции РЕПО раздела 288 и их дневные итоги по валютам |
+| v_series_hierarchy / series_breakdown | Аддитивная иерархия общих рядов (родитель, разбивка, знак, уровень, пути подписей) и подтверждение того, что каждая разбивка сходится по сумме |
 | v_series_hierarchy / series_breakdown | Аддитивная иерархия общих рядов (родитель, разбивка, знак, уровень, пути подписей) и подтверждение того, что каждая разбивка сходится по сумме |
 | raw_xlsx_cell / raw_pdf_page / raw_document_text | Ячейки книг Excel без потерь и полный извлечённый текст PDF/DOC/DOCX |
 | observation_source / v_observation_lineage | Происхождение каждого значения |
@@ -3269,6 +3419,65 @@ The collection includes complete XLSX, JSON and XML exports where offered, plus 
 Когда прямая ссылка на `PRESS_RELEASE_2025Q2.pdf` перестала работать, идентичная публикация была получена из официального архива `old.cba.am`; поле `requested_url` сохраняет исходный адрес веб-сайта.
 
 Два конечных пункта для XLSX в разделе 108 по-прежнему вызывают ошибки HTTP 500 на стороне сервера, но данные JSON и XML для них собираются.",translategemma-12b-it,direct
+en,ru,1f6dec059804ad888326676db872c1af4696f40c77e44feb397810fd0b921c62,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 774538 |
+| Generic | 759339 |
+| Series | 8092 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 22485 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Краткая сводка данных
+
+| Показатель | Значение |
+|---|---|
+| Страницы | 352 |
+| Файлы | 467 |
+| Экспорты | 256 |
+| Документы | 211 |
+| Записи | 774538 |
+| Общие записи | 759339 |
+| Серии | 8092 |
+| Ячейки | 2282448 |
+| Страницы PDF | 2468 |
+| Единицы текста (Word) | 963 |
+| Переводы | 22485 |
+
+Каждая страница и файл имеет уникальный идентификатор, исходный URL-адрес, временную метку получения, локальный путь и хеш SHA-256 (если доступно).
+
+Таблица `meta_file_page` содержит информацию о каждой странице, связанной с документом.
+
+Файлы `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` и `integrations.json` являются машиночитаемыми файлами манифестов.
+
+В коллекцию включены полные экспорты в форматах XLSX, JSON и XML, где это возможно, а также ссылки на устаревшие публикации в форматах XLS, XLSX, PDF, DOC и DOCX.
+
+Исходные данные сохраняются даже в тех случаях, когда парсер не может интерпретировать устаревший или поврежденный файл.
+
+Ошибки никогда не игнорируются.
+
+Когда прямая ссылка на `PRESS_RELEASE_2025Q2.pdf` перестала работать, идентичная публикация была получена из официального архива `old.cba.am`; поле `requested_url` сохраняет исходный адрес веб-сайта.
+
+Два конечных пункта для XLSX в разделе 108 по-прежнему вызывают ошибки HTTP 500 на стороне сервера, но данные JSON и XML для них собираются.",translategemma-12b-it,direct
+en,ru,b0485524b9ba2a8a8dce5457c2b70c1d6fdecdbb05a98d1a483b756b9ce4371a,"## Statistical overview
+
+The monthly Statistical overview (section 261) is the statistics part of the CBA bulletin and is published only in Armenian. Every edition repeats the same tables for December of the previous year and the months of the current year, so the 14 collected editions (August 2025 to September 2026) cover December 2024 to September 2026; the table of seasonally adjusted monetary aggregates starts in January 2024, and three tables give daily exchange rates. `bulletin.py` normalizes the 32 tables that have no other machine-readable source (seasonally adjusted aggregates, credit organizations, net foreign assets of depository corporations, CBA operations, the foreign exchange market, interbank loans, financial organizations, insurance, investment services, pawnshops, exchange offices and payment systems) into `dim_series` and `observation` with `source_kind = 'bulletin'`. Tables that repeat another section (balance of payments, investment position, external debt, monetary aggregates, analytical accounts, loans and deposits by sector) are not normalized again. Month columns are headed by a single Armenian letter, which is ambiguous (Հ is January, June, July or October), so months are counted on from the first column and checked against the letters. Editions are merged per series and period: equal values form a group, a value confirmed by at least two editions is preferred and among those the latest (a revision), and an unconfirmed value is chosen by closeness to the neighbouring months. Every edition stays in `observation_source`, whose `value_difference` is its revision against the chosen value. An edition of a table is rejected when a heading row holds values (values shifted against the labels) or its parts cover different periods. English and Russian labels are reviewed translations of the Armenian labels.","## Статистический обзор
+
+Ежемесячный Статистический обзор (раздел 261) — статистическая часть бюллетеня ЦБА, он публикуется только на армянском. Каждый выпуск повторяет одни и те же таблицы за декабрь предыдущего года и месяцы текущего, поэтому 14 собранных выпусков (с августа 2025 по сентябрь 2026 года) охватывают период с декабря 2024 по сентябрь 2026 года; таблица денежных агрегатов с устранением сезонности начинается в январе 2024 года, а три таблицы дают ежедневные курсы валют. `bulletin.py` нормализует 32 таблицы, у которых нет другого машиночитаемого источника (денежные агрегаты с устранением сезонности, кредитные организации, чистые иностранные активы депозитных организаций, операции ЦБА, валютный рынок, межбанковские кредиты, финансовые организации, страхование, инвестиционные услуги, ломбарды, обменные пункты и платежные системы), в `dim_series` и `observation` с `source_kind = 'bulletin'`. Таблицы, повторяющие другие разделы (платежный баланс, инвестиционная позиция, внешний долг, денежные агрегаты, аналитические счета, кредиты и депозиты по секторам), повторно не нормализуются. Столбцы месяцев озаглавлены одной армянской буквой, а она неоднозначна (Հ — это январь, июнь, июль или октябрь), поэтому месяцы отсчитываются от первого столбца и сверяются с буквами. Выпуски сводятся по каждому ряду и периоду: равные значения образуют группу, предпочитается значение, подтвержденное хотя бы двумя выпусками, а среди них — значение самого позднего выпуска (ревизия); неподтвержденное значение выбирается по близости к соседним месяцам. Каждый выпуск остается в `observation_source`, где `value_difference` — его ревизия относительно выбранного значения. Выпуск таблицы отбраковывается, если строка-заголовок содержит значения (значения сдвинуты относительно подписей) или части таблицы охватывают разные периоды. Английские и русские подписи — проверенные переводы армянских.",manual,manual
+en,ru,ab94c87c3bda3c2a01d8cb763860e24e2fb3eba01734872af6ccfa505896bbe6,"## Statistical overview editions
+
+The Statistical overview window is short: most series cover December 2024 to September 2026, and the tables of main indicators give only the previous and the current month of each edition, so their series start in July 2025. Three table editions are rejected because their values are shifted against the labels or a part is headed with the wrong year (table 8.2 in August 2026, 8.6 in November 2025 and 5.16 in January 2026); `meta_workbook_table.error` names them. From January 2026 the income and expense rows of table 8.4 (credit organizations) are filled in thousand AMD although the unit row reads million AMD; a declared scale rule sets `observation.scale_factor` for them, and the `bulletin_scale_conflicts` check reports any other thousandfold difference between editions. `bulletin_revisions` counts observations revised between editions, such as the number of paper payment orders, which was redefined from the October 2025 edition. Table 6.5 (non-performing assets by sector) is not normalized because its date headers skip months and contain invalid dates.","## Выпуски Статистического обзора
+
+Окно Статистического обзора короткое: большинство рядов охватывает период с декабря 2024 по сентябрь 2026 года, а таблицы основных показателей дают только предыдущий и текущий месяц каждого выпуска, поэтому их ряды начинаются в июле 2025 года. Три выпуска таблиц отбракованы, потому что значения в них сдвинуты относительно подписей или часть таблицы озаглавлена неверным годом (таблица 8.2 в августе 2026 года, 8.6 в ноябре 2025 года и 5.16 в январе 2026 года); `meta_workbook_table.error` называет их. С января 2026 года строки доходов и расходов таблицы 8.4 (кредитные организации) заполнены в тысячах драмов, хотя строка единиц указывает миллионы драмов; объявленное правило масштаба задает для них `observation.scale_factor`, а проверка `bulletin_scale_conflicts` сообщает о любых других тысячекратных расхождениях между выпусками. `bulletin_revisions` считает наблюдения, пересмотренные между выпусками, например количество бумажных платежных поручений, определение которого изменено с выпуска за октябрь 2025 года. Таблица 6.5 (проблемные активы по отраслям) не нормализована, потому что в заголовках ее дат пропущены месяцы и встречаются несуществующие даты.",manual,manual
 en,ru,97eea5e7c38b2cc97c2f7a15c983299acc87ec8ce28e09efacebb656e835e4e7,"## Translations
 
 Machine translations are not human-reviewed. Official English source text takes precedence over generated English. The Armenian original remains the authoritative field for translation review.","## Переводы
@@ -3353,6 +3562,7 @@ en,ru,900d7f6ad3117019882c038958e61b319586575cb5231bf5a509ad3e1f2c6cfc,"AMD exch
 en,ru,8e125d19546698c67e1b1b7f31f4da48d329edb0a017feda222b401a84cfde88,"Analytical accounts of the CBA, monthly","Аналитические отчеты о деятельности Центрального Банка, ежемесячно.",translategemma-12b-it,direct
 en,ru,abbea274f37597ceb45b117d193bae7095e4c44bb98ccebe8f676bc9527daa40,Armenian title,Армянский заголовок.,translategemma-12b-it,direct
 en,ru,1e193a1595593cc2259327638e277a3572959b8201d3ae2d5e6dd6c7ff0c595b,Average AMD interest rates of commercial banks (%),Средние ставки коммерческих банков в драмах (%),manual,manual
+en,ru,c03676200f4188376b0a55ec11229e83beac233bed99b202f45804082c60e48f,"Average AMD/USD rate in the foreign exchange market, daily","Средний курс драма к доллару США на валютном рынке, ежедневно",manual,manual
 en,ru,33b02e60e2bd783f527ae6565f1786a91c3a5e460df380946298d24155ba410c,Balance of payments: current account,Платёжный баланс: текущий счёт,manual,manual
 en,ru,d15b1ab2a52d31fb67df898afbfa89a1cb20d4f847b51d76f2d01d436a39a2f7,Banking-system balance indicators,Индикаторы финансовой устойчивости банковской системы.,translategemma-12b-it,direct
 en,ru,d301ade9f0d2408acf2e90c86f5029777a7d105d13615f2c8c954a374b96f88c,CBA financial-market interest rates,CBA процентные ставки на финансовом рынке.,translategemma-12b-it,direct

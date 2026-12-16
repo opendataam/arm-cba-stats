@@ -1,0 +1,560 @@
+"""Armenian-only tables of the monthly Statistical overview (section 261).
+
+The Statistical overview is the statistics part of the monthly CBA bulletin and is published only in Armenian. Every
+edition repeats the same tables with a short window: December of the previous year and the months of the current
+year. Tables that repeat another section (balance of payments, investment position, external debt, monetary
+aggregates, analytical accounts, loans and deposits by sector) are not normalized again; the tables declared here
+have no other machine-readable source. Editions are merged: a period takes the value of the latest edition that
+contains it, and every edition is kept in observation_source with its difference from that value (a revision).
+"""
+
+from __future__ import annotations
+
+import calendar
+import json
+import logging
+import re
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import date
+
+from . import series_meta
+from .parser import period
+from .utils import clean_text, stable_id
+from .workbook_series import Grid, cell_ref, load_grid, month_number
+
+log = logging.getLogger(__name__)
+
+SECTION = 261
+CONTENTS_SHEET = "Բովանդակություն"
+# Initial letter of every Armenian month name; the source heads monthly columns with these letters only.
+INITIALS = {1: "Հ", 2: "Փ", 3: "Մ", 4: "Ա", 5: "Մ", 6: "Հ", 7: "Հ", 8: "Օ", 9: "Ս", 10: "Հ", 11: "Ն", 12: "Դ"}
+LETTER = re.compile(r"^([ԴՀՓՄԱՕOՍՆ])\s*(\d{1,2})?$")
+DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.((?:19|20)\d{2})\b")
+FOOTNOTE = re.compile(r"(?<=[Ա-և\s.)`՝])\s*\d(?:\s*,\s*\d)*$")
+SKIP = re.compile(r"^(այդ թվում[՝`':]*|որից[՝`':]*)$")
+TOTAL = re.compile(r"^ընդամենը\b")
+# Heading rows that never carry values; values in them mean that the edition's values are shifted against the labels.
+HEADING = re.compile(r"^(այդ թվում[՝`':]*|որից[՝`':]*|այլ ցուցանիշներ)$")
+CURRENCIES = {
+    "ամն դոլար": "usd", "եվրո": "eur", "ռդ ռուբլի": "rub", "ռուսական ռուբլի": "rub",
+    "անգլիական ֆունտ ստեռլինգ": "gbp", "շվեյցարական ֆրանկ": "chf", "վրացական լարի": "gel",
+    "չինական յուան": "cny", "արաբական դիրհամ": "aed",
+}
+
+
+@dataclass(frozen=True)
+class BulletinTable:
+    key: str
+    sheet: str                       # sheet name, identical in every edition
+    layout: str                      # columns: indicators down, months across; rows: months down, indicators across;
+                                     # daily: days down, months across
+    unit: str | None
+    frequency: str = "monthly"
+    measure: str = "value"
+    unit_text: str | None = None     # regex that a title or unit row must contain, guarding the declared unit
+    units: tuple = ()                # (regex on the normalized label path, unit, measure); {cur} = currency code
+    levels: tuple = ()               # columns: regexes of group levels for rows that carry values themselves
+    leaf_pattern: str | None = None  # columns: rows that are children of the current group
+    skip_rows: str | None = None     # label rows that are neither groups nor series
+    label: str | None = None         # daily: the single series label
+    scale_rules: tuple = ()          # (label regex, first edition "YYYY-MM", factor): rows published at another scale
+                                     # than the unit row states; value * factor is expressed in the series unit
+
+
+def bulletin_unit(scale: str, currency: str) -> str:
+    """Unit '<scale> <currency>' for foreign-currency amounts, registered on first use."""
+    code = f"{scale}_{currency}"
+    if code not in series_meta.UNITS:
+        factor = {"thousand": 1e3, "million": 1e6}[scale]
+        hy = {"thousand": "հազար", "million": "մլն"}[scale]
+        ru = {"thousand": "тыс.", "million": "млн"}[scale]
+        series_meta.UNITS[code] = (currency.upper(), factor, "monetary_amount", f"{hy} {currency.upper()}",
+                                   f"{scale.title()} {currency.upper()}", f"{ru} {currency.upper()}")
+    return code
+
+
+def clean(text: str | None) -> str | None:
+    text = clean_text(text)
+    if not text:
+        return None
+    text = FOOTNOTE.sub("", text).strip(" ,:")
+    return text or None
+
+
+def norm(text: str) -> str:
+    return series_meta.normalize(text).replace("՝", "").replace("`", "").strip()
+
+
+@dataclass
+class Item:
+    path: tuple
+    values: dict = field(default_factory=dict)  # period -> (value, raw period, cell reference)
+
+
+# ------------------------------------------------------------------------------------------------- periods
+
+
+def letter_columns(grid: Grid, row: int) -> dict[int, tuple[str, int | None]]:
+    found = {}
+    for col in range(2, grid.max_col + 1):
+        text = clean_text(grid.text(row, col))
+        if text and (match := LETTER.match(text.replace(" ", " "))):
+            digits = match.group(2)
+            year = 2000 + int(digits) if digits and len(digits) == 2 else None
+            found[col] = (match.group(1).replace("O", "Օ"), year)
+    return found
+
+
+def date_columns(grid: Grid, row: int) -> dict[int, date]:
+    found = {}
+    for col in range(2, grid.max_col + 1):
+        text = clean_text(grid.text(row, col))
+        matches = DATE.findall(text or "")
+        if len(matches) == 1:  # a column of changes between two dates names both
+            month, year = int(matches[0][1]), int(matches[0][2])
+            if 1 <= month <= 12:
+                found[col] = date(year, month, calendar.monthrange(year, month)[1])
+    return found
+
+
+def year_at(grid: Grid, row: int, col: int) -> int | None:
+    value = grid.number(row, col) if row else None
+    return int(value) if value is not None and 1990 < value < 2100 and float(value).is_integer() else None
+
+
+def month_periods(grid: Grid) -> tuple[int, dict[int, tuple[date, str]]]:
+    """Locate the row of month letters or dates and return its columns with period end dates.
+
+    A letter alone is ambiguous (Հ is January, June, July or October), so months are counted on from the first
+    column, which must be unambiguous, and every letter is checked against the counted month. Years come from the
+    row above or from a two-digit suffix ("Դ 25"); a one-digit suffix is a footnote mark.
+    """
+    for row in range(1, min(grid.max_row, 15) + 1):
+        letters = letter_columns(grid, row)
+        if len(letters) >= 2 or (len(letters) == 1 and year_at(grid, row - 1, min(letters))):
+            periods, month, year = {}, None, None
+            for col in sorted(letters):
+                letter, explicit = letters[col]
+                explicit = explicit or year_at(grid, row - 1, col)
+                if month is None:
+                    candidates = [number for number, initial in INITIALS.items() if initial == letter]
+                    if len(candidates) != 1 or explicit is None:
+                        raise ValueError(f"First month column {cell_ref(row, col)} is ambiguous")
+                    month, year = candidates[0], explicit
+                else:
+                    month, year = (1, year + 1) if month == 12 else (month + 1, year)
+                    if INITIALS[month] != letter or (explicit is not None and explicit != year):
+                        raise ValueError(f"Month column {cell_ref(row, col)} ({letter} {explicit}) breaks the sequence")
+                periods[col] = (date(year, month, calendar.monthrange(year, month)[1]),
+                                f"{year}-{month:02d} ({clean_text(grid.text(row, col))})")
+            return row, periods
+        dates = date_columns(grid, row)
+        if len(dates) >= 2:
+            return row, {col: (value, clean_text(grid.text(row, col))) for col, value in dates.items()}
+    raise ValueError("No row of month letters or dates")
+
+
+def month_of(text: str | None) -> int | None:
+    text = norm(text or "")
+    return month_number(text) if text and " " not in text else None
+
+
+# ------------------------------------------------------------------------------------------------- layouts
+
+
+def has_numbers(grid: Grid, row: int) -> bool:
+    return any(grid.number(row, col) is not None for col in range(2, grid.max_col + 1))
+
+
+def columns_items(grid: Grid, table: BulletinTable) -> list[Item]:
+    period_row, periods = month_periods(grid)
+    rows = []
+    for row in range(period_row + 1, grid.max_row + 1):
+        raw = clean_text(grid.text(row, 1))
+        if raw and re.match(r"^\d+\s", raw) and not has_numbers(grid, row):
+            break  # footnotes below the table
+        label = clean(raw)
+        values = has_numbers(grid, row)
+        if label and values and HEADING.match(norm(label)):
+            raise ValueError(f"Heading row {row} ({label!r}) holds values: the values are shifted against the labels")
+        if not label or (not values and SKIP.match(norm(label))) or (
+                table.skip_rows and re.search(table.skip_rows, norm(label))):
+            continue
+        rows.append((row, label, values))
+    while rows and not rows[-1][2]:
+        rows.pop()
+    items, stack = [], []
+    for row, label, values in rows:
+        text = norm(label)
+        level = next((index for index, pattern in enumerate(table.levels) if re.search(pattern, text)), None)
+        if level is not None:
+            stack = stack[:level] + [label]
+            path = list(stack)
+        elif not values:
+            # A heading row without values groups the rows below it; in a table with declared levels an empty row
+            # (an instrument without any deal in the window) leaves the group structure unchanged.
+            if not table.levels:
+                stack = [label]
+            continue
+        elif table.leaf_pattern is None or re.search(table.leaf_pattern, text):
+            path = stack + [label]
+        else:
+            stack, path = [], [label]
+        if not values:
+            continue
+        item = Item(tuple(path))
+        for col, (period_date, raw_period) in periods.items():
+            value = grid.number(row, col)
+            if value is not None:
+                item.values[period_date] = (value, raw_period, cell_ref(row, col))
+        items.append(item)
+    return items
+
+
+def rows_items(grid: Grid, table: BulletinTable) -> list[Item]:
+    """Months down column A under year rows; column labels from the header rows of every table part.
+
+    A row with text in the value columns and no numbers is a header row; consecutive header rows form the column
+    labels of the part below them (5.16 has a purchase part and a sale part). A row with only a text in column A
+    names a group, such as a currency; "Ընդամենը" rows are annual totals, not months.
+    """
+    items: dict[tuple, Item] = {}
+    headers: list[int] = []
+    parts: list[set] = []
+    in_header = False
+    year, group = None, None
+    for row in range(1, grid.max_row + 1):
+        first = clean_text(grid.text(row, 1))
+        numbers = has_numbers(grid, row)
+        found_year = year_at(grid, row, 1) or (int(first) if first and re.fullmatch(r"(19|20)\d{2}", first) else None)
+        month = month_of(first) if found_year is None else None
+        texts = any(clean_text(grid.text(row, col)) and grid.number(row, col) is None
+                    for col in range(2, grid.max_col + 1))
+        if texts and not numbers and found_year is None and month is None:
+            if not in_header:
+                parts.append(set())
+            headers = headers + [row] if in_header else [row]
+            in_header = True
+            group = None
+            continue
+        in_header = False
+        if not headers:
+            continue
+        if found_year is not None:
+            year = found_year
+            continue
+        if month is None:
+            if first and not numbers and not SKIP.match(norm(first)):
+                group = clean(first)
+            elif first and numbers and not TOTAL.match(norm(first)):
+                raise ValueError(f"Row {row} ({first!r}) has values but no month")
+            continue
+        if year is None:
+            raise ValueError(f"Month row {row} without a year")
+        period_date = date(year, month, calendar.monthrange(year, month)[1])
+        parts[-1].add(period_date)
+        previous: dict[int, str | None] = {}
+        for col in range(2, grid.max_col + 1):
+            path = []
+            for level, header in enumerate(headers):
+                label = clean(grid.text(header, col))
+                parent_starts = any(clean(grid.text(upper, col)) for upper in headers[:level])
+                if label is None and not parent_starts and col > 2:
+                    label = previous.get(header)
+                previous[header] = label
+                if label and (not path or path[-1] != label):
+                    path.append(label)
+            value = grid.number(row, col)
+            if value is None or not path:
+                continue
+            key = (group, *path) if group else tuple(path)
+            item = items.setdefault(key, Item(key))
+            item.values[period_date] = (value, f"{year} {first}", cell_ref(row, col))
+    if len({frozenset(part) for part in parts if part}) > 1:
+        # One edition heads the sale part of 5.16 with the previous year: its months cannot be trusted.
+        raise ValueError("The parts of the table cover different periods")
+    return list(items.values())
+
+
+def daily_items(grid: Grid, table: BulletinTable) -> list[Item]:
+    period_row, periods = month_periods(grid)
+    item = Item((table.label,))
+    for row in range(period_row + 1, grid.max_row + 1):
+        day = grid.number(row, 1)
+        if day is None or not float(day).is_integer() or not 1 <= day <= 31:
+            continue
+        for col, (month_end, raw_period) in periods.items():
+            value = grid.number(row, col)
+            if value is None:
+                continue
+            if day > month_end.day:
+                raise ValueError(f"Day {int(day)} of {month_end:%Y-%m} has a value in {cell_ref(row, col)}")
+            item.values[month_end.replace(day=int(day))] = (value, f"{raw_period} {int(day)}", cell_ref(row, col))
+    return [item]
+
+
+LAYOUTS = {"columns": columns_items, "rows": rows_items, "daily": daily_items}
+
+
+# ---------------------------------------------------------------------------------------------- editions
+
+
+def edition_date(connection, file_id: str) -> date | None:
+    row = connection.execute("SELECT sheet_index FROM meta_sheet WHERE file_id = ? AND sheet_name = ?",
+                             [file_id, CONTENTS_SHEET]).fetchone()
+    if not row:
+        return None
+    grid = load_grid(connection, file_id, row[0])
+    for r in range(1, 6):
+        for c in range(1, 4):
+            text = norm(grid.text(r, c) or "")
+            if match := re.fullmatch(r"(\S+)\s+((?:19|20)\d{2})", text):
+                month = month_of(match.group(1))
+                if month:
+                    year = int(match.group(2))
+                    return date(year, month, calendar.monthrange(year, month)[1])
+    return None
+
+
+def editions(connection, files: list[dict]) -> list[tuple[date, dict]]:
+    found = []
+    for file in files:
+        if file["status"] != "ok" or file["format"] != "xlsx" or not re.search(r"(?i)statistical.overview", file.get("original_filename") or ""):
+            continue
+        edition = edition_date(connection, file["file_id"])
+        if edition is None:
+            log.warning("Statistical overview %s: no edition month on the contents sheet", file["original_filename"])
+            continue
+        found.append((edition, file))
+    return sorted(found, key=lambda pair: pair[0])
+
+
+def resolve(candidates: dict[date, list[tuple]]) -> dict[date, tuple]:
+    """Choose one value per period among the editions that publish it.
+
+    Equal values form a cluster. A value confirmed by at least two editions is preferred, and among confirmed
+    values the one of the latest edition (a revision). Without confirmation, the value closest to the neighbouring
+    periods wins, so that a single edition with a scale or alignment error does not override a sound value.
+    """
+    def scaled(source):
+        return source[1] * source[6]
+
+    def latest(group):
+        return max(group, key=lambda source: source[0])
+
+    def clusters(sources):
+        groups = []
+        for source in sorted(sources, key=lambda item: item[0]):
+            for group in groups:
+                if abs(scaled(group[0]) - scaled(source)) <= 1e-6 * max(1.0, abs(scaled(group[0]))):
+                    group.append(source)
+                    break
+            else:
+                groups.append([source])
+        return groups
+
+    chosen, pending = {}, {}
+    for period_date, sources in candidates.items():
+        groups = clusters(sources)
+        confirmed = [group for group in groups if len(group) >= 2]
+        if len(groups) == 1:
+            chosen[period_date] = latest(groups[0])
+        elif confirmed:
+            chosen[period_date] = latest(max(confirmed, key=lambda group: latest(group)[0]))
+        else:
+            pending[period_date] = groups
+    ordered = sorted(candidates)
+    for period_date, groups in pending.items():
+        index = ordered.index(period_date)
+        neighbours = [scaled(chosen[other]) for other in ordered[max(index - 2, 0):index + 3]
+                      if other in chosen and other != period_date]
+        if neighbours:
+            reference = sorted(neighbours)[len(neighbours) // 2]
+            best = min(groups, key=lambda group: abs(scaled(group[0]) - reference))
+        else:
+            best = max(groups, key=lambda group: latest(group)[0])
+        chosen[period_date] = latest(best)
+    return chosen
+
+
+def unit_of(table: BulletinTable, path: tuple) -> tuple[str | None, str]:
+    text = " / ".join(norm(part) for part in path)
+    currency = next((code for name, code in CURRENCIES.items() if any(norm(part) == name for part in path)), None)
+    for pattern, unit, measure in table.units:
+        if re.search(pattern, text):
+            if "{cur}" in unit:
+                if currency is None:
+                    raise ValueError(f"No currency in {' / '.join(path)!r} for unit {unit}")
+                unit = (series_meta.exchange_unit(currency.upper()) if unit == "amd_per_{cur}"
+                        else bulletin_unit(unit.split("_")[0], currency))
+            return unit, measure or table.measure
+    return table.unit, table.measure
+
+
+def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[date, dict]], parser) -> dict:
+    merged: dict[tuple, dict] = {}  # identity -> {"path", "values": period -> [(edition, value, raw, ref, file, sheet)]}
+    errors, latest = [], None
+    title_hy = None
+    for edition, file in found:
+        row = connection.execute("SELECT sheet_index FROM meta_sheet WHERE file_id = ? AND sheet_name = ?",
+                                 [file["file_id"], table.sheet]).fetchone()
+        if not row:
+            errors.append(f"{edition:%Y-%m}: sheet {table.sheet} missing")
+            continue
+        grid = load_grid(connection, file["file_id"], row[0])
+        heading = " ".join(text for r in range(1, 8) if (text := clean_text(grid.text(r, 1))))
+        if table.unit_text and not re.search(table.unit_text, norm(heading)):
+            errors.append(f"{edition:%Y-%m}: unit text {table.unit_text!r} not found")
+            continue
+        try:
+            items = LAYOUTS[table.layout](grid, table)
+        except ValueError as error:
+            errors.append(f"{edition:%Y-%m}: {error}")
+            continue
+        occurrences: dict[tuple, int] = defaultdict(int)
+        for item in items:
+            identity = tuple(norm(part) for part in item.path)
+            occurrences[identity] += 1
+            key = (*identity, occurrences[identity])
+            entry = merged.setdefault(key, {"path": item.path, "values": defaultdict(list), "first": len(merged)})
+            entry["path"] = item.path  # the latest edition names the series
+            factor = next((rule_factor for pattern, first_edition, rule_factor in table.scale_rules
+                           if f"{edition:%Y-%m}" >= first_edition and re.search(pattern, " / ".join(identity))), 1.0)
+            for period_date, (value, raw, ref) in item.values.items():
+                entry["values"][period_date].append((edition, value, raw, ref, file, table.sheet, factor))
+        latest = (file, row[0])
+        title_hy = clean(grid.text(3, 1)) or title_hy
+    record = {"table_key": table.key, "section_id": SECTION, "sheet_index": latest[1] if latest else 0,
+              "en_file_id": None, "hy_file_id": latest[0]["file_id"] if latest else None,
+              "series": 0, "observations": 0, "hy_matched": 0, "status": "ok",
+              "error": "; ".join(errors) or None}
+    if not merged:
+        record.update(status="error", error=record["error"] or "No series with values")
+        return record
+    duplicates = [key for key in merged if key[-1] > 1]
+    if duplicates:
+        record.update(status="error", error=f"Repeated labels need declared levels: {sorted({k[:-1] for k in duplicates})[:3]}")
+        return record
+    dataset_id = f"cba_{SECTION}"
+    title_text_id = parser.register_text("table_title", f"bulletin/{table.key}", title_hy, None)
+    del title_text_id
+    measures = {}
+    for position, (key, entry) in enumerate(sorted(merged.items(), key=lambda pair: pair[1]["first"]), 1):
+        label_hy = " / ".join(entry["path"])
+        unit, measure = unit_of(table, entry["path"])
+        measures[measure] = measures.get(measure, 0) + 1
+        series_id = series_meta.series_id(SECTION, table.frequency, measure, table.key, " / ".join(key[:-1]), key[-1])
+        text_id = parser.register_text("series_label", f"bulletin/{table.key}/{position}", label_hy, None)
+        last_file = max((source for sources in entry["values"].values() for source in sources), key=lambda s: s[0])[4]
+        parser.series.append({
+            "series_id": series_id, "dataset_id": dataset_id, "source_kind": "bulletin", "table_key": table.key,
+            "table_label_ru": parser.translated(title_hy, "ru"),
+            "source_file_id": last_file["file_id"], "frequency": table.frequency, "measure_code": measure,
+            "unit_code": unit, "unit_basis": "label",
+            "unit_note": f"Stated in the Statistical overview, sheet '{table.sheet}'",
+            "table_index": latest[1], "row_index": position,
+            "label_hy": label_hy, "label_en": parser.translated(label_hy, "en") or label_hy,
+            "label_ru": parser.translated(label_hy, "ru"),
+            "label_text_id": text_id, "table_label_hy": title_hy, "table_label_en": parser.translated(title_hy, "en"),
+            "source_metadata": json.dumps({"table": table.key, "sheet": table.sheet,
+                                           "editions": sorted({s[0].isoformat()[:7] for v in entry["values"].values() for s in v})},
+                                          ensure_ascii=False),
+        })
+        records = []
+        resolved = resolve(entry["values"])
+        for period_date in sorted(entry["values"]):
+            sources = sorted(entry["values"][period_date], key=lambda source: source[0])
+            chosen = resolved[period_date]
+            canonical = chosen[1] * chosen[6]
+            period_label = period_date.isoformat()
+            observation_id = stable_id("observation", series_id, period_label)
+            records.append({"observation_id": observation_id, "series_id": series_id,
+                            **period(period_label, table.frequency), "value": chosen[1], "scale_factor": chosen[6]})
+            for edition, value, raw, ref, file, sheet, factor in sources:
+                parser.sources.append({
+                    "observation_id": observation_id, "file_id": file["file_id"], "lang": "hy", "format": file["format"],
+                    "source_section": f"{sheet}!{ref}", "source_label": label_hy,
+                    "source_period": f"{raw} [edition {edition:%Y-%m}]", "source_value": value,
+                    "source_value_text": f"{value!r}", "value_difference": value * factor - canonical,
+                })
+        statuses = series_meta.edge_zero_status([item["value"] for item in records])
+        for item, status in zip(records, statuses, strict=True):
+            item["value_status"] = status
+        parser.observations.extend(records)
+        record["series"] += 1
+        record["observations"] += len(records)
+    record["hy_matched"] = record["series"]
+    return record
+
+
+def _t(sheet, layout, unit, **kwargs):
+    return BulletinTable(f"statistical_overview/{sheet}", sheet, layout, unit, **kwargs)
+
+
+AMOUNT_COUNT = ((r"քանակ", "piece", None), (r"մլն հհ դրամ", "million_amd", None))
+TABLES = [
+    _t("3.1", "rows", "million_amd", unit_text=r"մլն հհ դրամ"),
+    _t("4.2", "rows", "million_amd", unit_text=r"մլն հհ դրամ"),
+    _t("4.5", "columns", "million_amd", unit_text=r"մլն հհ դրամ",
+       levels=((r"^(ձեռնարկություններ|տնային տնտեսություններ|շահույթ չհետապնդող կազմակերպություններ|այլ ֆինանսական "
+               r"կազմակերպություններ|հհ դրամով փոխառություններ|արտարժույթով փոխառություններ)$"),),
+       leaf_pattern=r"^(հհ դրամով|արտարժույթով|ցպահանջ փոխառություններ|ժամկետային փոխառություններ)$"),
+    _t("4.7", "columns", "million_amd", unit_text=r"մլն հհ դրամ", levels=(r"զուտ արտաքին ակտիվներ$",),
+       leaf_pattern=r"^համախառն արտաքին"),
+    _t("5.4", "rows", "million_amd", unit_text=r"մլն հհ դրամ"),
+    _t("5.15", "rows", None, units=((r"քանակ", "piece", None), (r"փոխարժեք", "amd_per_{cur}", None),
+                                    (r"ծավալ", "thousand_{cur}", None))),
+    _t("5.16", "rows", None, units=((r"ծավալ", "million_{cur}", None), (r"փոխարժեք", "amd_per_{cur}", None))),
+    _t("5.17", "daily", "amd_per_usd", frequency="daily", label="ՀՀ դրամ / ԱՄՆ դոլար միջին փոխարժեք"),
+    _t("5.18", "daily", "amd_per_eur", frequency="daily", label="ՀՀ դրամ / եվրո միջին փոխարժեք"),
+    _t("5.19", "daily", "amd_per_rub", frequency="daily", label="ՀՀ դրամ / ՌԴ ռուբլի միջին փոխարժեք"),
+    _t("6.2", "columns", "million_amd", units=((r"կշիռ", "percent", "share_of_total"),)),
+    _t("6.6", "rows", "million_amd", unit_text=r"մլն հհ դրամ"),
+    _t("6.7", "columns", "million_amd", unit_text=r"մլն հհ դրամ",
+       levels=((r"^(ռեզիդենտներին|ձեռնարկություններին|տնային տնտեսություններին|շահույթ չհետապնդող|այլ ֆինանսական|"
+               r"ոչ ռեզիդենտներին)"), r"^(դրամով|արտարժույթով)$"), leaf_pattern=r"^(մասնավոր|պետական)$"),
+    _t("6.8", "columns", "million_amd", units=((r"կշիռ", "percent", "share_of_total"),)),
+    _t("8.1", "columns", "piece", units=((r"տոկոս", "percent", None),),
+       levels=((r"^(բանկերի քանակը|վարկային կազմակերպությունների քանակը|ապահովագրական ընկերությունների քանակը|"
+               r"ապահովագրական բրոքերներ|արժեթղթերի շուկայում|հաշվետու թողարկող|գրավատների քանակը|"
+               r"փոխանակման կետերի քանակը|արժութային դիլերների|վճարահաշվարկային|ակտիվների կառավարիչներ|ֆոնդեր)"),),
+       leaf_pattern=r"."),
+    _t("8.2", "columns", "million_amd", unit_text=r"մլն հհ դրամ"),
+    _t("8.3", "columns", "percent", unit_text=r"%"),
+    # From January 2026 the income and expense rows are filled in thousand AMD although the unit row still reads
+    # million AMD: interest income of 62.7 trillion AMD for nine months is impossible for credit organizations.
+    _t("8.4", "columns", "million_amd", unit_text=r"մլն հհ դրամ",
+       scale_rules=((r"^(տոկոսային|ոչ տոկոսային) (եկամուտներ|ծախսեր)$|^զուտ մասհանումներ$|^այլ ծախսեր$", "2026-01", 1e-3),)),
+    _t("8.5", "columns", "percent"),
+    _t("8.6", "columns", "million_amd", unit_text=r"մլն հհ դրամ",
+       levels=(r"^ընդամենը (ակտիվներ|պարտավորություններ|սեփական կապիտալ)$",), leaf_pattern=r"^(դրամ|արտարժույթ)$"),
+    _t("8.8", "columns", "million_amd", unit_text=r"մլն հհ դրամ"),
+    _t("8.9", "columns", "million_amd", unit_text=r"մլն հհ դրամ",
+       levels=(r"կողմից կնքված գործարքներ$", r"^(բաժնետոմսեր|կորպորատիվ պարտատոմսեր|պետական պարտատոմսեր|պկպ|պմպ|պեպ|ռեպո)"),
+       leaf_pattern=r"^այդ թվում բորսայական$"),
+    _t("8.10", "columns", "million_amd", unit_text=r"մլն հհ դրամ"),
+    _t("8.11", "columns", None, units=((r"մլն հհ դրամ", "million_amd", None), (r"մլն հատ", "million_piece", None))),
+    _t("8.12", "columns", "thousand_amd", unit_text=r"հազար հհ դրամ"),
+    _t("8.13", "rows", "million_amd", unit_text=r"մլն հհ դրամ"),
+    _t("8.14", "columns", None, units=((r"ծավալ", "thousand_{cur}", None), (r"փոխարժեք", "amd_per_{cur}", None))),
+    _t("9.1", "columns", None, units=AMOUNT_COUNT),
+    _t("9.2", "columns", None, units=AMOUNT_COUNT),
+    _t("9.3", "columns", "piece"),
+    _t("9.4", "columns", None, units=AMOUNT_COUNT),
+    _t("9.5", "columns", None, units=AMOUNT_COUNT),
+]
+
+
+def parse_bulletins(connection, files: list[dict], parser) -> list[dict]:
+    found = editions(connection, files)
+    results = []
+    for table in TABLES:
+        record = parse_bulletin_table(connection, table, found, parser)
+        if record["status"] != "ok":
+            log.error("Bulletin table %s: %s", table.key, record["error"])
+        else:
+            log.info("Bulletin table %s: %d series, %d observations from %d editions%s", table.key, record["series"],
+                     record["observations"], len(found), f" ({record['error']})" if record["error"] else "")
+        results.append(record)
+    return results

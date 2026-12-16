@@ -199,7 +199,7 @@ CREATE TABLE dim_series (
     UNIQUE (source_file_id, table_index, row_index)
 );
 COMMENT ON TABLE dim_series IS 'Long-format generic series from complete CBA exports and selected CBA workbooks, with explicit frequency, measure and unit; translated labels are presentation fields.';
-COMMENT ON COLUMN dim_series.source_kind IS 'json_export: complete JSON export of a portal section; workbook: table declared in workbook_series.py and read from raw_xlsx_cell.';
+COMMENT ON COLUMN dim_series.source_kind IS 'json_export: complete JSON export of a portal section; workbook: table declared in workbook_series.py and read from raw_xlsx_cell; bulletin: Armenian-only table of the monthly Statistical overview (section 261) declared in bulletin.py, merged over its editions.';
 COMMENT ON COLUMN dim_series.table_key IS 'Stable key of the source table: export/<table label> for JSON exports, the declared key for workbook tables. With the label it distinguishes series that share a label, such as the NACE 1.1 and NACE 2 tables of section 307.';
 COMMENT ON COLUMN dim_series.source_file_id IS 'English source file (meta_file) of the series: the JSON export or the workbook.';
 COMMENT ON COLUMN dim_series.series_id IS 'Content-based identifier cba_<section>_<frequency>_<measure>_<hash>. The hash covers the section, the export table label (or the declared workbook table key), the normalized English row label and its occurrence number among identical labels, so it does not shift when CBA inserts or reorders other rows.';
@@ -261,7 +261,7 @@ CREATE TABLE meta_workbook_table (
     status VARCHAR NOT NULL,
     error VARCHAR
 );
-COMMENT ON TABLE meta_workbook_table IS 'Outcome of every workbook table declared in workbook_series.py: source files, series and observations produced, Armenian series matched by value, and errors.';
+COMMENT ON TABLE meta_workbook_table IS 'Outcome of every workbook table declared in workbook_series.py or bulletin.py: source files, series and observations produced, Armenian series matched by value (for the Armenian-only Statistical overview, every series), and errors. For the Statistical overview hy_file_id is the latest edition and error lists editions that could not be read.';
 
 CREATE TABLE repo_operation (
     operation_id VARCHAR PRIMARY KEY,
@@ -309,6 +309,7 @@ CREATE TABLE observation_source (
 );
 COMMENT ON TABLE observation_source IS 'Value-level lineage from canonical generic observations to English and Armenian JSON representations or workbook cells.';
 COMMENT ON COLUMN observation_source.source_section IS 'JSON table label, or sheet!cell for workbook series.';
+COMMENT ON COLUMN observation_source.value_difference IS 'Source value minus the canonical value: the difference between language versions, or for the Statistical overview the revision of an earlier monthly edition against the latest one.';
 
 CREATE TABLE pdf_text_unit (
     text_id VARCHAR PRIMARY KEY,

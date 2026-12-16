@@ -83,7 +83,7 @@ Section 229 contains effective exchange-rate measures. Index direction and base 
 Section 219 demonstrates interest-rate operations. Different instruments and maturities remain separate rows; no attempt is made to average them."""),
     ("exchange_rates", """## 24. AMD exchange rates
 
-Section 227 publishes official exchange rates only as a workbook. Its four sheets (monthly and annual, end of period and period average) are normalized into one series per currency, with units such as AMD per US dollar; the Iranian rial is quoted per 100 rials. Armenian labels come from the Armenian workbook, whose series are matched to the English ones by equal values."""),
+Section 227 publishes official exchange rates only as a workbook. Its four sheets (monthly and annual, end of period and period average) are normalized into one series per currency, with units such as AMD per US dollar; the Iranian rial is quoted per 100 rials. Armenian labels come from the Armenian workbook, whose series are matched to the English ones by equal values. The second chart shows the daily average AMD/USD rate formed in the foreign exchange market, which only the Armenian monthly Statistical overview (section 261) publishes; its editions are merged into one daily series from December 2024."""),
     ("market_rates", """## 25. Interest rates of commercial banks
 
 The section 221 workbooks contain the bank reference rate, deposit and lending rates of commercial banks by maturity and currency, government securities yields, financial-market rates by sector and loan rates of credit organizations. The chart compares the average AMD lending and deposit rates with the bank reference rate, selected by their stable `series_id`. Monthly volumes of new loans and deposits and the distribution of their rates by sector, currency and maturity come from a workbook with one block per month. The second chart shows the daily turnover-weighted AMD REPO rate from `v_repo_daily`."""),
@@ -92,7 +92,7 @@ The section 221 workbooks contain the bank reference rate, deposit and lending r
 Sections 28 and 297 publish GDP by production (NACE 2) and by expenditure as annual and quarterly workbooks: current prices in million AMD, structure in percent of the total, real growth to the same period of the previous year (index, previous period = 100) and chain-linked volume indices (2015 = 100). The chart shows quarterly real growth, `value - 100`, of GDP and three expenditure components."""),
     ("workbooks", """## 27. Linked workbook preservation
 
-Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This lossless document layer is distinct from normalized observations; only the workbook tables declared in `workbook_series.py` (sections 24–26) are also normalized into series, and `meta_workbook_table` records their outcome."""),
+Many older and specialized publications exist only as XLS or XLSX with heterogeneous layouts. Every non-empty cell is stored by file, sheet and coordinates. This lossless document layer is distinct from normalized observations; only the workbook tables declared in `workbook_series.py` (sections 24–26) and the Statistical overview tables declared in `bulletin.py` are also normalized into series, and `meta_workbook_table` records their outcome."""),
     ("cells", """## 28. Inspect raw workbook cells
 
 The example selects a workbook with textual and numeric cells, then displays its first populated rows. `meta_file` supplies the source URL and checksum; `meta_sheet` supplies extraction accounting."""),
@@ -306,7 +306,13 @@ fig, axes = plt.subplots(1, 3, figsize=(14, 4))
 for ax, (currency, group) in zip(axes, frame.groupby('currency', sort=False)):
     ax.plot(pd.to_datetime(group['period_date']), group['value'])
     ax.set_title(currency); ax.set_ylabel(group['unit'].iloc[0])
-fig.suptitle(T['exchange_rates']); fig.tight_layout(); plt.show(); plt.close('all')""",
+fig.suptitle(T['exchange_rates']); fig.tight_layout(); plt.show(); plt.close('all')
+daily = q('''
+    SELECT o.period_date, o.value FROM observation o JOIN dim_series s USING (series_id)
+    WHERE s.table_key = 'statistical_overview/5.17' ORDER BY o.period_date
+''')
+ax = daily.plot(x='period_date', y='value', legend=False)
+ax.set_xlabel(''); ax.set_title(T['daily_rate']); plt.show(); plt.close('all')""",
     "market_rates": """series = ['cba_221_m_val_cec786d6a2', 'cba_221_m_val_c7cdae791a', 'cba_221_m_val_da5eb2d354']
 frame = q('''
     SELECT s.series_id, s.label_{lang} AS series, o.period_date, o.value
@@ -400,6 +406,7 @@ CHART_TITLES = {
     "exchange": "Effective exchange rates",
     "interest": "CBA financial-market interest rates",
     "exchange_rates": "AMD exchange rates, monthly average",
+    "daily_rate": "Average AMD/USD rate in the foreign exchange market, daily",
     "market_rates": "Average AMD interest rates of commercial banks (%)",
     "repo_rate": "Daily AMD REPO rate, turnover-weighted (%)",
     "gdp": "Real growth of GDP and expenditure components, year over year (%)",

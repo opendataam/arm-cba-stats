@@ -299,7 +299,7 @@ def infer_hierarchy(series: list[dict], observations: list[dict],
         labels = [normalize(record["label_en"] or "") for record in records]
         if dataset_id in DIMENSIONS:
             keys = [dimension(dataset_id, label) for label in labels]
-        elif records and records[0]["source_kind"] == "workbook":
+        elif records and records[0]["source_kind"] in ("workbook", "bulletin"):
             keys = workbook_dimension([record["label_en"] or "" for record in records]) or [""] * len(records)
         else:
             keys = [""] * len(records)

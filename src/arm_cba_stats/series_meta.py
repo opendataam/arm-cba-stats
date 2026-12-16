@@ -55,6 +55,7 @@ UNITS = {
     "index_2011_100": ("index", 1.0, "index_level", "ինդեքս, 2011 = 100", "Index, 2011 = 100", "индекс, 2011 = 100"),
     "piece": ("piece", 1.0, "count", "հատ", "Number", "штук"),
     "thousand_piece": ("piece", 1e3, "count", "հազար հատ", "Thousand", "тыс. штук"),
+    "million_piece": ("piece", 1e6, "count", "մլն հատ", "Million", "млн штук"),
     "ratio": ("ratio", 1.0, "ratio", "գործակից", "Ratio", "коэффициент"),
     # Units of the integrated specialist schemas, so that every v_observation.unit_code is in dim_unit.
     "percent_index": ("%", 1.0, "index_percent", "Գների ինդեքս (%)", "Price index (%)", "Индекс цен (%)"),
@@ -226,7 +227,8 @@ def apply_scale_breaks(series: list[dict], observations: list[dict], rules: list
     by_id = {record["series_id"]: record for record in series}
     adjusted = 0
     for observation in observations:
-        observation["scale_factor"] = 1.0
+        # Statistical overview observations arrive with the scale of the edition they were taken from.
+        observation.setdefault("scale_factor", 1.0)
         record = by_id[observation["series_id"]]
         for rule in rules:
             if (record["dataset_id"] == rule["dataset_id"]
