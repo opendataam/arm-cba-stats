@@ -50,6 +50,14 @@ SELECT * FROM (
            || coalesce('; failed: ' || string_agg(market || ' (' || error || ')', ', ') FILTER (WHERE status <> 'ok'), '')
     FROM meta_market_table
     UNION ALL
+    SELECT 'unnormalized_workbooks', CASE WHEN sum(files) IS NULL THEN 'OK' ELSE 'WARN' END,
+           coalesce(sum(files), 0)::VARCHAR || ' downloaded workbooks in ' || count(*)::VARCHAR
+           || ' sections are kept only as raw cells, not normalized'
+           || coalesce(' (sections ' || string_agg(section_id::VARCHAR, ', ' ORDER BY section_id) || ')', '')
+           || '; see v_file_coverage'
+    FROM (SELECT section_id, count(*) AS files FROM v_file_coverage
+          WHERE coverage = 'raw_only' AND format IN ('xls', 'xlsx') GROUP BY section_id)
+    UNION ALL
     SELECT 'scale_adjusted_observations', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' observations in ' || count(DISTINCT series_id)::VARCHAR
            || ' series were published at another scale than their unit; value_in_unit = value * scale_factor'

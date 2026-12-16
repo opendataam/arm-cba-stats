@@ -148,6 +148,35 @@ FROM market_operation
 GROUP BY market, operation_date, currency;
 COMMENT ON VIEW v_market_daily IS 'Daily totals of market_operation by market and currency; rates and terms are weighted by the AMD amount (bonds, swaps) or by the amount in the operation currency (interbank loans).';
 
+CREATE VIEW v_file_coverage AS
+WITH normalized AS (
+    SELECT file_id, 'observation' AS target FROM observation_source
+    UNION SELECT source_file_id, 'observation' FROM dim_series
+    UNION SELECT file_id, 'repo_operation' FROM repo_operation
+    UNION SELECT hy_file_id, 'repo_operation' FROM repo_operation WHERE hy_file_id IS NOT NULL
+    UNION SELECT en_file_id, 'market_operation' FROM market_operation WHERE en_file_id IS NOT NULL
+    UNION SELECT hy_file_id, 'market_operation' FROM market_operation WHERE hy_file_id IS NOT NULL
+), targets AS (
+    SELECT file_id, string_agg(DISTINCT target, ', ' ORDER BY target) AS normalized_into
+    FROM normalized GROUP BY file_id
+), extraction AS (
+    SELECT file_id, string_agg(extractor || ':' || status, ', ' ORDER BY extractor) AS extraction
+    FROM meta_extraction GROUP BY file_id
+)
+SELECT f.file_id, f.section_id, f.lang, f.file_kind, f.format, f.original_filename, f.title,
+       f.status AS download_status, e.extraction, t.normalized_into,
+       CASE WHEN f.status <> 'ok' THEN 'not_downloaded'
+            WHEN t.normalized_into IS NOT NULL THEN 'normalized'
+            WHEN f.file_kind = 'data_export' AND d.duplicate_of IS NOT NULL THEN 'duplicate_section'
+            WHEN f.file_kind = 'data_export' AND f.format IN ('xlsx', 'xml') THEN 'export_copy'
+            WHEN f.format IN ('pdf', 'doc', 'docx') THEN 'text_only'
+            ELSE 'raw_only' END AS coverage
+FROM meta_file f
+LEFT JOIN extraction e USING (file_id)
+LEFT JOIN targets t USING (file_id)
+LEFT JOIN dim_dataset d ON d.dataset_id = 'cba_' || f.section_id::VARCHAR;
+COMMENT ON VIEW v_file_coverage IS 'How far every catalogued file is processed. coverage: normalized (feeds observation or an operation table), duplicate_section (byte-identical export of another section), export_copy (XLSX/XML copy of a normalized JSON export), text_only (PDF/Word text), raw_only (workbook cells kept in raw_xlsx_cell but not normalized), not_downloaded.';
+
 CREATE VIEW v_translation_memory AS
 SELECT hy,
        max(en_official) AS en_official,
