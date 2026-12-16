@@ -5,7 +5,17 @@ from datetime import date
 import pytest
 
 from arm_cba_stats import bulletin, series_meta
-from arm_cba_stats.bulletin import BulletinTable, clean, columns_items, daily_items, month_periods, resolve, rows_items
+from arm_cba_stats.bulletin import (
+    BulletinTable,
+    Source,
+    clean,
+    columns_items,
+    daily_items,
+    month_periods,
+    resolve,
+    rows_items,
+    same_value,
+)
 
 
 def table(layout="columns", unit="million_amd", **kwargs):
@@ -172,8 +182,8 @@ def test_daily_value_on_a_day_the_month_does_not_have_is_an_error(grid):
 # ----------------------------------------------------------------------------------------- merging
 
 
-def source(edition, value, factor=1.0):
-    return (date(*edition), value, "raw", "B2", {"file_id": "f", "format": "xlsx"}, "9.9", factor)
+def source(edition, value, factor=1.0, rounding=0.0):
+    return Source(date(*edition), value, "raw", "9.9!B2", {"file_id": "f", "format": "xlsx"}, factor, rounding)
 
 
 def test_equal_values_keep_the_latest_edition():
@@ -210,7 +220,18 @@ def test_scale_factors_make_editions_comparable():
     december = date(2025, 12, 31)
     sources = [source((2025, 12, 31), 77819.0), source((2026, 1, 31), 77819000.0, 1e-3)]
     chosen = resolve({december: sources})[december]
-    assert chosen[1] * chosen[6] == pytest.approx(77819.0)
+    assert chosen.scaled == pytest.approx(77819.0)
+
+
+def test_a_rounded_pdf_value_confirms_the_workbook_value_within_its_rounding():
+    # The PDF editions print 2755119 where the workbook holds 2755119.337: one value, confirmed by two editions.
+    january = date(2026, 1, 31)
+    sources = [source((2025, 6, 30), 2755119.0, rounding=0.5), source((2026, 2, 28), 2755119.337),
+               source((2026, 3, 31), 2755000.0)]
+    assert resolve({january: sources})[january].value == 2755119.337
+    # A ratio printed as 131.2 is the workbook's 131.24, not its 130.6 (a real difference between the two versions).
+    assert same_value(source((2026, 6, 30), 131.2, rounding=0.05), source((2026, 6, 30), 131.24))
+    assert not same_value(source((2026, 6, 30), 131.2, rounding=0.05), source((2026, 6, 30), 130.6))
 
 
 # ------------------------------------------------------------------------------------------- units

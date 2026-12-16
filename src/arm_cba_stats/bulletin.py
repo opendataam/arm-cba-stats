@@ -17,6 +17,7 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
+from typing import NamedTuple
 
 from . import series_meta
 from .parser import period
@@ -318,38 +319,74 @@ def edition_date(connection, file_id: str) -> date | None:
 
 
 def editions(connection, files: list[dict]) -> list[tuple[date, dict]]:
+    """Workbook editions, and the PDF editions of the months without a workbook (January-July 2025)."""
+    from .bulletin_pdf import pdf_edition
+
+    def overview(file, extension):
+        return file["status"] == "ok" and file["format"] == extension and re.search(
+            r"(?i)statistical.overview", file.get("original_filename") or "")
+
     found = []
     for file in files:
-        if file["status"] != "ok" or file["format"] != "xlsx" or not re.search(r"(?i)statistical.overview", file.get("original_filename") or ""):
+        if not overview(file, "xlsx"):
             continue
         edition = edition_date(connection, file["file_id"])
         if edition is None:
             log.warning("Statistical overview %s: no edition month on the contents sheet", file["original_filename"])
             continue
         found.append((edition, file))
+    months = {edition for edition, _ in found}
+    for file in sorted(files, key=lambda item: item.get("original_filename") or ""):
+        if overview(file, "pdf") and (edition := pdf_edition(connection, file["file_id"])) and edition not in months:
+            found.append((edition, file))  # PDFs without a text layer have no edition month and are skipped
+            months.add(edition)
     return sorted(found, key=lambda pair: pair[0])
 
 
-def resolve(candidates: dict[date, list[tuple]]) -> dict[date, tuple]:
+class Source(NamedTuple):
+    edition: date
+    value: float
+    raw: str                         # the published period
+    section: str                     # sheet and cell of a workbook, or table and page of a PDF edition
+    file: dict
+    factor: float                    # scale rule: value * factor is expressed in the series unit
+    rounding: float = 0.0            # PDF editions print rounded values: half a unit of the last printed digit
+    text: str | None = None          # the printed value of a PDF edition
+
+    @property
+    def scaled(self) -> float:
+        return self.value * self.factor
+
+
+def same_value(left: Source, right: Source) -> bool:
+    tolerance = max(1e-6 * max(1.0, abs(left.scaled)), left.rounding * abs(left.factor),
+                    right.rounding * abs(right.factor))
+    return abs(left.scaled - right.scaled) <= tolerance + 1e-12
+
+
+def resolve(candidates: dict[date, list[Source]]) -> dict[date, Source]:
     """Choose one value per period among the editions that publish it.
 
-    Equal values form a cluster. A value confirmed by at least two editions is preferred, and among confirmed
-    values the one of the latest edition (a revision). Without confirmation, the value closest to the neighbouring
-    periods wins, so that a single edition with a scale or alignment error does not override a sound value.
+    Equal values form a cluster; a rounded PDF value equals a workbook value within its rounding. A value confirmed by
+    at least two editions is preferred, and among confirmed values the one of the latest edition (a revision).
+    Without confirmation, the value closest to the neighbouring periods wins, so that a single edition with a scale
+    or alignment error does not override a sound value.
     """
     def scaled(source):
-        return source[1] * source[6]
+        return source.scaled
 
     def latest(group):
-        return max(group, key=lambda source: source[0])
+        return max(group, key=lambda source: source.edition)
 
     def clusters(sources):
+        # Workbook values are grouped first; a rounded PDF value then joins the closest group it rounds to, so that
+        # it never merges two different workbook values (52 and 52.18 are both 52 in print).
         groups = []
-        for source in sorted(sources, key=lambda item: item[0]):
-            for group in groups:
-                if abs(scaled(group[0]) - scaled(source)) <= 1e-6 * max(1.0, abs(scaled(group[0]))):
-                    group.append(source)
-                    break
+        ordered = sorted(sources, key=lambda item: (item.rounding > 0, item.edition))
+        for source in ordered:
+            fitting = [group for group in groups if same_value(group[0], source)]
+            if fitting:
+                min(fitting, key=lambda group: abs(scaled(group[0]) - scaled(source))).append(source)
             else:
                 groups.append([source])
         return groups
@@ -361,7 +398,7 @@ def resolve(candidates: dict[date, list[tuple]]) -> dict[date, tuple]:
         if len(groups) == 1:
             chosen[period_date] = latest(groups[0])
         elif confirmed:
-            chosen[period_date] = latest(max(confirmed, key=lambda group: latest(group)[0]))
+            chosen[period_date] = latest(max(confirmed, key=lambda group: latest(group).edition))
         else:
             pending[period_date] = groups
     ordered = sorted(candidates)
@@ -373,7 +410,7 @@ def resolve(candidates: dict[date, list[tuple]]) -> dict[date, tuple]:
             reference = sorted(neighbours)[len(neighbours) // 2]
             best = min(groups, key=lambda group: abs(scaled(group[0]) - reference))
         else:
-            best = max(groups, key=lambda group: latest(group)[0])
+            best = max(groups, key=lambda group: latest(group).edition)
         chosen[period_date] = latest(best)
     return chosen
 
@@ -393,25 +430,44 @@ def unit_of(table: BulletinTable, path: tuple) -> tuple[str | None, str]:
 
 
 def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[date, dict]], parser) -> dict:
-    merged: dict[tuple, dict] = {}  # identity -> {"path", "values": period -> [(edition, value, raw, ref, file, sheet)]}
+    from .bulletin_pdf import page_of, printed, rounding, table_grid
+
+    merged: dict[tuple, dict] = {}  # identity -> {"path", "values": period -> [Source]}
     errors, latest = [], None
     title_hy = None
+    templates = [(edition, file) for edition, file in found if file["format"] == "xlsx"]
     for edition, file in found:
-        row = connection.execute("SELECT sheet_index FROM meta_sheet WHERE file_id = ? AND sheet_name = ?",
-                                 [file["file_id"], table.sheet]).fetchone()
-        if not row:
-            errors.append(f"{edition:%Y-%m}: sheet {table.sheet} missing")
-            continue
-        grid = load_grid(connection, file["file_id"], row[0])
-        heading = " ".join(text for r in range(1, 8) if (text := clean_text(grid.text(r, 1))))
-        if table.unit_text and not re.search(table.unit_text, norm(heading)):
-            errors.append(f"{edition:%Y-%m}: unit text {table.unit_text!r} not found")
-            continue
-        try:
-            items = LAYOUTS[table.layout](grid, table)
-        except ValueError as error:
-            errors.append(f"{edition:%Y-%m}: {error}")
-            continue
+        if file["format"] == "pdf":
+            if table.layout == "daily":
+                continue  # every day of the PDF-only editions is repeated by the first workbook edition
+            try:
+                grid, pages = table_grid(connection, table, file, edition, templates)
+                items = LAYOUTS[table.layout](grid, table)
+            except ValueError as error:
+                errors.append(f"{edition:%Y-%m} (PDF): {error}")
+                continue
+
+            def locate(ref, grid=grid, pages=pages):
+                return f"{table.sheet}, page {page_of(ref, pages)}", rounding(grid, ref), printed(grid, ref)
+        else:
+            row = connection.execute("SELECT sheet_index FROM meta_sheet WHERE file_id = ? AND sheet_name = ?",
+                                     [file["file_id"], table.sheet]).fetchone()
+            if not row:
+                errors.append(f"{edition:%Y-%m}: sheet {table.sheet} missing")
+                continue
+            grid = load_grid(connection, file["file_id"], row[0])
+            heading = " ".join(text for r in range(1, 8) if (text := clean_text(grid.text(r, 1))))
+            if table.unit_text and not re.search(table.unit_text, norm(heading)):
+                errors.append(f"{edition:%Y-%m}: unit text {table.unit_text!r} not found")
+                continue
+            try:
+                items = LAYOUTS[table.layout](grid, table)
+            except ValueError as error:
+                errors.append(f"{edition:%Y-%m}: {error}")
+                continue
+
+            def locate(ref):
+                return f"{table.sheet}!{ref}", 0.0, None
         occurrences: dict[tuple, int] = defaultdict(int)
         for item in items:
             identity = tuple(norm(part) for part in item.path)
@@ -422,9 +478,11 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
             factor = next((rule_factor for pattern, first_edition, rule_factor in table.scale_rules
                            if f"{edition:%Y-%m}" >= first_edition and re.search(pattern, " / ".join(identity))), 1.0)
             for period_date, (value, raw, ref) in item.values.items():
-                entry["values"][period_date].append((edition, value, raw, ref, file, table.sheet, factor))
-        latest = (file, row[0])
-        title_hy = clean(grid.text(3, 1)) or title_hy
+                section, rounded, text = locate(ref)
+                entry["values"][period_date].append(Source(edition, value, raw, section, file, factor, rounded, text))
+        if file["format"] != "pdf":
+            latest = (file, row[0])
+            title_hy = clean(grid.text(3, 1)) or title_hy
     record = {"table_key": table.key, "section_id": SECTION, "sheet_index": latest[1] if latest else 0,
               "en_file_id": None, "hy_file_id": latest[0]["file_id"] if latest else None,
               "series": 0, "observations": 0, "hy_matched": 0, "status": "ok",
@@ -446,7 +504,8 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
         measures[measure] = measures.get(measure, 0) + 1
         series_id = series_meta.series_id(SECTION, table.frequency, measure, table.key, " / ".join(key[:-1]), key[-1])
         text_id = parser.register_text("series_label", f"bulletin/{table.key}/{position}", label_hy, None)
-        last_file = max((source for sources in entry["values"].values() for source in sources), key=lambda s: s[0])[4]
+        last_file = max((source for sources in entry["values"].values() for source in sources),
+                        key=lambda source: source.edition).file
         parser.series.append({
             "series_id": series_id, "dataset_id": dataset_id, "source_kind": "bulletin", "table_key": table.key,
             "table_label_ru": parser.translated(title_hy, "ru"),
@@ -458,25 +517,28 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
             "label_ru": parser.translated(label_hy, "ru"),
             "label_text_id": text_id, "table_label_hy": title_hy, "table_label_en": parser.translated(title_hy, "en"),
             "source_metadata": json.dumps({"table": table.key, "sheet": table.sheet,
-                                           "editions": sorted({s[0].isoformat()[:7] for v in entry["values"].values() for s in v})},
+                                           "editions": sorted({s.edition.isoformat()[:7] for v in entry["values"].values()
+                                                               for s in v})},
                                           ensure_ascii=False),
         })
         records = []
         resolved = resolve(entry["values"])
         for period_date in sorted(entry["values"]):
-            sources = sorted(entry["values"][period_date], key=lambda source: source[0])
+            sources = sorted(entry["values"][period_date], key=lambda source: source.edition)
             chosen = resolved[period_date]
-            canonical = chosen[1] * chosen[6]
+            canonical = chosen.scaled
             period_label = period_date.isoformat()
             observation_id = stable_id("observation", series_id, period_label)
             records.append({"observation_id": observation_id, "series_id": series_id,
-                            **period(period_label, table.frequency), "value": chosen[1], "scale_factor": chosen[6]})
-            for edition, value, raw, ref, file, sheet, factor in sources:
+                            **period(period_label, table.frequency), "value": chosen.value,
+                            "scale_factor": chosen.factor})
+            for source in sources:
                 parser.sources.append({
-                    "observation_id": observation_id, "file_id": file["file_id"], "lang": "hy", "format": file["format"],
-                    "source_section": f"{sheet}!{ref}", "source_label": label_hy,
-                    "source_period": f"{raw} [edition {edition:%Y-%m}]", "source_value": value,
-                    "source_value_text": f"{value!r}", "value_difference": value * factor - canonical,
+                    "observation_id": observation_id, "file_id": source.file["file_id"], "lang": "hy",
+                    "format": source.file["format"], "source_section": source.section, "source_label": label_hy,
+                    "source_period": f"{source.raw} [edition {source.edition:%Y-%m}]", "source_value": source.value,
+                    "source_value_text": source.text or f"{source.value!r}",
+                    "value_difference": source.scaled - canonical,
                 })
         statuses = series_meta.edge_zero_status([item["value"] for item in records])
         for item, status in zip(records, statuses, strict=True):

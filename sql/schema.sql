@@ -367,7 +367,7 @@ CREATE TABLE observation_source (
 );
 COMMENT ON TABLE observation_source IS 'Value-level lineage from canonical generic observations to English and Armenian JSON representations or workbook cells.';
 COMMENT ON COLUMN observation_source.source_section IS 'JSON table label, or sheet!cell for workbook series.';
-COMMENT ON COLUMN observation_source.value_difference IS 'Source value minus the canonical value: the difference between language versions, or for the Statistical overview the revision of an earlier monthly edition against the latest one.';
+COMMENT ON COLUMN observation_source.value_difference IS 'Source value minus the canonical value: the difference between language versions, or for the Statistical overview the revision of an earlier monthly edition against the latest one. The January-July 2025 editions exist only as PDF, which prints rounded values: a difference within half a unit of the last digit of source_value_text (the printed text) is rounding.';
 
 CREATE TABLE pdf_text_unit (
     text_id VARCHAR PRIMARY KEY,

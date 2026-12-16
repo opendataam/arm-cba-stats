@@ -317,6 +317,7 @@ def build() -> None:
                 insert(connection, "meta_extraction", [{"file_id": file["file_id"], "extractor": "json",
                                                         "status": "ok", "n_items": 1, "error": None}])
         process_workbooks(connection, files, parser)
+        process_pdfs(connection, files, parser)  # before the Statistical overview, whose first editions are PDF only
         insert(connection, "meta_workbook_table",
                parse_workbooks(connection, files, parser) + parse_bulletins(connection, files, parser))
         repo_records, repo_error = parse_repo(connection, files)
@@ -326,7 +327,6 @@ def build() -> None:
         market_records, market_tables = parse_markets(connection, files)
         insert(connection, "market_operation", market_records)
         insert(connection, "meta_market_table", market_tables)
-        process_pdfs(connection, files, parser)
         process_documents(connection, files, parser)
         for dataset in parser.datasets.values():
             dataset["title_en"] = repair_english(dataset.get("title_en"))

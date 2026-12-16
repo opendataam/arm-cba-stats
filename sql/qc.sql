@@ -218,9 +218,12 @@ SELECT * FROM (
            count(DISTINCT o.observation_id)::VARCHAR || ' of ' || (SELECT count(*) FROM observation JOIN dim_series USING (series_id)
                                                                   WHERE source_kind = 'bulletin')::VARCHAR
            || ' Statistical overview observations were revised between monthly editions; the latest edition is kept'
-           || ' and every edition remains in observation_source'
+           || ' and every edition remains in observation_source (a value of the PDF-only editions counts only'
+           || ' beyond the rounding of its printed text)'
     FROM observation_source src JOIN observation o USING (observation_id) JOIN dim_series s USING (series_id)
     WHERE s.source_kind = 'bulletin' AND abs(src.value_difference) > 1e-8
+      AND NOT (src.format = 'pdf' AND abs(src.value_difference)
+               <= 0.5 * power(10, -length(split_part(src.source_value_text, '.', 2))) + 1e-9)
     UNION ALL
     SELECT 'translation_english', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' Armenian source strings awaiting English translation'
