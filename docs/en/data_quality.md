@@ -25,11 +25,14 @@ CBA publishes most tables in English and Armenian, and the build keeps both vers
 - SME loans (110): in July 2025 the Armenian sheets give other loan volumes by maturity, currency, sector and size, up to 64% apart for one sector;
 - bank loan portfolio (116): the interest rates of May 2026 differ by up to 1.6 percentage points;
 - financial market rates (221): five rates of December 2013, November 2014 and June 2024 differ by up to 3%;
+- financial soundness indicators (134): seven ratios of January 2016, July 2018 and November 2019 differ, the returns on assets and on equity of November 2019 by about 8% and the others by less than 1%;
+- bank prudential ratios (306): the capital adequacy, liquidity coverage and net stable funding ratios of September 2026 differ by up to 0.3%;
+- insurance claims by class (279): the claims on accident insurance of December 2024 are 40,268 thousand AMD in English and 14,238 thousand AMD in Armenian;
 - money transfers by country (194): the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in 2014;
 - reserve template (223): in November 2007 the English sheet repeats the October currency composition;
 - pension system (213): the net asset value per share of April 2025 differs by 0.4%.
 
-Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English.
+Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English, and the Armenian claims sheet of section 279 leaves eight classes of June 2026 (ship, aircraft, railway, credit, financial loss and litigation insurance) empty.
 
 ## Units
 

@@ -927,6 +927,39 @@ en,hy,a40987a17c558d8f6418f648896592b3acfdbad70e89cccaa6e79101783bf6b2,"## Deliv
 - `docs/en/`, `docs/hy/`, `docs/ru/` — տեղայնացված փաստաթղթեր և գործարկված Jupyter նամականիշեր:
 
 դասագրքեր.",translategemma-12b-it,direct
+en,hy,136fb5b01317c9aca854085594d196829d02c591eff2b57e4f80761614a40826,"## Differences between language versions
+
+CBA publishes most tables in English and Armenian, and the build keeps both versions: the English one is canonical unless only the Armenian one covers a period, and every value of the other version stays in `observation_source` with `value_difference` = other value − canonical value. `v_language_difference` lists the values on which the two versions disagree, and the `cross_language_value_mismatch` check counts them by section. These are differences between the published workbooks, not parsing errors, and neither version is known to be right. In the current snapshot:
+
+- card transactions (235): in the second and third quarters of 2025 the Armenian sheets give other non-cash transactions of Armenian cards at ATMs abroad 40–60 times larger than the English sheets and move amounts between payments for goods and services and other non-cash transactions; in the fourth quarter the versions disagree on virtual POS transactions abroad;
+- investment companies (72): in February 2017, December 2019, May 2022 and May 2023 the Armenian sheet gives other balance-sheet values (assets, liabilities, capital, repo agreements or retained profit), up to 90% apart;
+- SME loans (110): in July 2025 the Armenian sheets give other loan volumes by maturity, currency, sector and size, up to 64% apart for one sector;
+- bank loan portfolio (116): the interest rates of May 2026 differ by up to 1.6 percentage points;
+- financial market rates (221): five rates of December 2013, November 2014 and June 2024 differ by up to 3%;
+- financial soundness indicators (134): seven ratios of January 2016, July 2018 and November 2019 differ, the returns on assets and on equity of November 2019 by about 8% and the others by less than 1%;
+- bank prudential ratios (306): the capital adequacy, liquidity coverage and net stable funding ratios of September 2026 differ by up to 0.3%;
+- insurance claims by class (279): the claims on accident insurance of December 2024 are 40,268 thousand AMD in English and 14,238 thousand AMD in Armenian;
+- money transfers by country (194): the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in 2014;
+- reserve template (223): in November 2007 the English sheet repeats the October currency composition;
+- pension system (213): the net asset value per share of April 2025 differs by 0.4%.
+
+Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English, and the Armenian claims sheet of section 279 leaves eight classes of June 2026 (ship, aircraft, railway, credit, financial loss and litigation insurance) empty.","## Լեզվական տարբերակների տարբերությունները
+
+ԿԲ-ն աղյուսակների մեծ մասը հրապարակում է անգլերենով և հայերենով, և կառուցումը պահպանում է երկու տարբերակները. կանոնականն անգլերենն է, եթե ժամանակաշրջանը միայն հայերենը չի ընդգրկում, իսկ մյուս տարբերակի յուրաքանչյուր արժեք մնում է `observation_source`-ում՝ `value_difference` = մյուս տարբերակի արժեք − կանոնական արժեք։ `v_language_difference`-ը թվարկում է այն արժեքները, որոնցում տարբերակները համաձայն չեն, իսկ `cross_language_value_mismatch` ստուգումը դրանք հաշվում է ըստ բաժինների։ Սրանք հրապարակված գրքերի տարբերություններ են, ոչ թե մշակման սխալներ, և հայտնի չէ, թե որ տարբերակն է ճիշտ։ Ընթացիկ պատկերում.
+
+- քարտային գործարքներ (235). 2025 թվականի երկրորդ և երրորդ եռամսյակներում հայերեն թերթերը արտերկրում ԱԳՄ-ներում հայկական քարտերով այլ անկանխիկ գործառնությունները տալիս են անգլերենից 40–60 անգամ ավելի մեծ և գումարներ են տեղափոխում ապրանքների ու ծառայությունների դիմաց վճարումների և այլ անկանխիկ գործառնությունների միջև. չորրորդ եռամսյակում տարբերակները համաձայն չեն արտերկրում վիրտուալ ՊՈՍ գործարքների հարցում.
+- ներդրումային ընկերություններ (72). 2017 թ. փետրվարին, 2019 թ. դեկտեմբերին, 2022 թ. մայիսին և 2023 թ. մայիսին հայերեն թերթը տալիս է հաշվեկշռի այլ արժեքներ (ակտիվներ, պարտավորություններ, կապիտալ, ռեպո համաձայնագրեր կամ չբաշխված շահույթ)՝ մինչև 90% տարբերությամբ.
+- ՓՄՁ վարկեր (110). 2025 թ. հուլիսի համար հայերեն թերթերը տալիս են վարկերի այլ ծավալներ՝ ըստ ժամկետների, արժույթների, ոլորտների և ձեռնարկությունների չափի, մեկ ոլորտի համար տարբերությունը հասնում է 64%-ի.
+- բանկերի վարկային պորտֆել (116). 2026 թ. մայիսի տոկոսադրույքները տարբերվում են մինչև 1,6 տոկոսային կետով.
+- ֆինանսական շուկայի տոկոսադրույքներ (221). 2013 թ. դեկտեմբերի, 2014 թ. նոյեմբերի և 2024 թ. հունիսի հինգ տոկոսադրույք տարբերվում են մինչև 3%-ով.
+- ֆինանսական կայունության ցուցանիշներ (134). տարբերվում են 2016 թ. հունվարի, 2018 թ. հուլիսի և 2019 թ. նոյեմբերի յոթ ցուցանիշ՝ 2019 թ. նոյեմբերի ակտիվների և կապիտալի եկամտաբերությունը մոտ 8%-ով, մյուսները՝ 1%-ից պակաս.
+- բանկերի պրուդենցիալ նորմատիվներ (306). 2026 թ. սեպտեմբերի կապիտալի համարժեքության, իրացվելիության ծածկույթի և զուտ կայուն ֆինանսավորման գործակիցները տարբերվում են մինչև 0,3%-ով.
+- ապահովագրական հատուցումներ ըստ դասերի (279). 2024 թ. դեկտեմբերի դժբախտ պատահարներից ապահովագրության հատուցումները անգլերեն տարբերակում 40 268 հազ. ՀՀ դրամ են, հայերենում՝ 14 238 հազ. ՀՀ դրամ.
+- դրամական փոխանցումներ ըստ երկրների (194). 2014 թվականի համար հայերեն տարեկան թերթը 5,25 մլն ՀՀ դրամն այլ կերպ է բաշխում Լիբանանի և այլ երկրների միջև.
+- պահուստների ձևանմուշ (223). 2007 թ. նոյեմբերին անգլերեն թերթը կրկնում է հոկտեմբերի արժութային կառուցվածքը.
+- կենսաթոշակային համակարգ (213). 2025 թ. ապրիլի մեկ փայի զուտ ակտիվների արժեքը տարբերվում է 0,4%-ով։
+
+Առանց հայերեն զույգի արժեքներն այս կերպ ստուգել հնարավոր չէ. `workbook_values_without_armenian` ստուգումը դրանք հաշվում է ըստ բաժինների։ Դրանց մեծ մասը պահուստների ձևանմուշի (223) ամիսներ են. 2008 և 2011 թվականների բոլոր ամիսների և 2006–2023 թվականների առանձին ամիսների համար չկա հայերեն թերթ, որը հնարավոր լինի համադրել անգլերեն տողերի հետ։ Դրամական փոխանցումների համակարգերի գրքի (251) վերջին ամիսն առայժմ հրապարակված է միայն անգլերենով, իսկ 279-րդ բաժնի հատուցումների հայերեն թերթը 2026 թ. հունիսի համար դատարկ է թողնում ութ դաս (նավերի, օդանավերի, երկաթուղային շարժակազմի, վարկերի, ֆինանսական կորուստների և դատական ծախսերի ապահովագրություն)։",manual,manual
 en,hy,16784a48a73e29747850f6c95a8c01817e308ba75956d028a39fad6a459f4d3f,"## Differences between language versions
 
 CBA publishes most tables in English and Armenian, and the build keeps both versions: the English one is canonical unless only the Armenian one covers a period, and every value of the other version stays in `observation_source` with `value_difference` = other value − canonical value. `v_language_difference` lists the values on which the two versions disagree, and the `cross_language_value_mismatch` check counts them by section. These are differences between the published workbooks, not parsing errors, and neither version is known to be right. In the current snapshot:
@@ -3275,6 +3308,39 @@ en,ru,a40987a17c558d8f6418f648896592b3acfdbad70e89cccaa6e79101783bf6b2,"## Deliv
 - `docs/en/`, `docs/hy/`, `docs/ru/` – локализованная документация и запущенные Jupyter-блокноты:
 
 учебники.",translategemma-12b-it,en_hy_ru
+en,ru,136fb5b01317c9aca854085594d196829d02c591eff2b57e4f80761614a40826,"## Differences between language versions
+
+CBA publishes most tables in English and Armenian, and the build keeps both versions: the English one is canonical unless only the Armenian one covers a period, and every value of the other version stays in `observation_source` with `value_difference` = other value − canonical value. `v_language_difference` lists the values on which the two versions disagree, and the `cross_language_value_mismatch` check counts them by section. These are differences between the published workbooks, not parsing errors, and neither version is known to be right. In the current snapshot:
+
+- card transactions (235): in the second and third quarters of 2025 the Armenian sheets give other non-cash transactions of Armenian cards at ATMs abroad 40–60 times larger than the English sheets and move amounts between payments for goods and services and other non-cash transactions; in the fourth quarter the versions disagree on virtual POS transactions abroad;
+- investment companies (72): in February 2017, December 2019, May 2022 and May 2023 the Armenian sheet gives other balance-sheet values (assets, liabilities, capital, repo agreements or retained profit), up to 90% apart;
+- SME loans (110): in July 2025 the Armenian sheets give other loan volumes by maturity, currency, sector and size, up to 64% apart for one sector;
+- bank loan portfolio (116): the interest rates of May 2026 differ by up to 1.6 percentage points;
+- financial market rates (221): five rates of December 2013, November 2014 and June 2024 differ by up to 3%;
+- financial soundness indicators (134): seven ratios of January 2016, July 2018 and November 2019 differ, the returns on assets and on equity of November 2019 by about 8% and the others by less than 1%;
+- bank prudential ratios (306): the capital adequacy, liquidity coverage and net stable funding ratios of September 2026 differ by up to 0.3%;
+- insurance claims by class (279): the claims on accident insurance of December 2024 are 40,268 thousand AMD in English and 14,238 thousand AMD in Armenian;
+- money transfers by country (194): the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in 2014;
+- reserve template (223): in November 2007 the English sheet repeats the October currency composition;
+- pension system (213): the net asset value per share of April 2025 differs by 0.4%.
+
+Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English, and the Armenian claims sheet of section 279 leaves eight classes of June 2026 (ship, aircraft, railway, credit, financial loss and litigation insurance) empty.","## Различия языковых версий
+
+ЦБА публикует большинство таблиц на английском и армянском, и сборка сохраняет обе версии: канонической считается английская, если только период не покрывает одна армянская, а каждое значение другой версии остаётся в `observation_source` с `value_difference` = значение другой версии − каноническое значение. `v_language_difference` перечисляет значения, по которым версии расходятся, а проверка `cross_language_value_mismatch` считает их по разделам. Это различия опубликованных книг, а не ошибки разбора, и какая версия верна, неизвестно. В текущем снимке:
+
+- операции по картам (235): во втором и третьем кварталах 2025 года армянские листы дают прочие безналичные операции армянских карт в банкоматах за рубежом в 40–60 раз больше, чем английские, и переносят суммы между оплатой товаров и услуг и прочими безналичными операциями; в четвёртом квартале версии расходятся в операциях через виртуальные POS-терминалы за рубежом;
+- инвестиционные компании (72): в феврале 2017, декабре 2019, мае 2022 и мае 2023 года армянский лист даёт другие значения баланса (активы, обязательства, капитал, соглашения РЕПО или нераспределённая прибыль), расходящиеся до 90%;
+- кредиты МСП (110): за июль 2025 года армянские листы дают другие объёмы кредитов по срокам, валютам, отраслям и размерам предприятий, по одной отрасли расхождение достигает 64%;
+- кредитный портфель банков (116): процентные ставки за май 2026 года расходятся до 1,6 процентного пункта;
+- ставки финансового рынка (221): пять ставок за декабрь 2013, ноябрь 2014 и июнь 2024 года расходятся до 3%;
+- индикаторы финансовой устойчивости (134): расходятся семь показателей за январь 2016, июль 2018 и ноябрь 2019 года — рентабельность активов и капитала за ноябрь 2019 года примерно на 8%, остальные менее чем на 1%;
+- пруденциальные нормативы банков (306): достаточность капитала, коэффициенты покрытия ликвидности и чистого стабильного фондирования за сентябрь 2026 года расходятся до 0,3%;
+- страховые выплаты по классам (279): выплаты по страхованию от несчастных случаев за декабрь 2024 года — 40 268 тыс. драмов в английской версии и 14 238 тыс. драмов в армянской;
+- денежные переводы по странам (194): армянский годовой лист за 2014 год иначе распределяет 5,25 млн драмов между Ливаном и другими странами;
+- шаблон резервов (223): в ноябре 2007 года английский лист повторяет валютную структуру октября;
+- пенсионная система (213): стоимость чистых активов на пай за апрель 2025 года расходится на 0,4%.
+
+Значения без армянской пары так проверить нельзя; проверка `workbook_values_without_armenian` считает их по разделам. Большинство из них — месяцы шаблона резервов (223): за весь 2008 и 2011 год и за отдельные месяцы 2006–2023 годов нет армянского листа, который можно сопоставить с английскими строками. Последний месяц книги систем денежных переводов (251) пока опубликован только на английском, а армянский лист выплат раздела 279 оставляет пустыми восемь классов за июнь 2026 года (страхование судов, воздушных судов, железнодорожного транспорта, кредитов, финансовых потерь и судебных расходов).",manual,manual
 en,ru,16784a48a73e29747850f6c95a8c01817e308ba75956d028a39fad6a459f4d3f,"## Differences between language versions
 
 CBA publishes most tables in English and Armenian, and the build keeps both versions: the English one is canonical unless only the Armenian one covers a period, and every value of the other version stays in `observation_source` with `value_difference` = other value − canonical value. `v_language_difference` lists the values on which the two versions disagree, and the `cross_language_value_mismatch` check counts them by section. These are differences between the published workbooks, not parsing errors, and neither version is known to be right. In the current snapshot:
