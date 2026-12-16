@@ -60,6 +60,8 @@ UNITS = {
     "thousand_piece": ("piece", 1e3, "count", "հազար հատ", "Thousand", "тыс. штук"),
     "million_piece": ("piece", 1e6, "count", "մլն հատ", "Million", "млн штук"),
     "person": ("person", 1.0, "count", "մարդ", "Persons", "человек"),
+    "million_troy_ounce": ("troy ounce", 1e6, "quantity", "մլն տրոյական ունցիա", "Million fine troy ounces",
+                           "млн тройских унций"),
     "ratio": ("ratio", 1.0, "ratio", "գործակից", "Ratio", "коэффициент"),
     # Units of the integrated specialist schemas, so that every v_observation.unit_code is in dim_unit.
     "percent_index": ("%", 1.0, "index_percent", "Գների ինդեքս (%)", "Price index (%)", "Индекс цен (%)"),

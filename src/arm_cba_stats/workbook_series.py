@@ -2,8 +2,9 @@
 
 Exchange rates (section 227), financial-market interest rates (221), GDP by production and expenditure
 (28, 297), loans by region (114), loan portfolio and term deposit rates and volumes (116, 117), payment cards
-(235, 237), investment companies (72, 73), pension funds (75, 213), money transfers (42, 253, 303) and the
-other declared tables are published only as XLS/XLSX workbooks. Every non-empty cell is already preserved in raw_xlsx_cell;
+(235, 237), investment companies (72, 73), pension funds (75, 213), money transfers (42, 253, 303),
+international reserves (102), the IMF reserve template (223, 36) and the other declared tables are published only
+as XLS/XLSX workbooks. Every non-empty cell is already preserved in raw_xlsx_cell;
 this module reads those cells for the tables declared in TABLES and turns them into dim_series/observation
 records with frequency, measure, unit, edge-zero status and cell-level lineage.
 
@@ -82,7 +83,8 @@ class Table:
                                      # "blocks": one stacked block per period (monthly volume-and-rate tables);
                                      # "grouped": a group of component columns per period (GDP income approach);
                                      # "sheets": one sheet per period, items by columns (card transactions);
-                                     # "snapshot": items by columns for the one period of period_cell
+                                     # "snapshot": items by columns for the one period of period_cell;
+                                     # "template": the IMF reserve template, one sheet per month (reserve_template)
     frequency: str
     measure: str
     unit: str | None                 # None: per-column currency units (exchange rates)
@@ -108,6 +110,7 @@ class Table:
                                      # nearest row above that does not match it
     more_sheets: tuple = ()          # rows layout: sheets that continue the series of table.sheet over earlier
                                      # periods; series are joined by label
+    more_files: tuple = ()           # template layout: further (English, Armenian) workbooks read like the first
     block: int = 0                   # dim_series.table_index of a table that shares its sheet with others, instead
                                      # of the sheet number; unique within the workbook (sheet * 10 + order when
                                      # the workbook has other sheets)
@@ -377,6 +380,33 @@ def _transfer_totals():
     return tables
 
 
+def _reserves():
+    """International reserves (102) and the IMF reserve template (223, with the current-year copy of 36)."""
+    common = {"section": 102, "en_file": "International_Reserves_eng_0.xls", "hy_file": "International_Reserves_arm_0.xls",
+              "sheet": 1, "layout": "columns", "frequency": "monthly", "measure": "value", "strip_footnotes": True,
+              "levels": (r"^gross international reserves$",), "leaf_pattern": r"."}
+    tables = [Table(key=f"international_reserves/{unit}", unit=unit, unit_cell=(first, 2), unit_text=unit_text,
+                    block=block, en=Layout(first=first, last=first + 5, period_row=4, label_col=1, first_col=3),
+                    hy=Layout(first=first + 1, last=first + 6, period_row=5, year_row=4, label_col=1, first_col=3),
+                    **common)
+              for block, unit, first, unit_text in ((1, "million_usd", 5, r"^usd millions$"),
+                                                    (2, "billion_amd", 12, r"^amd billions$"))]
+    # Yearly workbooks, latest first, so that a month repeated in an older workbook is its second source.
+    years = [f"Reserve_{year}" for year in (2025, 2024, 2023)] + [f"Reserve {year}" for year in range(2022, 2002, -1)]
+    tables.append(Table(
+        key="reserve_template", section=223, en_file="Reserve_2026_eng.xls", hy_file="Reserve_2026_arm.xls", sheet=1,
+        layout="template", frequency="monthly", measure="value", unit="million_usd",
+        unit_text=r"in millions of us dollars|us dollars millions",  # the 12.2009 sheet is the IMF reporting form
+        more_files=(*((f"{name}_eng.xls", f"{name}_arm.xls") for name in years),
+                    ("Reserve_template_eng.xls", "Reserve_template_arm.xls")),
+        en=Layout(first=1, label_col=2), hy=Layout(first=1, label_col=1, title_rows=(4, 5)),
+        unit_note="Million US dollars as every sheet states; the volume of gold in million fine troy ounces. Section "
+                  "223 has one workbook per year from September 2003 and section 36 a copy of the current year, kept "
+                  "as a second source of its cells. The English 2013 workbook holds only January 2014, so the months "
+                  "of 2013 come from the Armenian archive."))
+    return tables
+
+
 TABLES = [
     *[Table(key=f"exchange_rates/{frequency}/{measure}", section=227, en_file="8_Exchange_rates_eng.xls",
             hy_file="8_Exchange_rates_arm.xls", sheet=sheet, layout="rows", frequency=frequency, measure=measure,
@@ -454,6 +484,7 @@ TABLES = [
     *_investment_companies(),
     *_pension_funds(),
     *_transfer_totals(),
+    *_reserves(),
 ]
 
 
@@ -466,6 +497,9 @@ class Series:
     measure: str | None = None       # overrides Table.measure (block tables mix volumes and rate statistics)
     scale: float = 1.0               # observation.scale_factor of every value
     values: dict = field(default_factory=dict)  # period end date -> (value, raw period, cell reference)
+    files: dict = field(default_factory=dict)   # period end date -> source file, when not the table's file
+    extra: dict = field(default_factory=dict)   # period end date -> [(file, value, raw period, reference)] of
+                                                # other workbooks repeating the value (a copy of the current year)
 
     @property
     def label(self) -> str:
@@ -578,6 +612,8 @@ class PeriodParser:
         if month is None:
             return None
         explicit = next((int(word) for word in words if word.isdigit()), None) or year
+        if explicit is None and (match := re.match(r"^[^\W\d_]+\s*[-'’]\s*(\d{2})\b", text)):
+            explicit = 2000 + int(match.group(1))  # "Dec-11 2": December 2011 (the 2 is a footnote)
         if explicit is None:
             if self.year is None:
                 return None
@@ -1237,7 +1273,7 @@ def sheet_name(connection, file: dict | None, sheet: int) -> str | None:
     return row[0] if row else None
 
 
-def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, parser) -> dict:
+def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, parser, files: dict | None = None) -> dict:
     en_sheet = sheet_name(connection, en_file, table.sheet)
     if en_sheet is None:
         raise ValueError(f"Sheet {table.sheet} missing in {en_file['file_id']}")
@@ -1253,7 +1289,11 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
     hy_series = []
     unparsed = 0
     hy_error = None
-    if table.layout == "grouped":
+    aligned = None
+    if table.layout == "template":
+        from .reserve_template import read_template
+        en_series, aligned = read_template(connection, table, files or {})
+    elif table.layout == "grouped":
         en_series = grouped_table(en_grid, table.en, table, True)
     elif table.layout == "sheets":
         en_series = sheets_table(connection, en_file, table, table.en)
@@ -1269,7 +1309,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         unparsed = len(set(value_columns(en_grid, table.en)) - set(en_periods))
         en_series, roles = columns_table(en_grid, table.en, table, en_periods, None)
     try:
-        if hy_grid is None:
+        if hy_grid is None or aligned is not None:
             pass
         elif table.layout == "grouped":
             hy_series = grouped_table(hy_grid, table.hy, table, False)
@@ -1298,7 +1338,8 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         log.warning("%s: %s", table.key, hy_error)
     if unparsed:
         raise ValueError(f"{unparsed} value rows or columns have an unrecognised period")
-    pairs = match_armenian(en_series, hy_series)
+    pairs = ({index: item for index, item in enumerate(aligned) if item is not None} if aligned is not None
+             else match_armenian(en_series, hy_series))
     dataset_id = f"cba_{table.section}"
     hy_title = (title(hy_grid, table.hy) or hy_sheet) if hy_grid is not None else None
     parser.register_text("table_title", f"workbook/{table.key}", hy_title, en_title)
@@ -1324,6 +1365,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
                     else f"series {item.position} of the period column groups" if table.layout == "grouped"
                     else f"series {item.position} of the period sheets" if table.layout == "sheets"
                     else f"series {item.position} of the table" if table.layout == "snapshot"
+                    else f"series {item.position} of the monthly template sheets" if table.layout == "template"
                     else f"row {item.position}")
         new_series.append({
             "series_id": series_id, "dataset_id": dataset_id, "source_kind": "workbook", "table_key": table.key,
@@ -1345,20 +1387,28 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
             observation_id = stable_id("observation", series_id, period_label)
             records.append({"observation_id": observation_id, "series_id": series_id,
                             **period(period_label, table.frequency), "value": value, "scale_factor": item.scale})
+            source_file = item.files.get(period_date, en_file)
             new_sources.append({
-                "observation_id": observation_id, "file_id": en_file["file_id"], "lang": "en",
-                "format": en_file["format"], "source_section": ref if "!" in ref else f"{en_sheet}!{ref}",
-                "source_label": item.label,
+                "observation_id": observation_id, "file_id": source_file["file_id"], "lang": source_file["lang"],
+                "format": source_file["format"], "source_section": ref if "!" in ref else f"{en_sheet}!{ref}",
+                "source_label": item.label if source_file["lang"] == "en" else label_hy,
                 "source_period": raw_period, "source_value": value, "source_value_text": f"{value!r}",
                 "value_difference": 0.0,
             })
+            copies = [(file, copy, copy_period, copy_ref, item.label if file["lang"] == "en" else label_hy)
+                      for file, copy, copy_period, copy_ref in item.extra.get(period_date, ())]
             if armenian and period_date in armenian.values:
                 hy_value, hy_period, hy_ref = armenian.values[period_date]
+                copies.append((armenian.files.get(period_date, hy_file), hy_value, hy_period,
+                               hy_ref if "!" in hy_ref else f"{hy_sheet}!{hy_ref}", label_hy))
+                copies += [(file, copy, copy_period, copy_ref, label_hy)
+                           for file, copy, copy_period, copy_ref in armenian.extra.get(period_date, ())]
+            for file, copy, copy_period, copy_ref, copy_label in copies:
                 new_sources.append({
-                    "observation_id": observation_id, "file_id": hy_file["file_id"], "lang": "hy",
-                    "format": hy_file["format"], "source_section": hy_ref if "!" in hy_ref else f"{hy_sheet}!{hy_ref}",
-                    "source_label": label_hy, "source_period": hy_period, "source_value": hy_value,
-                    "source_value_text": f"{hy_value!r}", "value_difference": hy_value - value,
+                    "observation_id": observation_id, "file_id": file["file_id"], "lang": file["lang"],
+                    "format": file["format"], "source_section": copy_ref, "source_label": copy_label,
+                    "source_period": copy_period, "source_value": copy, "source_value_text": f"{copy!r}",
+                    "value_difference": copy - value,
                 })
         statuses = series_meta.edge_zero_status([record["value"] for record in records])
         for record, status in zip(records, statuses, strict=True):
@@ -1387,7 +1437,7 @@ def parse_workbooks(connection, files: list[dict], parser) -> list[dict]:
             record.update(status="missing", error=f"English workbook {table.en_file} was not collected")
         else:
             try:
-                record.update(parse_table(connection, table, en_file, hy_file, parser))
+                record.update(parse_table(connection, table, en_file, hy_file, parser, by_name))
                 if record["series"] == 0:
                     record.update(status="error", error="No series with values")
             except (ValueError, KeyError, IndexError) as error:
