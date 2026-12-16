@@ -39,6 +39,17 @@ SELECT * FROM (
            || coalesce('; failed: ' || string_agg(table_key || ' (' || error || ')', ', ') FILTER (WHERE status <> 'ok'), '')
     FROM meta_workbook_table
     UNION ALL
+    SELECT 'market_operations',
+           CASE WHEN count(*) FILTER (WHERE status <> 'ok' OR operations = 0) = 0 AND sum(daily_differences) = 0
+                THEN 'OK' ELSE 'WARN' END,
+           coalesce(sum(operations), 0)::VARCHAR || ' operations ('
+           || coalesce(string_agg(market || ' ' || operations::VARCHAR, ', ' ORDER BY market), '') || '); '
+           || coalesce(sum(matched), 0)::VARCHAR || ' matched to the other language, '
+           || coalesce(sum(unmatched_other), 0)::VARCHAR || ' rows of the other language split or labelled differently, '
+           || coalesce(sum(daily_differences), 0)::VARCHAR || ' day-currency totals differing between the languages'
+           || coalesce('; failed: ' || string_agg(market || ' (' || error || ')', ', ') FILTER (WHERE status <> 'ok'), '')
+    FROM meta_market_table
+    UNION ALL
     SELECT 'scale_adjusted_observations', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' observations in ' || count(DISTINCT series_id)::VARCHAR
            || ' series were published at another scale than their unit; value_in_unit = value * scale_factor'

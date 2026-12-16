@@ -129,6 +129,25 @@ FROM repo_operation
 GROUP BY operation_date, currency;
 COMMENT ON VIEW v_repo_daily IS 'Daily REPO market totals by currency, derived from repo_operation: amounts in AMD equivalent, rates and terms weighted by turnover.';
 
+CREATE VIEW v_market_daily AS
+SELECT market, operation_date, currency,
+       count(*) AS records,
+       sum(deals) AS deals,
+       sum(nominal_value) AS nominal_value,
+       sum(amount) AS amount,
+       sum(amount_amd) AS amount_amd,
+       sum(rate_weighted_average * coalesce(amount_amd, amount))
+           / nullif(sum(coalesce(amount_amd, amount)) FILTER (WHERE rate_weighted_average IS NOT NULL), 0)
+           AS rate_weighted_average,
+       min(coalesce(rate_minimum, rate_weighted_average)) AS rate_minimum,
+       max(coalesce(rate_maximum, rate_weighted_average)) AS rate_maximum,
+       sum(term_days * coalesce(amount_amd, amount))
+           / nullif(sum(coalesce(amount_amd, amount)) FILTER (WHERE term_days IS NOT NULL), 0)
+           AS term_days_weighted_average
+FROM market_operation
+GROUP BY market, operation_date, currency;
+COMMENT ON VIEW v_market_daily IS 'Daily totals of market_operation by market and currency; rates and terms are weighted by the AMD amount (bonds, swaps) or by the amount in the operation currency (interbank loans).';
+
 CREATE VIEW v_translation_memory AS
 SELECT hy,
        max(en_official) AS en_official,

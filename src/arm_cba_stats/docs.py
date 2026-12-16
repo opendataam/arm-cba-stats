@@ -123,6 +123,7 @@ Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observati
     ("meta_page / meta_file / meta_extraction", "Source inventory, checksums and explicit parser outcomes"),
     ("meta_workbook_table", "Outcome of every normalized workbook table: files, series, Armenian matches and errors"),
     ("repo_operation / v_repo_daily", "REPO market operations of section 288 and their daily totals by currency"),
+    ("market_operation / v_market_daily / meta_market_table", "Operations of the secondary government-bond market (286), interbank loans (290) and FX swaps (292), their daily totals and parsing outcome"),
     ("v_series_hierarchy / series_breakdown", "Additive hierarchy of generic series (parent, breakdown, sign, level, label paths) and the evidence that each breakdown adds up"),
     ("raw_xlsx_cell / raw_pdf_page / raw_document_text", "Lossless workbook cells and complete extracted PDF/DOC/DOCX text"),
     ("observation_source / v_observation_lineage", "Value-level source provenance"),
@@ -187,6 +188,10 @@ Exchange rates (section 227), interest rates (221), GDP by production and expend
 ## REPO operations
 
 The REPO workbook of section 288 lists operations by day, currency, security type, counterparty pair and term rather than time series, so it is stored as `repo_operation`, one row per source row, with Armenian labels matched by date, amounts, deals and term and Russian labels of the categories. Amounts are AMD equivalents: the workbook states no unit, and USD, EUR and RUB operations have the magnitude of AMD operations. Rates are kept in percent; the workbook stores them as Excel fractions formatted as percentages. `v_repo_daily` derives daily totals by currency with turnover-weighted rates and terms.
+
+## Money and securities market operations
+
+The workbooks of the secondary government-bond market (section 286), the interbank credit market (290) and FX swaps (292) also list operations, so `markets.py` stores them in `market_operation`, one row per source row, with `market` = `government_bonds`, `interbank_loans` or `fx_swaps`. Bond rows give both counterparty types, the ISIN, maturity date, nominal value in the bond currency, turnover in AMD (`amount_amd`), deals and yields; interbank rows give the loan amount in its currency, term, deals and rates; swap rows give the counterparty group (Interbank or Other), maturity in days, the spot-leg notional in the underlying currency and in AMD, deals and the weighted average rate. Rates are kept in percent. The interbank and swap workbooks repeat the same rows in both languages, so the English rows make the table and the Armenian ones are matched to them. The Armenian bond workbook starts in January 2025 and the English one in January 2026, so the Armenian rows make the bond table and English counterparty names come from a declared category dictionary; in 2026 the English workbook merges some rows and orders some counterparty pairs the other way round, but the daily totals by currency agree, which `meta_market_table.daily_differences` and the `market_operations` check verify. `v_market_daily` gives daily totals by market and currency.
 
 ## Statistical overview
 

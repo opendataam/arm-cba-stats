@@ -12,6 +12,7 @@ from lxml import etree
 from . import config
 from .bulletin import parse_bulletins
 from .hierarchy import infer_hierarchy
+from .markets import parse_markets
 from .parser import SourceParser
 from .pdf import read_pdf, significant_units
 from .repo import parse_repo
@@ -314,6 +315,9 @@ def build() -> None:
         if repo_error:
             log.error("REPO workbook not normalized: %s", repo_error)
         insert(connection, "repo_operation", repo_records)
+        market_records, market_tables = parse_markets(connection, files)
+        insert(connection, "market_operation", market_records)
+        insert(connection, "meta_market_table", market_tables)
         process_pdfs(connection, files, parser)
         process_documents(connection, files, parser)
         insert(connection, "dim_dataset", parser.datasets.values())

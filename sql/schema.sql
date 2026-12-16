@@ -294,6 +294,60 @@ COMMENT ON COLUMN repo_operation.turnover_value IS 'Money amount of the operatio
 COMMENT ON COLUMN repo_operation.rate_weighted_average IS 'Weighted average REPO rate, percent per year. The workbook stores rates as Excel fractions formatted as percentages.';
 COMMENT ON COLUMN repo_operation.hy_rate_difference IS 'Largest difference in percentage points between the English and Armenian rates of the matched row; NULL if no Armenian row matched.';
 
+CREATE TABLE market_operation (
+    operation_id VARCHAR PRIMARY KEY,
+    market VARCHAR NOT NULL,
+    section_id INTEGER NOT NULL,
+    operation_date DATE NOT NULL,
+    currency VARCHAR NOT NULL,
+    counterparty_1 VARCHAR,
+    counterparty_1_hy VARCHAR,
+    counterparty_1_ru VARCHAR,
+    counterparty_2 VARCHAR,
+    counterparty_2_hy VARCHAR,
+    counterparty_2_ru VARCHAR,
+    isin VARCHAR,
+    maturity_date DATE,
+    term_days INTEGER,
+    nominal_value DOUBLE,
+    amount DOUBLE,
+    amount_amd DOUBLE,
+    deals INTEGER,
+    rate_weighted_average DOUBLE,
+    rate_maximum DOUBLE,
+    rate_minimum DOUBLE,
+    source_lang VARCHAR NOT NULL,
+    en_file_id VARCHAR,
+    en_source_row INTEGER,
+    hy_file_id VARCHAR,
+    hy_source_row INTEGER,
+    rate_difference DOUBLE
+);
+COMMENT ON TABLE market_operation IS 'Operations of the secondary government-bond market (section 286, market government_bonds), the interbank credit market (290, interbank_loans) and FX swaps (292, fx_swaps): one row per source row of the canonical language version, with the other language matched by date, currency, counterparties, security, amounts, deals and term.';
+COMMENT ON COLUMN market_operation.counterparty_1 IS 'English counterparty category: side 1 of a bond deal, or Interbank/Other for swaps; _hy is the label as published in Armenian, _ru the Russian category name.';
+COMMENT ON COLUMN market_operation.nominal_value IS 'Bonds: nominal value of the securities in the bond currency.';
+COMMENT ON COLUMN market_operation.amount IS 'Interbank loans: loan amount in units of the loan currency. FX swaps: spot-leg notional in the underlying currency.';
+COMMENT ON COLUMN market_operation.amount_amd IS 'Bonds: turnover value in AMD. FX swaps: AMD equivalent of the spot leg.';
+COMMENT ON COLUMN market_operation.term_days IS 'Interbank loans: term in days. FX swaps: maturity in days.';
+COMMENT ON COLUMN market_operation.rate_weighted_average IS 'Weighted average rate (bond yield, loan or swap rate), percent per year. The workbooks store rates as Excel fractions formatted as percentages.';
+COMMENT ON COLUMN market_operation.source_lang IS 'Language version whose rows make the table: en for interbank loans and swaps; hy for bonds, because the Armenian bond workbook starts in January 2025 and the English one in January 2026.';
+COMMENT ON COLUMN market_operation.rate_difference IS 'Largest difference in percentage points between the rates of the matched English and Armenian rows; NULL if no row of the other language matched.';
+
+CREATE TABLE meta_market_table (
+    market VARCHAR PRIMARY KEY,
+    section_id INTEGER NOT NULL,
+    source_lang VARCHAR NOT NULL,
+    en_file_id VARCHAR,
+    hy_file_id VARCHAR,
+    operations INTEGER NOT NULL,
+    matched INTEGER NOT NULL,
+    unmatched_other INTEGER NOT NULL,
+    daily_differences INTEGER NOT NULL,
+    status VARCHAR NOT NULL,
+    error VARCHAR
+);
+COMMENT ON TABLE meta_market_table IS 'Parsing status of every declared market workbook (markets.py): operations stored, rows matched to the other language, rows of the other language without a partner and day-currency groups whose totals differ between the languages.';
+
 CREATE TABLE observation_source (
     observation_id VARCHAR NOT NULL,
     file_id VARCHAR NOT NULL,
