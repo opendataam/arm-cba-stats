@@ -21,7 +21,7 @@ from itertools import pairwise
 
 from . import series_meta
 from .parser import number, period
-from .utils import clean_text, stable_id
+from .utils import clean_text, contains_armenian, stable_id
 
 log = logging.getLogger(__name__)
 
@@ -812,7 +812,12 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         occurrences[identity] = occurrences.get(identity, 0) + 1
         series_id = series_meta.series_id(table.section, table.frequency, item.measure or table.measure, table.key,
                                           item.label, occurrences[identity])
-        text_id = parser.register_text("series_label", f"workbook/{table.key}/{item.position}", label_hy, item.label)
+        label_en = item.label
+        if contains_armenian(label_en) and not re.search(r"[A-Za-z]", label_en):
+            # The English workbook repeats the Armenian text in a few tables: use the reviewed English translation.
+            label_en = parser.translated(label_hy or label_en, "en") or label_en
+        text_id = parser.register_text("series_label", f"workbook/{table.key}/{item.position}", label_hy,
+                                       item.label if label_en == item.label else None)
         unit = item.unit or table.unit
         measure = item.measure or table.measure
         position = (f"column {cell_ref(1, item.position)[:-1]}" if table.layout == "rows"
@@ -826,7 +831,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
             "unit_code": unit, "unit_basis": table.unit_basis,
             "unit_note": table.unit_note or f"Stated in workbook {en_file['original_filename']}, sheet '{en_sheet}'",
             "table_index": table.sheet, "row_index": item.position,
-            "label_hy": label_hy, "label_en": item.label, "label_ru": parser.translated(label_hy, "ru"),
+            "label_hy": label_hy, "label_en": label_en, "label_ru": parser.translated(label_hy, "ru"),
             "label_text_id": text_id, "table_label_hy": hy_title, "table_label_en": en_title,
             "source_metadata": json.dumps({"table": table.key, "file": en_file["original_filename"],
                                            "sheet": en_sheet, "position": position, "code": item.code},
