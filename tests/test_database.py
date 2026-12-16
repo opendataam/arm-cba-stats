@@ -91,3 +91,18 @@ def test_scale_factors_are_documented(db):
     assert one(db, """SELECT count(*) FROM observation o JOIN dim_series s USING (series_id)
                       WHERE o.scale_factor NOT IN (1, 1000, 0.001)
                         AND NOT (o.scale_factor = 100 AND s.unit_code = 'percent')""")[0] == 0
+
+
+def test_english_labels_have_no_armenian_letters_inside_latin_words(db):
+    assert one(db, """SELECT count(*) FROM dim_series
+                      WHERE regexp_matches(label_en, '[A-Za-z][Ա-֏]|[Ա-֏][A-Za-z]|[Ա-֏]/[A-Za-z]')""")[0] == 0
+
+
+def test_implausible_values_are_flagged_but_kept(db):
+    # October 2023 of the term deposit workbook (section 117) lists rates of 26-93% in both language versions.
+    flagged = one(db, """SELECT count(*) FROM observation o JOIN dim_series s USING (series_id)
+                         WHERE s.dataset_id = 'cba_117' AND o.period_date = DATE '2023-10-31'
+                           AND o.value_status = 'implausible_spike' AND o.value * o.scale_factor > 25""")[0]
+    assert flagged >= 4
+    assert one(db, """SELECT count(*) FROM observation o JOIN dim_series s USING (series_id) JOIN dim_unit u USING (unit_code)
+                      WHERE u.value_kind = 'exchange_rate' AND o.value = 0 AND o.value_status = 'reported'""")[0] == 0

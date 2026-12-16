@@ -9,8 +9,11 @@ from arm_cba_stats.series_meta import (
     apply_scale_breaks,
     edge_zero_status,
     exchange_unit,
+    flag_implausible,
+    implausible_status,
     normalize,
     parse_unit,
+    repair_latin,
     series_id,
     table_semantics,
 )
@@ -27,6 +30,12 @@ def test_series_id_depends_on_content_not_position():
 def test_normalize_repairs_armenian_letters_inside_latin_words():
     assert normalize("Total Assets thօսsand") == "total assets thousand"
     assert normalize("Ակտիվներ  հազար") == "ակտիվներ հազար"
+
+
+def test_display_labels_keep_case_and_armenian_words():
+    assert repair_latin("օ/w: accrսed interest mlո, AMD") == "o/w: accrued interest mln, AMD"
+    assert repair_latin("Total Assets thօսsand, ՀՀ դրամ") == "Total Assets thousand, ՀՀ դրամ"
+    assert repair_latin(None) is None
 
 
 @pytest.mark.parametrize("label,measure,expected", [
@@ -84,3 +93,50 @@ def test_documented_scale_breaks_and_unit_rules_load():
     assert breaks and all(rule["scale_factor"] > 0 and rule["evidence"] for rule in breaks)
     rules = series_meta.load_unit_rules()
     assert rules and all(rule["unit_code"] in series_meta.UNITS for rule in rules)
+
+
+DEPOSIT_RATES = [8.38, 8.38, 8.59, 8.43, 8.25, 7.95, 92.89, 8.25, 8.31, 8.20, 8.11, 8.05]
+
+
+def test_an_isolated_rate_far_from_its_neighbours_is_a_spike():
+    status = implausible_status(DEPOSIT_RATES, nonzero=False)
+    assert status == [None] * 6 + ["implausible_spike"] + [None] * 5
+
+
+@pytest.mark.parametrize("values", [
+    [8.4, 8.5, 8.3, 8.4, 12.9, 12.8, 13.0, 12.9, 13.1, 12.8],    # a level shift
+    [2.9, 1.75, 2.9, 1.6, 2.9, 1.5, 2.9, 1.7, 2.9, 1.6],       # an alternation of two quotes
+    [100.0, 100.0, 100.00000001, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0],  # a constant total with noise
+    [5.0, 5.0, 5.0, 5.0, 5.4, 5.0, 5.0, 5.0, 5.0, 5.0],           # a small deviation of a flat series
+    [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0],       # exponential growth
+])
+def test_shifts_alternations_noise_and_trends_are_not_spikes(values):
+    assert implausible_status(values, nonzero=False) == [None] * len(values)
+
+
+def test_zero_exchange_rates_are_flagged_and_do_not_hide_spikes():
+    rates = [567.6, 0.0, 579.0, 0.0, 579.5, 562.4, 0.0, 560.0, 5640.0, 558.0, 555.0, 0.0, 552.0]
+    status = implausible_status(rates, nonzero=True)
+    assert [index for index, flag in enumerate(status) if flag == "implausible_zero"] == [1, 3, 6, 11]
+    assert [index for index, flag in enumerate(status) if flag == "implausible_spike"] == [8]
+    assert implausible_status([0.0, 0.5, 0.0], nonzero=False) == [None, None, None]  # a rate may be zero
+
+
+def test_flags_apply_to_rates_and_exchange_rates_but_not_to_amounts_or_deal_extremes():
+    units = {"percent": {"value_kind": "percentage"}, "amd_per_usd": {"value_kind": "exchange_rate"},
+             "million_amd": {"value_kind": "monetary_amount"}}
+    series = [{"series_id": "rate", "unit_code": "percent", "measure_code": "weighted_average"},
+              {"series_id": "max", "unit_code": "percent", "measure_code": "maximum"},
+              {"series_id": "amount", "unit_code": "million_amd", "measure_code": "value"},
+              {"series_id": "usd", "unit_code": "amd_per_usd", "measure_code": "value"}]
+    observations = []
+    for key in ("rate", "max", "amount"):
+        for month, value in enumerate(DEPOSIT_RATES, 1):
+            observations.append({"series_id": key, "period_date": date(2023, month, 28), "value": value / 100,
+                                 "scale_factor": 100.0, "value_status": "reported"})
+    observations.append({"series_id": "usd", "period_date": date(2023, 1, 31), "value": 0.0,
+                         "value_status": "leading_zero"})
+    observations.append({"series_id": "usd", "period_date": date(2023, 2, 28), "value": 0.0, "value_status": "reported"})
+    assert flag_implausible(series, observations, units) == {"implausible_spike": 1, "implausible_zero": 1}
+    flagged = {(o["series_id"], o["period_date"].month) for o in observations if o["value_status"].startswith("implausible")}
+    assert flagged == {("rate", 7), ("usd", 2)}

@@ -131,11 +131,35 @@ SELECT * FROM (
     FROM (SELECT DISTINCT unit_code FROM v_observation WHERE unit_code IS NOT NULL) v
     WHERE NOT EXISTS (SELECT 1 FROM dim_unit u WHERE u.unit_code = v.unit_code)
     UNION ALL
-    SELECT 'edge_zero_observations', CASE WHEN count(*) FILTER (WHERE value_status <> 'reported') = 0 THEN 'OK' ELSE 'WARN' END,
+    SELECT 'edge_zero_observations',
+           CASE WHEN count(*) FILTER (WHERE value_status IN ('leading_zero', 'trailing_zero', 'all_zero_series')) = 0
+                THEN 'OK' ELSE 'WARN' END,
            count(*) FILTER (WHERE value_status = 'leading_zero')::VARCHAR || ' leading zeros, '
            || count(*) FILTER (WHERE value_status = 'trailing_zero')::VARCHAR || ' trailing zeros and '
            || count(*) FILTER (WHERE value_status = 'all_zero_series')::VARCHAR || ' values of all-zero series flagged in observation.value_status'
     FROM observation
+    UNION ALL
+    SELECT 'implausible_values',
+           CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*) FILTER (WHERE o.value_status = 'implausible_spike')::VARCHAR || ' isolated spikes in '
+           || count(DISTINCT o.series_id) FILTER (WHERE o.value_status = 'implausible_spike')::VARCHAR || ' series ('
+           || coalesce(string_agg(DISTINCT s.dataset_id, ', ' ORDER BY s.dataset_id) FILTER (WHERE o.value_status = 'implausible_spike'), '')
+           || ') and ' || count(*) FILTER (WHERE o.value_status = 'implausible_zero')::VARCHAR
+           || ' zero exchange rates or index levels flagged in observation.value_status; the published value is kept'
+    FROM observation o JOIN dim_series s USING (series_id)
+    WHERE o.value_status IN ('implausible_spike', 'implausible_zero')
+    UNION ALL
+    SELECT 'implausible_operation_rates',
+           CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*)::VARCHAR || ' market and REPO operations with a negative rate, a rate above 50% or a weighted average'
+           || ' outside the minimum and maximum'
+           || coalesce(' (' || string_agg(DISTINCT kind || ' ' || currency, ', ') || ')', '')
+    FROM (SELECT market AS kind, currency, rate_weighted_average, rate_minimum, rate_maximum FROM market_operation
+          UNION ALL
+          SELECT 'repo', currency, rate_weighted_average, rate_minimum, rate_maximum FROM repo_operation)
+    WHERE least(rate_weighted_average, rate_minimum, rate_maximum) < 0
+       OR greatest(rate_weighted_average, rate_minimum, rate_maximum) > 50
+       OR rate_weighted_average < rate_minimum - 1e-9 OR rate_weighted_average > rate_maximum + 1e-9
     UNION ALL
     SELECT 'unified_observation_keys', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,
            count(*)::VARCHAR || ' duplicate (origin, series, comparison, date) keys in v_observation'

@@ -9,7 +9,10 @@ data/metadata/unit_rules.csv; anything still unresolved stays NULL and is report
 
 import csv
 import re
+import statistics
+from collections import Counter, defaultdict
 from datetime import date
+from itertools import pairwise
 
 from . import config
 from .utils import clean_text, stable_id
@@ -91,12 +94,21 @@ def unit_records() -> list[dict]:
             for code, (base, multiplier, kind, label_hy, label_en, label_ru) in UNITS.items()]
 
 
+def repair_latin(text: str | None) -> str | None:
+    """Replace Armenian letters that look like Latin ones inside Latin words ("thօսsand" -> "thousand").
+
+    Official English labels of some CBA exports were typed with Armenian օ, ս and ո; such labels look right but
+    are not found by a text search. Armenian words are left unchanged.
+    """
+    if text is None:
+        return None
+    return re.sub(r"\S+", lambda match: match.group(0).translate(HOMOGLYPHS)
+                  if re.search(r"[A-Za-z]", match.group(0)) else match.group(0), text)
+
+
 def normalize(text: str | None) -> str:
     """Casefolded, whitespace-normalized text; Armenian homoglyphs are repaired only inside Latin words."""
-    text = clean_text(text) or ""
-    text = re.sub(r"\S+", lambda match: match.group(0).translate(HOMOGLYPHS)
-                  if re.search(r"[A-Za-z]", match.group(0)) else match.group(0), text)
-    return text.casefold()
+    return repair_latin(clean_text(text) or "").casefold()
 
 
 def table_semantics(table_label: str | None) -> tuple[str | None, str | None]:
@@ -255,3 +267,62 @@ def edge_zero_status(values: list[float]) -> list[str]:
     first, last = nonzero[0], nonzero[-1]
     return ["leading_zero" if index < first else "trailing_zero" if index > last else "reported"
             for index in range(len(values))]
+
+
+# Value kinds whose levels are checked for implausible values, and kinds that can never be zero.
+PLAUSIBILITY_KINDS = {"percentage", "percentage_point", "ratio", "exchange_rate", "index_level"}
+NONZERO_KINDS = {"exchange_rate", "index_level"}
+# Extremes and the dispersion of individual deals jump by nature, and growth indices swing with base effects.
+UNCHECKED_MEASURES = {"maximum", "minimum", "standard_deviation"}
+SPIKE_MIN_VALUES = 8
+
+
+def implausible_status(values: list[float], nonzero: bool) -> list[str | None]:
+    """Flag values of a chronologically ordered series that cannot be right as published (None: plausible).
+
+    implausible_zero: a zero in a series that cannot be zero (an exchange rate or an index level); CBA writes 0
+    for a month without deals. implausible_spike: an isolated value far outside the usual range of the series
+    (more than three interquartile ranges beyond the quartiles) that departs from the mean of both neighbours by
+    more than 30% of it, by ten times the median step of the series and by five times the difference between
+    the neighbours, so that a level shift, an alternation or a trend is not flagged.
+    """
+    status: list[str | None] = ["implausible_zero" if nonzero and value == 0 else None for value in values]
+    kept = [index for index, flag in enumerate(status) if flag is None]
+    levels = [values[index] for index in kept]
+    if len(levels) < SPIKE_MIN_VALUES:
+        return status
+    typical = statistics.median(abs(b - a) for a, b in pairwise(levels))
+    first_quartile, _, third_quartile = statistics.quantiles(levels, n=4, method="inclusive")
+    spread = third_quartile - first_quartile
+    low, high = first_quartile - 3 * spread, third_quartile + 3 * spread
+    for position in range(1, len(levels) - 1):
+        previous, value, following = levels[position - 1:position + 2]
+        neighbours = (previous + following) / 2
+        departure = abs(value - neighbours)
+        if (not low <= value <= high and departure > 10 * typical and departure > 5 * abs(following - previous)
+                and departure > 0.3 * abs(neighbours)):
+            status[kept[position]] = "implausible_spike"
+    return status
+
+
+def flag_implausible(series: list[dict], observations: list[dict], units: dict[str, dict]) -> dict[str, int]:
+    """Set value_status of implausible reported values in place (the value is kept); return counts by status."""
+    checked = {}
+    for record in series:
+        kind = units.get(record.get("unit_code") or "", {}).get("value_kind")
+        if kind in PLAUSIBILITY_KINDS and record.get("measure_code") not in UNCHECKED_MEASURES:
+            checked[record["series_id"]] = kind in NONZERO_KINDS
+    by_series = defaultdict(list)
+    for observation in observations:
+        if (observation["series_id"] in checked and observation.get("value_status", "reported") == "reported"
+                and observation.get("value") is not None and observation.get("period_date") is not None):
+            by_series[observation["series_id"]].append(observation)
+    counts: Counter = Counter()
+    for series_id, items in by_series.items():
+        items.sort(key=lambda observation: observation["period_date"])
+        values = [observation["value"] * observation.get("scale_factor", 1.0) for observation in items]
+        for observation, status in zip(items, implausible_status(values, checked[series_id]), strict=True):
+            if status:
+                observation["value_status"] = status
+                counts[status] += 1
+    return dict(counts)

@@ -234,7 +234,7 @@ COMMENT ON COLUMN observation.period_date IS 'Period end date as published by CB
 COMMENT ON COLUMN observation.period_month IS 'Calendar month for daily, monthly and irregular series; NULL for quarterly and annual series.';
 COMMENT ON COLUMN observation.period_quarter IS 'Calendar quarter; NULL for annual series.';
 COMMENT ON COLUMN observation.scale_factor IS 'value * scale_factor is expressed in dim_series.unit_code. 1 except where data/metadata/scale_breaks.csv documents that CBA published some periods at another scale (for example million instead of thousand AMD).';
-COMMENT ON COLUMN observation.value_status IS 'reported, or a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator''s compiled range; treat edge zeros as missing unless a true zero is known.';
+COMMENT ON COLUMN observation.value_status IS 'reported; a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator''s compiled range; treat edge zeros as missing unless a true zero is known. implausible_zero is a zero exchange rate or index level (a month without deals) and implausible_spike an isolated value of a rate, share, exchange rate or index far outside the series range and its neighbours (series_meta.implausible_status); the published value is kept, treat both as missing.';
 
 CREATE TABLE series_breakdown (
     parent_series_id VARCHAR NOT NULL,

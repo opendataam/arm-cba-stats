@@ -89,7 +89,7 @@ FROM (
     FROM v_observation
 )
 WHERE position = 1;
-COMMENT ON VIEW v_latest_observation IS 'Latest period for every logical series and comparison basis; endpoints may differ by series. value_status shows whether the latest value is an edge zero.';
+COMMENT ON VIEW v_latest_observation IS 'Latest period for every logical series and comparison basis; endpoints may differ by series. value_status shows whether the latest value is an edge zero or implausible.';
 
 CREATE VIEW v_observation_lineage AS
 SELECT 'generic' AS origin, o.observation_id, src.file_id, src.lang, src.format, src.source_section,
