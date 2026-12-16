@@ -3,7 +3,7 @@ PY ?= $(if $(wildcard $(VENV)/Scripts/python.exe),$(VENV)/Scripts/python.exe,$(i
 UV := $(shell command -v uv 2>/dev/null)
 RUN = PYTHONPATH=src $(PY) -m arm_cba_stats
 
-.PHONY: help install all catalog fetch integrate build translate docs notebook notebooks-generate lab snapshot qc lint clean
+.PHONY: help install all catalog fetch integrate build translate docs notebook notebooks-generate lab snapshot qc lint test clean
 
 help:
 	@echo "make install   create $(VENV) and install the project"
@@ -16,6 +16,7 @@ help:
 	@echo "make docs      generate localized documentation and data dictionary"
 	@echo "make notebook  execute all three language notebooks"
 	@echo "make qc        show database quality checks"
+	@echo "make test      run unit tests (and database checks when data/arm_cba_stats.duckdb exists)"
 
 install:
 ifdef UV
@@ -63,7 +64,10 @@ qc:
 	$(RUN) qc
 
 lint:
-	$(PY) -m ruff check src scripts
+	$(PY) -m ruff check src scripts tests
+
+test:
+	$(PY) -m pytest
 
 clean:
 	rm -f data/arm_cba_stats.duckdb data/*.building.duckdb data/*.duckdb.wal

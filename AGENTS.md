@@ -22,6 +22,7 @@ make translate complete missing translations with local TranslateGemma
 make docs      generate localized documentation and data dictionary
 make notebook  execute all three language notebooks
 make qc        show database quality checks
+make test      run unit tests (and database checks when the database is built)
 ```
 Also: `make lint` (ruff), `make qc` (quality checks), `make lab LANG=ru|en|hy` (JupyterLab).
 
@@ -30,6 +31,7 @@ Also: `make lint` (ruff), `make qc` (quality checks), `make lab LANG=ru|en|hy` (
 - Logs and scratch files go to `data/logs/` or the system temp directory, never to the repository root.
 - Do not commit `.venv/`, caches, logs or the working database `data/*.duckdb` (see `.gitignore`).
 - Do not delete or rewrite `data/raw/` (source snapshot) or `data/translations/` (translation memory) unless the task is explicitly about them: they are expensive to recreate.
-- Before finishing: `make lint`; if parsing or build code changed, also `make build qc`.
+- Before finishing: `make lint test`; if parsing or build code changed, also `make build qc` and `make test` on the rebuilt database.
+- Tests live in `tests/` and use synthetic grids and series; add one for every new parsing or hierarchy rule.
 - Make small, logically separate commits with clear messages. Never rewrite history or force-push.
 - Line endings are LF (enforced by `.gitattributes`).

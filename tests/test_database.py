@@ -1,0 +1,93 @@
+"""Invariants of the built database; skipped when data/arm_cba_stats.duckdb has not been built."""
+
+import re
+
+
+def one(db, sql, *params):
+    return db.execute(sql, list(params)).fetchone()
+
+
+def test_no_quality_check_fails(db):
+    assert db.execute("SELECT check_name, details FROM qc_summary WHERE status = 'ERROR'").fetchall() == []
+
+
+def test_every_generic_series_is_described(db):
+    missing = one(db, """SELECT count(*) FROM dim_series WHERE frequency IS NULL OR measure_code IS NULL OR unit_code IS NULL
+                         OR label_en IS NULL OR label_ru IS NULL OR table_key IS NULL""")[0]
+    assert missing == 0
+
+
+def test_series_identifiers_follow_the_documented_pattern(db):
+    identifiers = [row[0] for row in db.execute("SELECT series_id FROM dim_series").fetchall()]
+    assert all(re.fullmatch(r"cba_\d+_[a-z]_[a-z_]+_[0-9a-f]{10}", identifier) for identifier in identifiers)
+
+
+def test_observation_keys_are_unique(db):
+    assert one(db, """SELECT count(*) FROM (SELECT origin, series_id, comparison_code, observation_date FROM v_observation
+                      GROUP BY ALL HAVING count(*) > 1)""")[0] == 0
+
+
+def test_every_observation_has_a_source(db):
+    assert one(db, "SELECT count(*) FROM observation o ANTI JOIN observation_source s USING (observation_id)")[0] == 0
+
+
+def test_russian_series_labels_are_reviewed(db):
+    unreviewed = one(db, """SELECT count(*) FROM dim_series s
+                            LEFT JOIN (SELECT hy, bool_or(reviewed) reviewed FROM translation GROUP BY hy) t ON t.hy = s.label_hy
+                            WHERE s.label_hy IS NOT NULL AND regexp_matches(s.label_hy, '[Ա-֏]') AND NOT coalesce(t.reviewed, false)""")[0]
+    assert unreviewed == 0
+
+
+def test_hierarchy_points_inside_one_table_and_unit(db):
+    assert one(db, """SELECT count(*) FROM dim_series c JOIN dim_series p ON p.series_id = c.parent_series_id
+                      WHERE p.dataset_id <> c.dataset_id OR p.table_key <> c.table_key OR p.unit_code <> c.unit_code
+                         OR p.frequency <> c.frequency OR NOT p.is_aggregate""")[0] == 0
+    assert one(db, "SELECT count(*) FROM dim_series WHERE parent_series_id IS NOT NULL AND hierarchy_level = 0")[0] == 0
+
+
+def test_fully_matched_breakdowns_add_up_in_their_latest_period(db):
+    rows = db.execute("""
+        WITH matched AS (SELECT parent_series_id, breakdown FROM series_breakdown
+                      WHERE periods_checked > 0 AND periods_matched = periods_checked),
+        latest AS (SELECT f.parent_series_id, f.breakdown, max(o.period_date) period_date
+                   FROM matched f JOIN observation o ON o.series_id = f.parent_series_id AND o.value_status = 'reported'
+                   GROUP BY ALL),
+        sums AS (SELECT l.parent_series_id, l.breakdown, l.period_date,
+                        sum(c.hierarchy_sign * coalesce(o.value * o.scale_factor, 0)) total, count(*) components
+                 FROM latest l JOIN dim_series c ON c.parent_series_id = l.parent_series_id AND c.hierarchy_breakdown = l.breakdown
+                 LEFT JOIN observation o ON o.series_id = c.series_id AND o.period_date = l.period_date
+                 GROUP BY ALL)
+        SELECT count(*), count(*) FILTER (WHERE abs(p.value * p.scale_factor - s.total)
+                                          <= 0.51 * (s.components + 1) + 1e-6 * abs(p.value * p.scale_factor))
+        FROM sums s JOIN observation p ON p.series_id = s.parent_series_id AND p.period_date = s.period_date""").fetchone()
+    checked, adding_up = rows
+    assert checked > 800
+    assert adding_up / checked > 0.98
+
+
+def test_statistical_overview_daily_rates_average_to_the_official_monthly_rate(db):
+    rows = db.execute("""
+        WITH daily AS (SELECT date_trunc('month', o.period_date) AS month_start, avg(o.value) AS rate
+                       FROM observation o JOIN dim_series s USING (series_id)
+                       WHERE s.table_key = 'statistical_overview/5.17' GROUP BY 1),
+        monthly AS (SELECT date_trunc('month', o.period_date) AS month_start, o.value AS rate
+                    FROM observation o JOIN dim_series s USING (series_id)
+                    WHERE s.dataset_id = 'cba_227' AND s.frequency = 'monthly' AND s.measure_code = 'period_average'
+                      AND s.unit_code = 'amd_per_usd')
+        SELECT count(*), max(abs(d.rate - m.rate)) FROM daily d JOIN monthly m USING (month_start)""").fetchone()
+    months, difference = rows
+    assert months >= 12 and difference < 0.01
+
+
+def test_statistical_overview_keeps_every_edition_and_chooses_one_of_them(db):
+    assert one(db, """SELECT count(*) FROM (
+                        SELECT o.observation_id, min(abs(src.value_difference)) closest
+                        FROM observation o JOIN dim_series s USING (series_id) JOIN observation_source src USING (observation_id)
+                        WHERE s.source_kind = 'bulletin' GROUP BY 1) WHERE closest > 1e-6""")[0] == 0
+
+
+def test_scale_factors_are_documented(db):
+    # 100 converts rates that a workbook stores as Excel fractions (sections 116 and 117) into percent.
+    assert one(db, """SELECT count(*) FROM observation o JOIN dim_series s USING (series_id)
+                      WHERE o.scale_factor NOT IN (1, 1000, 0.001)
+                        AND NOT (o.scale_factor = 100 AND s.unit_code = 'percent')""")[0] == 0

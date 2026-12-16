@@ -7,6 +7,9 @@ Generic CBA series are selected the same way. Every series has a `frequency`, a 
 en,hy,6d6edb02acfdd4049d93790ae730f78ec85d7cd0117cfe50e78fe9212473ee2b,"
 
 On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","Windows-ում հրամանները կատարեք Git Bash-ի միջոցով: Makefile-ը ավտոմատորեն ընտրում է `.venv/Scripts/python.exe`-ը։ Օգտակար հրամաններից են՝ `make qc`, `make lint`, `make notebook` և `make lab LANG=ru` (կամ `en` կամ `hy`):",translategemma-12b-it,direct
+en,hy,e4c26b49e0546fc54f9248f2a4d9bba492aa20f7e8febd4bfcde7a8368a74629,"
+
+On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make test`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","Windows-ում հրամանները կատարեք Git Bash-ի միջոցով: Makefile-ը ավտոմատորեն ընտրում է `.venv/Scripts/python.exe`-ը։ Օգտակար հրամաններից են՝ `make qc`, `make lint`, `make test`, `make notebook` և `make lab LANG=ru` (կամ `en` կամ `hy`):",manual,manual
 en,hy,1fc36ccd3f167fc8db19c0095d90f7ab08a895eb77a50579d2bfb2c0043c2549,"
 
 Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) for joins. A generic `series_id` such as `cba_50_m_val_56626c3972` encodes the section, frequency and measure, followed by a hash of the export table label and the normalized English row label. It therefore does not change when CBA inserts or reorders other rows; it changes only when the row label itself changes. Trilingual labels are presentation fields. `v_latest_observation` returns the latest period per series and comparison basis; `v_observation_lineage` traces values to source URLs, files and checksums.","Միացումները կատարելիս օգտագործեք կայուն ինդենտիֆիկատորներ (`dataset_id`, `series_id`, `comparison_code`, `observation_id`):
@@ -316,6 +319,41 @@ PDF էջերը պահպանում են ամբողջությամբ արդյուն
 Մանրամասն տեղեկությունների համար դիմեք ստեղծված [դատաֆոնդի բառարանին](../data_dictionary.md), որտեղ կարելի է գտնել հիմնական սխեմայի յուրաքանչյուր դաշտի մասին տեղեկություններ և կատալոգի մեկնաբանություններ։
 
 Նույնպես այնտեղ թվարկված են ներմուծված աղյուսակների դաշտերը. նրանց ամբողջական փաստաթղթումը գտնվում է համապարփակ նախագծի մեջ, որը տեղադրված է `vendor/` դիրեկտորիայում։",translategemma-12b-it,en_ru_hy
+en,hy,0782b98cd6ffe2976aee15b953a06ec4ae1184f08aab3ea22be3d7d3ce287699,"# Maintenance and reproducibility
+
+Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
+
+Run `make integrate` after intentionally updating either sibling specialist project. Integration copies source code and data into `vendor/`, verifies its database quality checks and records the database checksum. The main build imports base tables into `price` and `property` and never modifies the source databases.
+
+The normal update sequence is `make all`. For an offline rebuild use `make integrate build docs notebook snapshot qc`. If a vendored working DuckDB is absent, integration restores it from the project's ZStandard snapshot or verified Parquet base tables. Translation and documentation memories make repeated builds deterministic apart from source/manifests timestamps and database internals.
+
+When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint` and `make test` (add a test under `tests/` for each new parsing rule), rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.","# Սպասարկում և համապարփակություն
+
+`make catalog` հրամանագիրը օգտագործեք՝ նոր ենթաէջեր գտնելու համար, ինչպես նաև պահպանված HTML ֆայլերը վերաշարադրելու համար, այնուհետև `make fetch`՝ միայն բացակայող կամ դեռ չբեռնված ֆայլերը ներբեռնելու համար:
+
+Համակարգչային հաղորդագրությունների ծառայության հետ `catalog --refresh` հրամանագիրը օգտագործեք՝ վեբ-կայքի թարմացված պատճեն ստեղծելու համար:
+
+Բեռնողը ստուգում է XLSX/ZIP ֆայլերի կառույցը, JSON/XML համակարգերը, PDF թվային ստորագրությունները և հնացած OLE XLS ստորագրությունները՝ մինչև ֆայլը փոխարինելու համար դաշտավանդակի մեջ:
+
+Տեղադրեք `antiword`-ը և ավելացրեք այն `PATH` միջավայրային փոփոխականին, որպեսզի կարողանաք արդյունահանել երկու հինգույր DOC ձևաչափով փաստաթղթերի բովանդակությունը: DOCX ձևաչափի ֆայլերից բովանդակություն արդյունահանելու համար լրացուցիչ համակարգային փաթեթներ տեղադրելը անհրաժեշտ չէ։
+
+Առաջնորդված թարմացում կատարելուց հետո մեկական կապված մասնագիտացված նախագծերի համար, կատարեք `make integrate` հրամանը:
+
+Ինտեգրումը պատճենում է աղբյուրային կոդը և տվյալները `vendor/` դիրեկտորիայի մեջ, ստուգում է բազայի որակը և պահպանում է բազայի հաշվարկված գումարը:
+
+Հիմնական ժողովածուն ներմուծում է հիմնական աղյուսակները `price` և `property` բաժիններում, և երբեք չի փոփոխում սկզբնական բազաները։
+
+Սովորական թարմացման գործընթացը `make all` հրամանն է:
+
+Միավորման համար օգտագործեք հետևյալ հրամանը՝ `make integrate build docs notebook snapshot qc`.
+
+Եթե նախագծում առկա չէ DuckDB-ի աշխատանքային տարբերակ, միավորումը վերականգնում է այն նախագծի արխիվից ZStandard ձևաչափով կամ ստուգված Parquet հիմքային աղյուսակներից:
+
+Թարգմանությունների և տեղեկատվության պահպանությունը ապահովում է կրկնակի միավորումների կայունությունը, բացառությամբ ծածկագրի/մանիֆեստների ժամանակային նշումների և ներքին բազայի մասերի:
+
+Եթե փոփոխվում է տվյալների վերլուծության գործընթացը, ավելացրեք որակի ստուգումներ `sql/qc.sql` ֆայլում, ստուգեք `meta_extraction` մոդուլի աշխատանքը, գործարկեք `make lint` և `make test` հրամանները (յուրաքանչյուր նոր մշակման կանոնի համար ավելացրեք թեստ `tests/`-ում), կրկնապես միավորեք և գործարկեք բոլոր նոտբուքները:
+
+Մի ջնջեք այն աղբյուրների գրանցումները, որոնք չեն մշակվել: Պահպանեք դրանց URL-ները և սխալի մասին հաղորդագրությունը, որպեսզի կարողանաք վերլուծել տվյալների աղբյուրներում առաջացած խնդիրները։",manual,manual
 en,hy,dccc95108bed4077f72d846b84eee2b686f32708c72b9c6f955a6376f87d3232,"# Maintenance and reproducibility
 
 Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
@@ -1920,6 +1958,9 @@ Generic CBA series are selected the same way. Every series has a `frequency`, a 
 en,ru,6d6edb02acfdd4049d93790ae730f78ec85d7cd0117cfe50e78fe9212473ee2b,"
 
 On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","В операционной системе Windows используйте Git Bash для выполнения команд. Файл Makefile автоматически выбирает исполняемый файл `python.exe`, расположенный в каталоге `.venv/Scripts/`. Полезные команды включают `make qc`, `make lint`, `make notebook` и `make lab LANG=ru` (а также `en` или `hy`).",translategemma-12b-it,direct
+en,ru,e4c26b49e0546fc54f9248f2a4d9bba492aa20f7e8febd4bfcde7a8368a74629,"
+
+On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make test`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).","В операционной системе Windows используйте Git Bash для выполнения команд. Файл Makefile автоматически выбирает исполняемый файл `python.exe`, расположенный в каталоге `.venv/Scripts/`. Полезные команды включают `make qc`, `make lint`, `make test`, `make notebook` и `make lab LANG=ru` (а также `en` или `hy`).",manual,manual
 en,ru,1fc36ccd3f167fc8db19c0095d90f7ab08a895eb77a50579d2bfb2c0043c2549,"
 
 Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) for joins. A generic `series_id` such as `cba_50_m_val_56626c3972` encodes the section, frequency and measure, followed by a hash of the export table label and the normalized English row label. It therefore does not change when CBA inserts or reorders other rows; it changes only when the row label itself changes. Trilingual labels are presentation fields. `v_latest_observation` returns the latest period per series and comparison basis; `v_observation_lineage` traces values to source URLs, files and checksums.","Используйте стабильные идентификаторы (`dataset_id`, `series_id`, `comparison_code`, `observation_id`) для объединения данных. Универсальный идентификатор серии, например `cba_50_m_val_56626c3972`, кодирует раздел, частоту и величину, за которым следует хеш метки таблицы экспорта и нормализованной английской метки строки. Следовательно, он не изменяется, когда CBA добавляет или переупорядочивает другие строки; он меняется только тогда, когда сама метка строки изменяется. Многоязычные метки являются полями для отображения. `v_latest_observation` возвращает последний период для каждой серии и сравнения; `v_observation_lineage` отслеживает значения до исходных URL-адресов, файлов и контрольных сумм.",translategemma-12b-it,direct
@@ -2198,6 +2239,41 @@ See the generated [data dictionary](../data_dictionary.md) for every main-schema
 Обратитесь к сгенерированному [словарю данных](../data_dictionary.md) для получения информации о каждой колонке основной схемы и комментариях к каталогу.
 
 Импортированные столбцы таблиц также перечислены там; их полная документация находится в соответствующем проекте, расположенном в директории `vendor/`.",translategemma-12b-it,direct
+en,ru,0782b98cd6ffe2976aee15b953a06ec4ae1184f08aab3ea22be3d7d3ce287699,"# Maintenance and reproducibility
+
+Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
+
+Run `make integrate` after intentionally updating either sibling specialist project. Integration copies source code and data into `vendor/`, verifies its database quality checks and records the database checksum. The main build imports base tables into `price` and `property` and never modifies the source databases.
+
+The normal update sequence is `make all`. For an offline rebuild use `make integrate build docs notebook snapshot qc`. If a vendored working DuckDB is absent, integration restores it from the project's ZStandard snapshot or verified Parquet base tables. Translation and documentation memories make repeated builds deterministic apart from source/manifests timestamps and database internals.
+
+When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint` and `make test` (add a test under `tests/` for each new parsing rule), rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.","# Обслуживание и воспроизводимость
+
+Используйте команду `make catalog`, чтобы обнаруживать новые вложенные страницы, при этом повторно используя сохраненные HTML-файлы, а затем `make fetch`, чтобы загружать только отсутствующие или ранее не загруженные файлы.
+
+Используйте интерфейс командной строки с командой `catalog --refresh` для создания свежего снимка веб-сайта.
+
+Загрузчик проверяет структуру файлов XLSX/ZIP, синтаксис JSON/XML, цифровые подписи PDF и устаревшие подписи OLE XLS перед заменой файла из кэша.
+
+Установите `antiword` и добавьте его в переменную окружения `PATH`, чтобы извлекать содержимое двух устаревших форматов документов DOC; для извлечения содержимого файлов формата DOCX не требуется установка дополнительных системных пакетов.
+
+После намеренного обновления одного из связанных специализированных проектов, выполните команду `make integrate`.
+
+Интеграция копирует исходный код и данные в директорию `vendor/`, проверяет качество базы данных и сохраняет контрольную сумму базы данных.
+
+Основная сборка импортирует базовые таблицы в разделы `price` и `property` и никогда не изменяет исходные базы данных.
+
+Обычная последовательность обновления – это команда `make all`.
+
+Для автономной пересборки используйте команду `make integrate build docs notebook snapshot qc`.
+
+Если рабочая версия DuckDB, включенная в проект, отсутствует, интеграция восстанавливает ее из снимка проекта в формате ZStandard или проверенных базовых таблиц Parquet.
+
+Память переводов и документации обеспечивают детерминированность повторных сборок, за исключением временных меток исходного кода/манифестов и внутренних компонентов базы данных.
+
+При изменении процесса разбора данных, добавьте проверки качества в файл `sql/qc.sql`, проверьте работу модуля `meta_extraction`, запустите команды `make lint` и `make test` (для каждого нового правила разбора добавьте тест в `tests/`), пересоберите и выполните все блокноты (notebooks).
+
+Не удаляйте записи источников, которые не удалось обработать: сохраняйте их URL-адрес и сообщение об ошибке, чтобы можно было диагностировать проблемы с источниками данных.",manual,manual
 en,ru,dccc95108bed4077f72d846b84eee2b686f32708c72b9c6f955a6376f87d3232,"# Maintenance and reproducibility
 
 Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
