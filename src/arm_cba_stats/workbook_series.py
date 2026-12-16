@@ -111,6 +111,13 @@ class Table:
     more_sheets: tuple = ()          # rows layout: sheets that continue the series of table.sheet over earlier
                                      # periods; series are joined by label
     more_files: tuple = ()           # template layout: further (English, Armenian) workbooks read like the first
+    source_lang: str = "en"          # "hy": CBA publishes only the Armenian workbook, named by en_file; labels are
+                                     # Armenian and their English and Russian come from reviewed translations
+    group_width: int = 0             # grouped layout: columns per period; only the first column's period is read
+                                     # (the factoring workbook repeats a wrong date in the second column)
+    parent_rows: str | None = None   # regex of normalized row labels ("1. ...") that prefix the rows below them
+    header_units: tuple = ()         # (regex of the normalized innermost column header, unit[, scale]) pairs
+    sheet_names: str | None = None   # sheets layout: regex selecting the sheets of the table among other tables
     block: int = 0                   # dim_series.table_index of a table that shares its sheet with others, instead
                                      # of the sheet number; unique within the workbook (sheet * 10 + order when
                                      # the workbook has other sheets)
@@ -407,6 +414,61 @@ def _reserves():
     return tables
 
 
+def _credit():
+    """SME loans (110), borrowers (215), factoring (111), leasing (294, 296) and the bank lending survey (105).
+
+    Sections 105, 111, 294 and 296 publish only Armenian workbooks.
+    """
+    tables = []
+    for block, name, first, last, heading in ((1, "by_size", 4, 8, 3), (2, "currency_and_rates", 11, 14, 10),
+                                              (3, "by_sector", 17, 29, 16), (4, "by_maturity", 32, 35, 31)):
+        layout = Layout(first=first, last=last, period_row=3, label_col=2, first_col=3, title_cell=(heading, 2))
+        rates = block == 2
+        tables.append(Table(
+            key=f"sme_loans/{name}", section=110, en_file="SME_eng.xlsx", hy_file="SME_arm.xlsx", sheet=1,
+            layout="columns", frequency="monthly", measure="value", unit=None if rates else "thousand_amd",
+            unit_cell=(first if rates else heading, 2), unit_text=r"thousand amd", block=block, en=layout, hy=layout,
+            label_units=((r"^interest rate", "percent", 100.0), (r"^volume", "thousand_amd")) if rates else (),
+            unit_note=("Volumes in thousand AMD; interest rates are Excel fractions (0.1069 is 10.69%) with "
+                       "observation.scale_factor = 100") if rates else None))
+    borrowers = Layout(first=6, header_rows=(4, 5))
+    tables.append(Table(key="borrowers/natural_persons", section=215, en_file="Number_of_borrowers_eng.xlsx",
+                        hy_file="Number_of_borrowers_arm.xlsx", sheet=1, layout="rows", frequency="monthly",
+                        measure="value", unit="person", strip_footnotes=True, en=borrowers, hy=borrowers))
+    factoring = Layout(first=5, last=11, period_row=3, header_rows=(4,), label_cols=(1, 2), first_col=3)
+    tables.append(Table(key="factoring", section=111, en_file="Factoring_arm.xlsx", hy_file=None, source_lang="hy",
+                        sheet=1, layout="grouped", frequency="monthly", measure="value", unit="thousand_amd",
+                        unit_cell=(2, 1), unit_text=r"^հազ[.․]? հհ դրամ$", group_width=2, strip_footnotes=True,
+                        en=factoring, hy=factoring))
+    leasing_parts = ((1, "portfolio", 6, 8, 15), (2, "by_client", 17, 19, 24), (3, "by_currency", 26, 28, 31),
+                     (4, "by_sector", 33, 35, 53), (5, "by_region", 55, 57, 67), (6, "overdue", 69, 69, 69))
+    for section, lessor, file in ((294, "banks", "Leasing activities_banks_arm.xlsx"),
+                                  (296, "credit_organizations", "Leasing activities_credorgs_arm.xlsx")):
+        for block, name, heading, first, last in leasing_parts:
+            layout = Layout(first=first, last=last, period_row=4, label_col=2, code_col=1, first_col=3,
+                            title_cell=(heading, 1) if heading != first else None)
+            tables.append(Table(
+                key=f"leasing/{lessor}/{name}", section=section, en_file=file, hy_file=None, source_lang="hy",
+                sheet=1, layout="columns", frequency="quarterly", measure="value",
+                unit=None if block == 1 else "million_amd", strip_footnotes=True, code_parents=True, block=block,
+                unit_cell=None if block == 1 else (heading, 1 if heading != first else 2),
+                unit_text=None if block == 1 else r"մլն[.․]? դրամ",
+                label_units=((r"մլն[.․]? դրամ", "million_amd"), (r".", "piece")) if block == 1 else (),
+                en=layout, hy=layout))
+    survey = Layout(first=3, header_rows=(2,), label_col=1, first_col=2, period_cell=(1, 2), title_rows=(),
+                    title_cell=(2, 1), header_cells=((2, 7, "Զուտ փոփ․ Տ/Տ"),))
+    for sheet, name, prefix in ((1, "business", "Բիզնես"), (2, "mortgage", "Հիպոտեկային"),
+                                (3, "consumer", "Սպառողական")):
+        tables.append(Table(
+            key=f"bank_lending_survey/{name}", section=105, en_file="Bank_Lending_Survey_indicators_arm.xlsx",
+            hy_file=None, source_lang="hy", sheet=sheet, layout="sheets", frequency="quarterly", measure="value",
+            unit=None, sheet_names=rf"^{prefix}", parent_rows=r"^\d+\.\s", en=survey, hy=survey,
+            header_units=((r"զուտ փոփ", "percentage_point"), (r".", "percent")),
+            unit_note="Shares of responding banks in percent; the net change from the previous quarter (Ե/Ե) and "
+                      "from the same quarter of the previous year (Տ/Տ) in percentage points"))
+    return tables
+
+
 TABLES = [
     *[Table(key=f"exchange_rates/{frequency}/{measure}", section=227, en_file="8_Exchange_rates_eng.xls",
             hy_file="8_Exchange_rates_arm.xls", sheet=sheet, layout="rows", frequency=frequency, measure=measure,
@@ -485,6 +547,7 @@ TABLES = [
     *_pension_funds(),
     *_transfer_totals(),
     *_reserves(),
+    *_credit(),
 ]
 
 
@@ -576,6 +639,11 @@ class PeriodParser:
         text = clean_text(text)
         if not text:
             return None
+        text = re.sub(r"\s*թ\s*[.․]?\s*$", "", text)  # "31.03.2024թ․": the Armenian abbreviation of "year"
+        if self.frequency == "quarterly" and (match := re.fullmatch(
+                r"((?:19|20)\d{2})\s*թ?[.․]?\s*(առաջին|երկրորդ|երրորդ|չորրորդ)\s+եռամսյակ", text)):
+            ordinal = ("առաջին", "երկրորդ", "երրորդ", "չորրորդ").index(match.group(2)) + 1
+            return period_end(int(match.group(1)), ordinal * 3, "quarterly")  # "2025թ առաջին եռամսյակ"
         if match := re.fullmatch(r"((?:19|20)\d{2})", text):
             return period_end(int(match.group(1)), 12, "annual")
         if self.frequency == "quarterly" and (match := re.fullmatch(r"((?:19|20)\d{2})\.([1-4])", text)):
@@ -762,16 +830,17 @@ def rows_sheets(connection, file: dict, table: Table, layout: Layout, english: b
 
 
 def label_unit(table: Table, item: Series, english: bool) -> None:
-    """Unit and scale of a series from its top-level label (table.label_units); English labels must match one."""
-    if not table.label_units:
-        return
-    top = series_meta.normalize(item.path[0].split(" / ", 1)[0])
-    for pattern, unit, *scale in table.label_units:
-        if re.search(pattern, top):
-            item.unit, item.scale = unit, scale[0] if scale else 1.0
-            return
-    if english:
-        raise ValueError(f"Label {item.label!r} matches no declared unit")
+    """Unit and scale of a series from its top-level label (table.label_units) or its innermost column header
+    (table.header_units); canonical labels must match one."""
+    for rules, text in ((table.label_units, item.path[0].split(" / ", 1)[0]), (table.header_units, item.path[-1])):
+        if not rules:
+            continue
+        for pattern, unit, *scale in rules:
+            if re.search(pattern, series_meta.normalize(text)):
+                item.unit, item.scale = unit, scale[0] if scale else 1.0
+                return
+        if english:
+            raise ValueError(f"Label {item.label!r} matches no declared unit")
 
 
 def column_periods(grid: Grid, layout: Layout, table: Table) -> dict:
@@ -836,6 +905,13 @@ def row_labels(grid: Grid, layout: Layout, table: Table) -> dict[int, str]:
         for index, row in enumerate(value_rows):
             parts[row][0] = re.sub(r"^\s*\d+\s*[.․]?\s*", "", names[index // table.group_rows])
     labels = {row: " / ".join(text for text in texts if text) for row, texts in parts.items()}
+    if table.parent_rows:
+        parent = None
+        for row in sorted(labels):
+            if re.search(table.parent_rows, series_meta.normalize(labels[row])):
+                parent = labels[row]
+            elif parent:
+                labels[row] = f"{parent} / {labels[row]}"
     if table.child_rows:
         parent = None
         for row in sorted(labels):
@@ -848,7 +924,7 @@ def row_labels(grid: Grid, layout: Layout, table: Table) -> dict[int, str]:
         # twice (the source numbers "of which ARCA-MIR" and "Magnetic stripe cards" both 1.1) keeps the first.
         by_code = {}
         for row in sorted(labels):
-            code = clean_text(grid.text(row, layout.code_col))
+            code = (clean_text(grid.text(row, layout.code_col)) or "").replace("\u2024", ".").strip(".")  # "1․5"
             if code and "." in code and (parent := by_code.get(code.rsplit(".", 1)[0])):
                 labels[row] = f"{parent} / {labels[row]}"
             if code:
@@ -1037,6 +1113,8 @@ def grouped_table(grid: Grid, layout: Layout, table: Table, english: bool) -> li
             year_value = grid.number(layout.year_row, col)
             if year_value is not None and 1900 < year_value < 2100:
                 year = int(year_value)
+        if table.group_width and (col - layout.first_col) % table.group_width:
+            continue
         text, value, _ = grid.raw(layout.period_row, col)
         if text is None and value is None:
             continue
@@ -1175,11 +1253,14 @@ def sheets_table(connection, file: dict, table: Table, layout: Layout) -> list[S
                                 [file["file_id"]]).fetchall()
     series = {}
     for sheet_index, sheet_title in sheets:
-        period_date = PeriodParser(table.frequency)(sheet_title, None)
-        if period_date is None:
-            raise ValueError(f"Sheet name {sheet_title!r} of {file['original_filename']} is not a period")
-        cross_section(load_grid(connection, file["file_id"], sheet_index), layout, table, file["lang"] == "en",
-                      period_date, sheet_title, series, sheet_title)
+        if table.sheet_names and not re.search(table.sheet_names, sheet_title):
+            continue
+        grid = load_grid(connection, file["file_id"], sheet_index)
+        found = (cell_period(grid, layout.period_cell, table.frequency) if layout.period_cell
+                 else (PeriodParser(table.frequency)(sheet_title, None), sheet_title))
+        if found is None or found[0] is None:
+            raise ValueError(f"Sheet {sheet_title!r} of {file['original_filename']} has no period")
+        cross_section(grid, layout, table, file["lang"] == table.source_lang, found[0], found[1], series, sheet_title)
     return list(series.values())
 
 
@@ -1338,11 +1419,21 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         log.warning("%s: %s", table.key, hy_error)
     if unparsed:
         raise ValueError(f"{unparsed} value rows or columns have an unrecognised period")
+    for item in en_series:
+        if item.unit is None:
+            label_unit(table, item, True)  # declared units by label or column header, in every layout
     pairs = ({index: item for index, item in enumerate(aligned) if item is not None} if aligned is not None
              else match_armenian(en_series, hy_series))
     dataset_id = f"cba_{table.section}"
-    hy_title = (title(hy_grid, table.hy) or hy_sheet) if hy_grid is not None else None
-    parser.register_text("table_title", f"workbook/{table.key}", hy_title, en_title)
+    armenian_only = table.source_lang == "hy"
+    if armenian_only:
+        # Only the Armenian workbook exists: its labels are the source text, translated by reviewed overrides.
+        hy_title, hy_sheet = en_title, en_sheet
+        en_title = parser.translated(hy_title, "en")
+        pairs = {index: item for index, item in enumerate(en_series)}
+    else:
+        hy_title = (title(hy_grid, table.hy) or hy_sheet) if hy_grid is not None else None
+    parser.register_text("table_title", f"workbook/{table.key}", hy_title, None if armenian_only else en_title)
     occurrences = {}
     new_series, new_observations, new_sources = [], [], []
     for index, item in enumerate(en_series):
@@ -1352,12 +1443,12 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         occurrences[identity] = occurrences.get(identity, 0) + 1
         series_id = series_meta.series_id(table.section, table.frequency, item.measure or table.measure, table.key,
                                           item.label, occurrences[identity])
-        label_en = item.label
-        if contains_armenian(label_en) and not re.search(r"[A-Za-z]", label_en):
+        label_en = parser.translated(label_hy, "en") or label_hy if armenian_only else item.label
+        if not armenian_only and contains_armenian(label_en) and not re.search(r"[A-Za-z]", label_en):
             # The English workbook repeats the Armenian text in a few tables: use the reviewed English translation.
             label_en = parser.translated(label_hy or label_en, "en") or label_en
         text_id = parser.register_text("series_label", f"workbook/{table.key}/{item.position}", label_hy,
-                                       item.label if label_en == item.label else None)
+                                       None if armenian_only or label_en != item.label else item.label)
         unit = item.unit or table.unit
         measure = item.measure or table.measure
         position = (f"column {cell_ref(1, item.position)[:-1]}" if table.layout == "rows"
@@ -1397,7 +1488,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
             })
             copies = [(file, copy, copy_period, copy_ref, item.label if file["lang"] == "en" else label_hy)
                       for file, copy, copy_period, copy_ref in item.extra.get(period_date, ())]
-            if armenian and period_date in armenian.values:
+            if armenian is not None and armenian is not item and period_date in armenian.values:
                 hy_value, hy_period, hy_ref = armenian.values[period_date]
                 copies.append((armenian.files.get(period_date, hy_file), hy_value, hy_period,
                                hy_ref if "!" in hy_ref else f"{hy_sheet}!{hy_ref}", label_hy))
@@ -1427,14 +1518,15 @@ def parse_workbooks(connection, files: list[dict], parser) -> list[dict]:
                if row["status"] == "ok" and row["file_kind"] == "linked_document"}
     results = []
     for table in TABLES:
-        en_file = by_name.get(("en", table.en_file))
-        hy_file = by_name.get(("hy", table.hy_file))
+        en_file = by_name.get((table.source_lang, table.en_file))
+        hy_file = by_name.get(("hy", table.hy_file)) if table.hy_file else None
+        armenian_only = table.source_lang == "hy"
         record = {"table_key": table.key, "section_id": table.section, "sheet_index": table.sheet,
-                  "en_file_id": en_file["file_id"] if en_file else None,
-                  "hy_file_id": hy_file["file_id"] if hy_file else None,
+                  "en_file_id": en_file["file_id"] if en_file and not armenian_only else None,
+                  "hy_file_id": (en_file if armenian_only else hy_file or {}).get("file_id"),
                   "series": 0, "observations": 0, "hy_matched": 0, "status": "ok", "error": None}
         if en_file is None:
-            record.update(status="missing", error=f"English workbook {table.en_file} was not collected")
+            record.update(status="missing", error=f"Workbook {table.en_file} was not collected")
         else:
             try:
                 record.update(parse_table(connection, table, en_file, hy_file, parser, by_name))
