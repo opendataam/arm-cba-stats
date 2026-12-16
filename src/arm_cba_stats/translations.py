@@ -42,6 +42,16 @@ def sanitize_translation(value, target_lang: str, preserve_format: bool = False)
     if not value:
         return value
     result = str(value).strip()
+    # The model sometimes repeats the translation prompt before the translation ("Translate the following text
+    # from Armenian (hy) into Russian (ru). ... do not add comments. <translation>") or writes its own instruction
+    # and quotes the translation after it ("You are a professional Armenian translator ...: \"<translation>\"").
+    echoed = re.match(r"(?is)^translate the following text from .*(?:do not add comments|return only the \w+ translation)\.\s*",
+                      result)
+    if echoed:
+        result = result[echoed.end():].strip()
+    if re.match(r"(?i)^you are a professional\b", result) and "\n\n" not in result:
+        quoted = re.search(r":\s*[\"“«](.+)[\"”»]\s*$", result, re.DOTALL)
+        result = quoted.group(1).strip() if quoted else ""
     heading = re.compile(r"(?:\*\*)?(?:(?:English|Russian|Armenian)\s+)?Translation:(?:\*\*)?", re.IGNORECASE)
     headings = list(heading.finditer(result))
     if headings:
@@ -105,7 +115,9 @@ def invalid_translation(value, target_lang: str) -> bool:
         return False
     if contains_armenian(result) and target_lang in ("en", "ru"):
         return True
-    if "professional translator" in result.casefold() or "профессиональный переводчик" in result.casefold():
+    lower = result.casefold()
+    if any(marker in lower for marker in ("professional translator", "профессиональный переводчик",
+                                           "translate the following text", "you are a professional")):
         return True
     return target_lang == "ru" and not re.search(r"[А-Яа-яЁё]", result)
 

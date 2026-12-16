@@ -106,3 +106,12 @@ def test_implausible_values_are_flagged_but_kept(db):
     assert flagged >= 4
     assert one(db, """SELECT count(*) FROM observation o JOIN dim_series s USING (series_id) JOIN dim_unit u USING (unit_code)
                       WHERE u.value_kind = 'exchange_rate' AND o.value = 0 AND o.value_status = 'reported'""")[0] == 0
+
+
+def test_language_differences_are_listed_and_counted(db):
+    rows, sections = one(db, "SELECT count(*), count(DISTINCT dataset_id) FROM v_language_difference")
+    assert one(db, """SELECT count(*) FROM v_language_difference
+                      WHERE other_lang NOT IN ('en', 'hy') OR value_difference = 0""")[0] == 0
+    details = one(db, "SELECT details FROM qc_summary WHERE check_name = 'cross_language_value_mismatch'")[0]
+    assert details.startswith(f"{rows} values") and (rows == 0 or details.count("cba_") == sections)
+    assert one(db, "SELECT count(*) FROM qc_summary WHERE check_name = 'workbook_values_without_armenian'")[0] == 1

@@ -115,6 +115,18 @@ JOIN property.meta_file m USING (file_id)
 JOIN property.dim_series s ON s.series_id = p.series_id;
 COMMENT ON VIEW v_observation_lineage IS 'Cross-project source-value lineage, source URLs, local paths and checksums.';
 
+CREATE VIEW v_language_difference AS
+SELECT s.dataset_id, s.table_key, s.series_id, s.label_en, s.unit_code, o.observation_id, o.period_date, o.period_label,
+       o.value, src.lang AS other_lang, src.source_value AS other_value, src.value_difference,
+       src.value_difference / nullif(abs(o.value), 0) AS relative_difference,
+       src.file_id AS other_file_id, src.source_section AS other_source_section
+FROM observation_source src
+JOIN observation o USING (observation_id)
+JOIN dim_series s USING (series_id)
+WHERE s.source_kind <> 'bulletin'
+  AND abs(src.value_difference) > 1e-9 * greatest(1, abs(o.value));
+COMMENT ON VIEW v_language_difference IS 'Values on which the English and Armenian versions of a source disagree: value is the canonical (usually English) value, other_value the value of the other language version and value_difference = other_value - value. Statistical overview revisions between editions are excluded; see docs/en/data_quality.md, Differences between language versions.';
+
 CREATE VIEW v_repo_daily AS
 SELECT operation_date, currency,
        count(*) AS records,

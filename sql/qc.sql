@@ -181,10 +181,25 @@ SELECT * FROM (
            count(*)::VARCHAR || ' generic value-level source links' FROM observation_source
     UNION ALL
     SELECT 'cross_language_value_mismatch',
-           CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
-           count(*)::VARCHAR || ' values differing by more than 1e-9 of their magnitude (at least 1e-9)'
-    FROM observation_source src JOIN observation o USING (observation_id) JOIN dim_series s USING (series_id)
-    WHERE abs(src.value_difference) > 1e-9 * greatest(1, abs(o.value)) AND s.source_kind <> 'bulletin'
+           CASE WHEN sum(n) IS NULL THEN 'OK' ELSE 'WARN' END,
+           coalesce(sum(n), 0)::VARCHAR || ' values on which the English and Armenian versions differ by more than 1e-9 of'
+           || ' their magnitude' || coalesce(' (' || string_agg(dataset_id || ' ' || n::VARCHAR, ', ' ORDER BY n DESC, dataset_id)
+           || '); see v_language_difference', '')
+    FROM (SELECT dataset_id, count(*) AS n FROM v_language_difference GROUP BY dataset_id)
+    UNION ALL
+    SELECT 'workbook_values_without_armenian',
+           CASE WHEN sum(n) IS NULL THEN 'OK' ELSE 'WARN' END,
+           coalesce(sum(n), 0)::VARCHAR || ' workbook values have no Armenian counterpart to check them against (an'
+           || ' Armenian sheet or column that is missing or cannot be paired)'
+           || coalesce(' (' || string_agg(dataset_id || ' ' || n::VARCHAR || ' in ' || periods::VARCHAR || ' periods', ', '
+                                          ORDER BY n DESC, dataset_id) || ')', '')
+    FROM (SELECT dataset_id, count(*) AS n, count(DISTINCT period_date) AS periods
+          FROM (SELECT s.dataset_id, o.period_date
+                FROM observation o JOIN dim_series s USING (series_id) JOIN observation_source src USING (observation_id)
+                WHERE s.source_kind = 'workbook'
+                GROUP BY s.dataset_id, o.period_date, o.observation_id
+                HAVING NOT bool_or(src.lang = 'hy'))
+          GROUP BY dataset_id)
     UNION ALL
     SELECT 'bulletin_revisions', 'OK',
            count(DISTINCT o.observation_id)::VARCHAR || ' of ' || (SELECT count(*) FROM observation JOIN dim_series USING (series_id)
