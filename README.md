@@ -4,7 +4,7 @@
 
 A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
 
-The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **774,538 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **22,485 significant Armenian source strings**.
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **793,683 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **23,279 significant Armenian source strings**.
 
 ## Deliverables
 
@@ -35,7 +35,7 @@ A complete rebuild without network access is:
 make integrate build docs notebook snapshot qc
 ```
 
-On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).
+On Windows, run commands in Git Bash. The Makefile selects `.venv/Scripts/python.exe` automatically. Useful commands include `make qc`, `make lint`, `make test`, `make notebook` and `make lab LANG=ru` (also `en` or `hy`).
 
 ## Query
 
@@ -81,6 +81,8 @@ Use stable identifiers (`dataset_id`, `series_id`, `comparison_code`, `observati
 | meta_page / meta_file / meta_extraction | Source inventory, checksums and explicit parser outcomes |
 | meta_workbook_table | Outcome of every normalized workbook table: files, series, Armenian matches and errors |
 | repo_operation / v_repo_daily | REPO market operations of section 288 and their daily totals by currency |
+| market_operation / v_market_daily / meta_market_table | Operations of the secondary government-bond market (286), interbank loans (290) and FX swaps (292), their daily totals and parsing outcome |
+| v_file_coverage | How far every catalogued file is processed: normalized, export copy, duplicate, text only or raw cells only |
 | v_series_hierarchy / series_breakdown | Additive hierarchy of generic series (parent, breakdown, sign, level, label paths) and the evidence that each breakdown adds up |
 | raw_xlsx_cell / raw_pdf_page / raw_document_text | Lossless workbook cells and complete extracted PDF/DOC/DOCX text |
 | observation_source / v_observation_lineage | Value-level source provenance |

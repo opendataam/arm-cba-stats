@@ -6,4 +6,4 @@ Run `make integrate` after intentionally updating either sibling specialist proj
 
 The normal update sequence is `make all`. For an offline rebuild use `make integrate build docs notebook snapshot qc`. If a vendored working DuckDB is absent, integration restores it from the project's ZStandard snapshot or verified Parquet base tables. Translation and documentation memories make repeated builds deterministic apart from source/manifests timestamps and database internals.
 
-When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint`, rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.
+When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint` and `make test` (add a test under `tests/` for each new parsing rule), rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.

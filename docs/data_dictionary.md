@@ -33,7 +33,7 @@ Type: `BASE TABLE`. Long-format generic series from complete CBA exports and sel
 | unit_code | VARCHAR | True | Unit and scale of published values; see dim_unit. NULL when neither the labels nor a documented rule establish them. |
 | unit_basis | VARCHAR | True | label: stated in the English or Armenian source label; cross_check: equal to a labelled series of another section; inferred: magnitude evidence. Rules are in data/metadata/unit_rules.csv. |
 | unit_note | VARCHAR | True | Evidence for a unit that the source labels do not state. |
-| table_index | INTEGER | False | Position of the table in the source export, or the worksheet number of a workbook series. Source position only, not an identifier. |
+| table_index | INTEGER | False | Position of the table in the source export, or the worksheet number of a workbook series (the order of the block when one sheet stacks several tables, as in sections 114, 116, 117 and 235). Source position only, not an identifier. |
 | row_index | INTEGER | False | Position of the row in the source table (for workbooks: the row, or the column when periods run down the sheet); preserves the source ordering and its implicit hierarchy. Not an identifier. |
 | label_hy | VARCHAR | True | — |
 | label_en | VARCHAR | True | — |
@@ -76,6 +76,40 @@ Type: `BASE TABLE`. Checksums and provenance for the vendored arm-cba-pricemon a
 | database_sha256 | VARCHAR | False | — |
 | integrated_at | TIMESTAMP WITH TIME ZONE | False | — |
 | table_counts | VARCHAR | False | — |
+
+## `main.market_operation`
+
+Type: `BASE TABLE`. Operations of the secondary government-bond market (section 286, market government_bonds), the interbank credit market (290, interbank_loans) and FX swaps (292, fx_swaps): one row per source row of the canonical language version, with the other language matched by date, currency, counterparties, security, amounts, deals and term.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| operation_id | VARCHAR | False | — |
+| market | VARCHAR | False | — |
+| section_id | INTEGER | False | — |
+| operation_date | DATE | False | — |
+| currency | VARCHAR | False | — |
+| counterparty_1 | VARCHAR | True | English counterparty category: side 1 of a bond deal, or Interbank/Other for swaps; _hy is the label as published in Armenian, _ru the Russian category name. |
+| counterparty_1_hy | VARCHAR | True | — |
+| counterparty_1_ru | VARCHAR | True | — |
+| counterparty_2 | VARCHAR | True | — |
+| counterparty_2_hy | VARCHAR | True | — |
+| counterparty_2_ru | VARCHAR | True | — |
+| isin | VARCHAR | True | — |
+| maturity_date | DATE | True | — |
+| term_days | INTEGER | True | Interbank loans: term in days. FX swaps: maturity in days. |
+| nominal_value | DOUBLE | True | Bonds: nominal value of the securities in the bond currency. |
+| amount | DOUBLE | True | Interbank loans: loan amount in units of the loan currency. FX swaps: spot-leg notional in the underlying currency. |
+| amount_amd | DOUBLE | True | Bonds: turnover value in AMD. FX swaps: AMD equivalent of the spot leg. |
+| deals | INTEGER | True | — |
+| rate_weighted_average | DOUBLE | True | Weighted average rate (bond yield, loan or swap rate), percent per year. The workbooks store rates as Excel fractions formatted as percentages. |
+| rate_maximum | DOUBLE | True | — |
+| rate_minimum | DOUBLE | True | — |
+| source_lang | VARCHAR | False | Language version whose rows make the table: en for interbank loans and swaps; hy for bonds, because the Armenian bond workbook starts in January 2025 and the English one in January 2026. |
+| en_file_id | VARCHAR | True | — |
+| en_source_row | INTEGER | True | — |
+| hy_file_id | VARCHAR | True | — |
+| hy_source_row | INTEGER | True | — |
+| rate_difference | DOUBLE | True | Largest difference in percentage points between the rates of the matched English and Armenian rows; NULL if no row of the other language matched. |
 
 ## `main.meta_extraction`
 
@@ -132,6 +166,24 @@ Type: `BASE TABLE`. Database languages. The CBA source website provides English 
 | name_en | VARCHAR | False | — |
 | name_hy | VARCHAR | False | — |
 | name_ru | VARCHAR | False | — |
+
+## `main.meta_market_table`
+
+Type: `BASE TABLE`. Parsing status of every declared market workbook (markets.py): operations stored, rows matched to the other language, rows of the other language without a partner and day-currency groups whose totals differ between the languages.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| market | VARCHAR | False | — |
+| section_id | INTEGER | False | — |
+| source_lang | VARCHAR | False | — |
+| en_file_id | VARCHAR | True | — |
+| hy_file_id | VARCHAR | True | — |
+| operations | INTEGER | False | — |
+| matched | INTEGER | False | — |
+| unmatched_other | INTEGER | False | — |
+| daily_differences | INTEGER | False | — |
+| status | VARCHAR | False | — |
+| error | VARCHAR | True | — |
 
 ## `main.meta_page`
 
@@ -386,6 +438,24 @@ Type: `VIEW`. Armenian DOC/DOCX text units joined to trilingual translations and
 | url | VARCHAR | True | — |
 | local_path | VARCHAR | True | — |
 
+## `main.v_file_coverage`
+
+Type: `VIEW`. How far every catalogued file is processed. coverage: normalized (feeds observation or an operation table), duplicate_section (byte-identical export of another section), export_copy (XLSX/XML copy of a normalized JSON export), text_only (PDF/Word text), raw_only (workbook cells kept in raw_xlsx_cell but not normalized), not_downloaded.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| file_id | VARCHAR | True | — |
+| section_id | INTEGER | True | — |
+| lang | VARCHAR | True | — |
+| file_kind | VARCHAR | True | — |
+| format | VARCHAR | True | — |
+| original_filename | VARCHAR | True | — |
+| title | VARCHAR | True | — |
+| download_status | VARCHAR | True | — |
+| extraction | VARCHAR | True | — |
+| normalized_into | VARCHAR | True | — |
+| coverage | VARCHAR | True | — |
+
 ## `main.v_latest_observation`
 
 Type: `VIEW`. Latest period for every logical series and comparison basis; endpoints may differ by series. value_status shows whether the latest value is an edge zero.
@@ -420,6 +490,25 @@ Type: `VIEW`. Latest period for every logical series and comparison basis; endpo
 | value | DOUBLE | True | — |
 | value_in_unit | DOUBLE | True | — |
 | value_status | VARCHAR | True | — |
+
+## `main.v_market_daily`
+
+Type: `VIEW`. Daily totals of market_operation by market and currency; rates and terms are weighted by the AMD amount (bonds, swaps) or by the amount in the operation currency (interbank loans).
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| market | VARCHAR | True | — |
+| operation_date | DATE | True | — |
+| currency | VARCHAR | True | — |
+| records | BIGINT | True | — |
+| deals | HUGEINT | True | — |
+| nominal_value | DOUBLE | True | — |
+| amount | DOUBLE | True | — |
+| amount_amd | DOUBLE | True | — |
+| rate_weighted_average | DOUBLE | True | — |
+| rate_minimum | DOUBLE | True | — |
+| rate_maximum | DOUBLE | True | — |
+| term_days_weighted_average | DOUBLE | True | — |
 
 ## `main.v_observation`
 
