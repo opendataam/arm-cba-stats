@@ -33,6 +33,7 @@ MEASURE_ABBR = {
     # Measures of workbook tables (workbook_series.py).
     "end_of_period": "eop", "period_average": "avg", "share_of_total": "shr", "same_period_previous_year": "yoy",
     "minimum": "min", "weighted_average": "wav", "maximum": "max", "standard_deviation": "std",
+    "mean": "mea", "median": "med", "lower_quartile": "lq", "upper_quartile": "uq",
 }
 CHANGE_MEASURES = {"same_period_previous_year_cumulative"}
 
@@ -275,7 +276,7 @@ def edge_zero_status(values: list[float]) -> list[str]:
 PLAUSIBILITY_KINDS = {"percentage", "percentage_point", "ratio", "exchange_rate", "index_level"}
 NONZERO_KINDS = {"exchange_rate", "index_level"}
 # Extremes and the dispersion of individual deals jump by nature, and growth indices swing with base effects.
-UNCHECKED_MEASURES = {"maximum", "minimum", "standard_deviation"}
+UNCHECKED_MEASURES = {"maximum", "minimum", "standard_deviation", "lower_quartile", "upper_quartile"}
 SPIKE_MIN_VALUES = 8
 
 

@@ -68,6 +68,8 @@ class Layout:
     period_cell: tuple | None = None  # snapshot layout: (row, col) of the cell giving the date of the table
     header_cells: tuple = ()         # (row, col, text) of header cells this language version leaves empty,
                                      # with the text of the matching cell of the other version
+    row_label_cells: tuple = ()      # (row, col, text) of row label cells the sheet leaves empty
+    horizon_col: int = 0             # long layout: column with the forecast horizon of each row
     last_period_cell: tuple | None = None  # rows layout: (row, col) of the date of the last row, when the rows
                                      # name months without years; earlier rows count back month by month
 
@@ -84,7 +86,8 @@ class Table:
                                      # "grouped": a group of component columns per period (GDP income approach);
                                      # "sheets": one sheet per period, items by columns (card transactions);
                                      # "snapshot": items by columns for the one period of period_cell;
-                                     # "template": the IMF reserve template, one sheet per month (reserve_template)
+                                     # "template": the IMF reserve template, one sheet per month (reserve_template);
+                                     # "long": one row per period, item and forecast horizon, statistics by column
     frequency: str
     measure: str
     unit: str | None                 # None: per-column currency units (exchange rates)
@@ -118,6 +121,12 @@ class Table:
     parent_rows: str | None = None   # regex of normalized row labels ("1. ...") that prefix the rows below them
     header_units: tuple = ()         # (regex of the normalized innermost column header, unit[, scale]) pairs
     sheet_names: str | None = None   # sheets layout: regex selecting the sheets of the table among other tables
+    merged_cells: tuple = ()         # grouped layout: (row, component offset) of values merged over several
+                                     # columns (a total written in the first column of a split); not stored
+    period_fixes: tuple = ()         # (published period text, corrected text) of typed periods that cannot be read
+    title_text: tuple = ()           # (English, Armenian) title of a table whose sheet has no title
+    code_legend: tuple = ()          # rows layout: (first row, last row, code col, name col) of a legend that
+                                     # names the column codes ("N1(2)": "Regulatory capital to risk-weighted assets")
     block: int = 0                   # dim_series.table_index of a table that shares its sheet with others, instead
                                      # of the sheet number; unique within the workbook (sheet * 10 + order when
                                      # the workbook has other sheets)
@@ -469,6 +478,94 @@ def _credit():
     return tables
 
 
+def _financial_system():
+    """Financial soundness (134), payment infrastructure (137), the financial system survey (255), insurance claims
+    (279), guaranteed deposits (301), capital adequacy and liquidity ratios (306) and the external debt service
+    schedule (44)."""
+    tables = [Table(
+        key="financial_soundness_indicators", section=134, en_file="FSI_indexes_en.xlsx", hy_file="FSI_indexes_am.xlsx",
+        sheet=1, layout="columns", frequency="monthly", measure="value", unit="percent", strip_footnotes=True,
+        title_text=("Financial soundness indicators", "Ֆինանսական կայունության ցուցանիշներ"),
+        en=Layout(first=3, last=12, period_row=2, label_col=1, first_col=2),
+        hy=Layout(first=3, last=12, period_row=2, label_col=1, first_col=2), unit_basis="cross_check",
+        unit_note="Ratios in percent, as their values show (regulatory capital to risk-weighted assets 18.1 in January "
+                  "2012); the sheet states no unit. The methodology of some indicators changed in June 2023 and in "
+                  "April 2026, and the profitability ratios use profit before taxes, as the sheet's notes state")]
+    infrastructure = {lang: Layout(first=6, last=11, period_row=2, header_rows=(3, 5), label_col=2, code_col=1,
+                                   first_col=3, row_label_cells=((6, 2, total),), title_rows=(), title_cell=(2, 2))
+                      for lang, total in (("en", "РА Payment card infrastructure"), ("hy", "Ընդամենը"))}
+    terminals = Layout(first=17, last=20, period_row=15, header_rows=(16,), label_col=2, code_col=1, first_col=3,
+                       title_rows=(), title_cell=(14, 2))
+    common = {"section": 137, "en_file": "Payment_card_infrastructure_eng.xls",
+              "hy_file": "Payment_card_infrastructure_arm.xls", "sheet": 1, "layout": "grouped",
+              "frequency": "quarterly", "measure": "value", "unit": "piece"}
+    tables += [
+        # Row 6 splits the ATMs of the total row by Yerevan and the regions; the total row writes their sum in its
+        # first ATM column, which is not stored again.
+        Table(key="payment_infrastructure/devices", en=infrastructure["en"], hy=infrastructure["hy"], group_width=5,
+              code_parents=True, merged_cells=((7, 0),), block=1, **common),
+        Table(key="payment_infrastructure/terminals", en=terminals, hy=terminals, group_width=2, block=2, **common),
+    ]
+    statistics = (
+        Component(r"^mean", "Mean", "Միջին", "mean", None), Component(r"^standard deviation", "Standard deviation",
+                                                                       "Ստանդարտ շեղում", "standard_deviation", None),
+        Component(r"^minimum", "Minimum", "Մինիմում", "minimum", None),
+        Component(r"^lower quartile", "Lower quartile (Q1)", "Ստորին քվարտիլ (Q1)", "lower_quartile", None),
+        Component(r"^median", "Median", "Մեդիան", "median", None),
+        Component(r"^upper quartile", "Upper quartile (Q3)", "Վերին քվարտիլ (Q3)", "upper_quartile", None),
+        Component(r"^maximum", "Maximum", "Մաքսիմում", "maximum", None))
+    survey = Layout(first=2, header_rows=(1,), period_col=1, label_col=2, horizon_col=3, first_col=4, title_rows=())
+    survey_titles = {
+        "macroeconomic": ("Survey for financial system participants — macroeconomic indicators",
+                          "Ֆինանսական համակարգի մասնակիցների հարցում — մակրոտնտեսական ցուցանիշներ"),
+        "sectors_and_prices": (
+            "Survey for financial system participants — sectors, real estate prices and unemployment",
+            "Ֆինանսական համակարգի մասնակիցների հարցում — ճյուղեր, անշարժ գույքի գներ և գործազրկություն")}
+    for sheet, name in ((2, "macroeconomic"), (3, "sectors_and_prices")):
+        tables.append(Table(
+            key=f"financial_system_survey/{name}", section=255, en_file="Banks survey_eng.xlsx",
+            hy_file="Banks survey_arm.xlsx", sheet=sheet, layout="long", frequency="quarterly", measure="value",
+            unit=None, components=statistics, en=survey, hy=survey, title_text=survey_titles[name],
+            label_units=((r"exchange rate|փոխարժեք", "amd_per_usd"), (r"%", "percent")),
+            unit_note="Expectations of the surveyed financial system participants, dated by the survey quarter; the "
+                      "horizon counts quarters from that quarter. Percent or AMD per USD as the indicator states; "
+                      "standard deviations of percentages in percentage points"))
+    tables.append(Table(
+        key="insurance_claims", section=279, en_file="Insurance_indicators_by_classes_eng.xlsx",
+        hy_file="Insurance_indicators_by_classes_arm.xlsx", sheet=1, layout="columns", frequency="quarterly",
+        measure="value", unit="thousand_amd", unit_cell=(5, 1), unit_text=r"ousand drams", strip_footnotes=True,
+        en=Layout(first=6, period_row=5, label_col=1, first_col=2, title_rows=(3,)),
+        hy=Layout(first=6, period_row=5, label_col=1, first_col=2, title_rows=(3,))))
+    tables.append(Table(
+        key="guaranteed_deposits", section=301, en_file="2․7. Guaranteed deposits.xls", hy_file=None,
+        source_lang="hy", sheet=1, layout="rows", frequency="quarterly", measure="value", unit="thousand_amd",
+        unit_cell=(2, 5), unit_text=r"^հազ[.․]? դրամ$", strip_footnotes=True,
+        en=Layout(first=5, header_rows=(3, 4), title_rows=(1,)), hy=Layout(first=5, header_rows=(3, 4))))
+    ratios = {"label_units": ((r".", "percent", 100.0),), "unit_note": "Excel fractions (0.2062 is 20.62%) with "
+                                                                         "observation.scale_factor = 100"}
+    later = {lang: Layout(first=203, last=243, header_rows=(202,), header_cells=((202, 5, lcr), (202, 6, nsfr)))
+             for lang, lcr, nsfr in (("en", "Liquidity coverage ratio", "Net stable funding ratio"),
+                                     ("hy", "Իրացվելիության ծածկույթի նորմատիվ",
+                                      "Զուտ կայուն ֆինանսավորման նորմատիվ"))}
+    common = {"section": 306, "en_file": "Banks_norm_eng.xls", "hy_file": "Banks_norm_arm.xls", "sheet": 1,
+              "layout": "rows", "frequency": "monthly", "measure": "value", "unit": None,
+              "code_legend": (246, 249, 1, 2), "period_fixes": (("31/01/20010", "31/01/2010"),), **ratios}
+    tables += [
+        # The sheet starts again in June 2023 with N1 in place of N1(2); the liquidity coverage and net stable
+        # funding ratios from January 2025 are headed in the December 2024 row.
+        Table(key="bank_ratios/until_may_2023", en=Layout(first=4, last=201, header_rows=(3,)),
+              hy=Layout(first=4, last=201, header_rows=(3,)), block=1, **common),
+        Table(key="bank_ratios/from_june_2023", en=later["en"], hy=later["hy"], block=2, **common),
+    ]
+    schedule = Layout(first=10, last=16, header_rows=(6, 7, 8), label_col=1, first_col=2, period_cell=(6, 1),
+                      title_rows=(4,))
+    tables.append(Table(
+        key="external_debt_service_schedule", section=44, en_file="Future_payments_schedule_eng.xlsx",
+        hy_file="Future_payments_schedule.xlsx", sheet=1, layout="snapshot", frequency="quarterly", measure="value",
+        unit="million_usd", unit_cell=(5, 10), unit_text=r"^mln usd$", en=schedule, hy=schedule))
+    return tables
+
+
 TABLES = [
     *[Table(key=f"exchange_rates/{frequency}/{measure}", section=227, en_file="8_Exchange_rates_eng.xls",
             hy_file="8_Exchange_rates_arm.xls", sheet=sheet, layout="rows", frequency=frequency, measure=measure,
@@ -548,6 +645,7 @@ TABLES = [
     *_transfer_totals(),
     *_reserves(),
     *_credit(),
+    *_financial_system(),
 ]
 
 
@@ -648,7 +746,7 @@ class PeriodParser:
             return period_end(int(match.group(1)), 12, "annual")
         if self.frequency == "quarterly" and (match := re.fullmatch(r"((?:19|20)\d{2})\.([1-4])", text)):
             return period_end(int(match.group(1)), int(match.group(2)) * 3, "quarterly")
-        if match := re.fullmatch(r"((?:19|20)\d{2})\s*-?\s*Q([1-4])", text, re.IGNORECASE):
+        if match := re.fullmatch(r"((?:19|20)\d{2})\s*-?\s*(?:Q|Եռ)\s*([1-4])", text, re.IGNORECASE):
             return period_end(int(match.group(1)), int(match.group(2)) * 3, "quarterly")
         if self.frequency == "quarterly" and (match := re.fullmatch(r"(I|II|III|IV)\s*-\s*((?:19|20)\d{2})", text)):
             return period_end(int(match.group(2)), ROMAN_QUARTERS[match.group(1)] * 3, "quarterly")
@@ -762,9 +860,10 @@ def rows_table(grid: Grid, layout: Layout, table: Table, english: bool) -> tuple
         periods = counted_months(grid, layout, table)
     else:
         periods = []
+        fixes = dict(table.period_fixes)
         for row in range(layout.first, end + 1):
             text, value, _ = grid.raw(row, layout.period_col)
-            parsed = parse(text, value)
+            parsed = parse(fixes.get(clean_text(text), text), value)
             if parsed is not None:
                 periods.append((row, parsed, text if text is not None else f"{value:g}"))
     parsed_rows = {row for row, _, _ in periods}
@@ -773,11 +872,13 @@ def rows_table(grid: Grid, layout: Layout, table: Table, english: bool) -> tuple
                    and any(grid.number(row, col) is not None for col in range(layout.first_col, grid.max_col + 1)))
     series = []
     previous = {}
+    declared = {(row, col): text for row, col, text in layout.header_cells}
     for col in range(layout.first_col, grid.max_col + 1):
         path = []
         for level, row in enumerate(layout.header_rows):
-            label = clean_label(grid.text(row, col), table)
-            parent_starts = any(clean_label(grid.text(upper, col), table) for upper in layout.header_rows[:level])
+            label = clean_label(grid.text(row, col) or declared.get((row, col)), table)
+            parent_starts = any(clean_label(grid.text(upper, col) or declared.get((upper, col)), table)
+                                for upper in layout.header_rows[:level])
             if label is None and not parent_starts and col > layout.first_col:
                 label = previous.get(row)
             previous[row] = label
@@ -785,6 +886,12 @@ def rows_table(grid: Grid, layout: Layout, table: Table, english: bool) -> tuple
                 path.append(label)
         if not path:
             continue
+        if table.code_legend:
+            first, last, code_col, name_col = table.code_legend
+            legend = {series_meta.normalize(grid.text(row, code_col)): clean_text(grid.text(row, name_col))
+                      for row in range(first, last + 1) if grid.text(row, code_col)}
+            if name := legend.get(series_meta.normalize(path[-1])):
+                path = [*path, name]
         item = Series(position=col, path=path)
         if table.amount_row and english:
             code = clean_text(grid.text(layout.header_rows[0], col))
@@ -827,6 +934,105 @@ def rows_sheets(connection, file: dict, table: Table, layout: Layout, english: b
                     continue
                 target.values[period_date] = (value, raw_period, f"{name}!{ref}")
     return series, unparsed
+
+
+def long_table(grid: Grid, layout: Layout, table: Table, english: bool) -> list[Series]:
+    """One row per period, item and forecast horizon; one column per statistic (declared table.components).
+
+    A series is item / horizon / statistic, dated by the period of the row (the survey quarter); the horizon is
+    counted in quarters from that period, so a series follows the same distance ahead from survey to survey.
+    """
+    parse = PeriodParser(table.frequency)
+    rows = []
+    for row in range(layout.first, last_row(grid, layout) + 1):
+        values = [grid.number(row, layout.first_col + offset) for offset in range(len(table.components))]
+        if any(value is not None for value in values):
+            label = clean_label(grid.text(row, layout.label_col), table)
+            survey = parse(*grid.raw(row, layout.period_col)[:2])
+            target = parse(*grid.raw(row, layout.horizon_col)[:2])
+            if not label or survey is None or target is None:
+                raise ValueError(f"Row {row} has values without an item, a period or a horizon")
+            rows.append((row, label, survey, target, values))
+    # The horizons of a survey and item start at the survey quarter. The English sheet 1d repeats the 2025
+    # horizons for the 2026 survey, so horizons count from the first row of their survey and item.
+    first = {}
+    for row, label, survey, target, _ in rows:
+        first.setdefault((series_meta.normalize(label), survey), target)
+    shifted = {key for key, target in first.items() if target != key[1]}
+    if shifted:
+        log.warning("%s: horizons of %d survey items do not start at the survey quarter; counted from their first "
+                    "row", table.key, len(shifted))
+    if english:
+        for offset, component in enumerate(table.components):
+            found = series_meta.normalize(grid.text(layout.header_rows[0], layout.first_col + offset))
+            if not re.search(component.header, found):
+                raise ValueError(f"Header {found!r} does not match statistic {component.label_en}")
+    series = {}
+    for row, label, survey, target, values in rows:
+        start = first[(series_meta.normalize(label), survey)]
+        ahead = (target.year - start.year) * 4 + (target.month - start.month) // 3
+        horizon = (("Survey quarter" if english else "Հարցման եռամսյակ") if ahead == 0 else
+                   f"{ahead} quarter{'s' if ahead > 1 else ''} ahead" if english else f"{ahead} եռամսյակ առաջ")
+        for offset, (component, value) in enumerate(zip(table.components, values, strict=True)):
+            if value is None:
+                continue
+            key = (series_meta.normalize(label), ahead, offset)
+            item = series.get(key)
+            if item is None:
+                item = Series(position=len(series) + 1,
+                              path=[label, horizon, component.label_en if english else component.label_hy],
+                              code=f"{ahead}/{offset}", measure=component.measure, scale=component.scale)
+                label_unit(table, item, english)
+                if component.measure == "standard_deviation" and item.unit == "percent":
+                    item.unit = "percentage_point"
+                series[key] = item
+            if survey in item.values:
+                raise ValueError(f"{cell_ref(row, layout.first_col + offset)} repeats {survey} for {item.label}")
+            item.values[survey] = (value, grid.text(row, layout.period_col), cell_ref(row, layout.first_col + offset))
+    return list(series.values())
+
+
+def long_pairs(english: list[Series], armenian: list[Series]) -> dict[int, Series]:
+    """Pair long-layout series by horizon and statistic, once their items are paired by equal values.
+
+    A survey item of one language is the item of the other with which it shares the most equal values; series
+    with few observations repeat the same values at other horizons, so they are not matched one by one.
+    """
+    def by_item(series):
+        items = {}
+        for item in series:
+            items.setdefault(series_meta.normalize(item.path[0]), {})[item.code] = item
+        return items
+    def agreement(en_codes, hy_codes):
+        return sum(equal(item.values[period][0], other.values[period][0])
+                   for code, item in en_codes.items() if (other := hy_codes.get(code))
+                   for period in item.values.keys() & other.values.keys())
+
+    en_items, hy_items = by_item(english), by_item(armenian)
+    item_pairs, used = {}, set()
+    for en_item, en_codes in en_items.items():
+        scores = {hy_item: agreement(en_codes, hy_codes) for hy_item, hy_codes in hy_items.items() if hy_item not in used}
+        best = max(scores, key=scores.get, default=None)
+        if best is not None and scores[best] > 0:
+            item_pairs[en_item] = best
+            used.add(best)
+    pairs = {}
+    for index, item in enumerate(english):
+        hy_item = item_pairs.get(series_meta.normalize(item.path[0]))
+        if hy_item and (other := hy_items[hy_item].get(item.code)):
+            pairs[index] = other
+    return pairs
+
+
+def position_labels(english: list[Series], armenian: list[Series], pairs: dict, labels: dict) -> dict:
+    """Armenian labels of rows that hold values only in English, when every value pair shares its source row."""
+    if not pairs or any(english[index].position != other.position for index, other in pairs.items()):
+        return pairs
+    filled = dict(pairs)
+    for index, item in enumerate(english):
+        if index not in filled and (label := labels.get(item.position)):
+            filled[index] = Series(position=item.position, path=[label])
+    return filled
 
 
 def label_unit(table: Table, item: Series, english: bool) -> None:
@@ -889,9 +1095,10 @@ def row_labels(grid: Grid, layout: Layout, table: Table) -> dict[int, str]:
     per group, so their position cannot be trusted while their codes and order can.
     """
     columns = layout.label_cols or (layout.label_col,)
+    declared = {(row, col): text for row, col, text in layout.row_label_cells}
     parts, above = {}, [None] * len(columns)
     for row in range(layout.first, last_row(grid, layout) + 1):
-        texts = [clean_label(grid.text(row, col), table) for col in columns]
+        texts = [clean_label(grid.text(row, col) or declared.get((row, col)), table) for col in columns]
         if len(columns) > 1 and texts[-1]:
             texts = [text or (above[index] if index < len(columns) - 1 else None) for index, text in enumerate(texts)]
         if any(texts):
@@ -1181,7 +1388,7 @@ def grouped_table(grid: Grid, layout: Layout, table: Table, english: bool) -> li
         for start, period_date, raw_period in starts:
             for offset in range(width):
                 value = grid.number(row, start + offset)
-                if value is None:
+                if value is None or (row, offset) in table.merged_cells:
                     continue
                 item = series.get((row, offset))
                 if item is None:
@@ -1376,6 +1583,8 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         en_series, aligned = read_template(connection, table, files or {})
     elif table.layout == "grouped":
         en_series = grouped_table(en_grid, table.en, table, True)
+    elif table.layout == "long":
+        en_series = long_table(en_grid, table.en, table, True)
     elif table.layout == "sheets":
         en_series = sheets_table(connection, en_file, table, table.en)
     elif table.layout == "snapshot":
@@ -1394,6 +1603,8 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
             pass
         elif table.layout == "grouped":
             hy_series = grouped_table(hy_grid, table.hy, table, False)
+        elif table.layout == "long":
+            hy_series = long_table(hy_grid, table.hy, table, False)
         elif table.layout == "sheets":
             hy_series = sheets_table(connection, hy_file, table, table.hy)
         elif table.layout == "snapshot":
@@ -1422,8 +1633,14 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
     for item in en_series:
         if item.unit is None:
             label_unit(table, item, True)  # declared units by label or column header, in every layout
-    pairs = ({index: item for index, item in enumerate(aligned) if item is not None} if aligned is not None
-             else match_armenian(en_series, hy_series))
+    if aligned is not None:
+        pairs = {index: item for index, item in enumerate(aligned) if item is not None}
+    elif table.layout == "long":
+        pairs = long_pairs(en_series, hy_series)
+    else:
+        pairs = match_armenian(en_series, hy_series)
+        if table.layout == "columns" and hy_grid is not None and hy_series and not table.levels:
+            pairs = position_labels(en_series, hy_series, pairs, row_labels(hy_grid, table.hy, table))
     dataset_id = f"cba_{table.section}"
     armenian_only = table.source_lang == "hy"
     if armenian_only:
@@ -1433,6 +1650,8 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         pairs = {index: item for index, item in enumerate(en_series)}
     else:
         hy_title = (title(hy_grid, table.hy) or hy_sheet) if hy_grid is not None else None
+    if table.title_text:
+        en_title, hy_title = table.title_text
     parser.register_text("table_title", f"workbook/{table.key}", hy_title, None if armenian_only else en_title)
     occurrences = {}
     new_series, new_observations, new_sources = [], [], []
@@ -1457,6 +1676,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
                     else f"series {item.position} of the period sheets" if table.layout == "sheets"
                     else f"series {item.position} of the table" if table.layout == "snapshot"
                     else f"series {item.position} of the monthly template sheets" if table.layout == "template"
+                    else f"series {item.position} of the survey rows" if table.layout == "long"
                     else f"row {item.position}")
         new_series.append({
             "series_id": series_id, "dataset_id": dataset_id, "source_kind": "workbook", "table_key": table.key,
