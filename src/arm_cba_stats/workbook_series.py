@@ -1,7 +1,8 @@
 """Normalized time series from CBA workbooks that have no complete JSON export.
 
-Exchange rates (section 227), financial-market interest rates (221) and GDP by production and expenditure
-(28, 297) are published only as XLS/XLSX workbooks. Every non-empty cell is already preserved in raw_xlsx_cell;
+Exchange rates (section 227), financial-market interest rates (221), GDP by production and expenditure
+(28, 297), loans by region (114), loan portfolio and term deposit rates and volumes (116, 117), payment cards
+(235, 237) and the other declared tables are published only as XLS/XLSX workbooks. Every non-empty cell is already preserved in raw_xlsx_cell;
 this module reads those cells for the tables declared in TABLES and turns them into dim_series/observation
 records with frequency, measure, unit, edge-zero status and cell-level lineage.
 
@@ -32,6 +33,7 @@ HY_MONTHS = {
     "հուլիս": 7, "օգոստոս": 8, "սեպտեմբեր": 9, "հոկտեմբեր": 10, "նոյեմբեր": 11, "դեկտեմբեր": 12,
 }
 UNIT_MARKER = re.compile(r"^\(?\s*%\s*\)?$")
+ROMAN_QUARTERS = {"I": 1, "II": 2, "III": 3, "IV": 4}
 
 
 def month_number(word: str) -> int | None:
@@ -56,6 +58,11 @@ class Layout:
     label_col: int = 1               # columns layout: column with row labels
     code_col: int = 0                # columns layout: optional column with classification codes
     first_col: int = 2               # first value column
+    last: int = 0                    # last row of the table when a sheet stacks several tables (0: sheet end)
+    label_cols: tuple = ()           # columns/grouped layouts: several label columns, joined outer to inner;
+                                     # an empty outer cell (merged cell) inherits the label above
+    title_cell: tuple | None = None  # (row, col) of a block title appended to the sheet title
+    title_rows: tuple = (1, 2)       # rows holding the sheet title; () when every block has its own title
 
 
 @dataclass(frozen=True)
@@ -67,7 +74,8 @@ class Table:
     sheet: int
     layout: str                      # "rows": periods down a column; "columns": periods across a row;
                                      # "blocks": one stacked block per period (monthly volume-and-rate tables);
-                                     # "grouped": a group of component columns per period (GDP income approach)
+                                     # "grouped": a group of component columns per period (GDP income approach);
+                                     # "sheets": one sheet per period, items by columns (card transactions)
     frequency: str
     measure: str
     unit: str | None                 # None: per-column currency units (exchange rates)
@@ -83,6 +91,24 @@ class Table:
     skip_rows: str | None = None     # columns layout: label rows that are neither groups nor series (unit notes)
     unit_basis: str = "label"        # how the unit was established when the declaration overrides the sheet
     unit_note: str | None = None     # evidence for a unit that differs from the sheet's own label
+    components: tuple = ()           # grouped layout: one Component per column of a period group
+    group_rows: int = 0              # the outer label column names groups of this many value rows, in the order
+                                     # of the leading codes of the names (see row_labels)
+    code_parents: bool = False       # prefix row labels with the label of the parent code ("2.1" under "2")
+    row_units: tuple = ()            # sheets layout: (regex of the top-level row label, unit) pairs
+    block: int = 0                   # order of the table on its sheet when a sheet stacks several tables; it is
+                                     # then dim_series.table_index instead of the sheet number
+
+
+@dataclass(frozen=True)
+class Component:
+    """One column of every period group in a grouped table, declared instead of read from the header."""
+    header: str                      # regex the normalized English header must match, guarding the declaration
+    label_en: str
+    label_hy: str
+    measure: str
+    unit: str
+    scale: float = 1.0               # observation.scale_factor: value * scale is expressed in the unit
 
 
 def _rows(key, en_file, hy_file, header, first, hy_header=None, hy_first=None, **kwargs):
@@ -176,6 +202,60 @@ def _transfers():
     ]
 
 
+def _rates_and_volumes(section, key, en_file, hy_file):
+    """Bank loan portfolio (116) and term deposits (117): AMD and FX blocks of rate and volume column pairs."""
+    components = (
+        Component(r"^%$", "Interest rate", "Տոկոսադրույք", "value", "percent", 100.0),
+        Component(r"^amd thousand$", "Volume", "Ծավալ", "value", "thousand_amd"),
+    )
+    note = ("Volumes in thousand AMD (AMD equivalent for FX) as stated in the column headers; interest rates are "
+            "Excel fractions formatted as percentages (0.0955 is shown as 9.55%), so observation.scale_factor = 100 "
+            "expresses them in percent")
+    return [Table(key=f"{key}/{currency}", section=section, en_file=en_file, hy_file=hy_file, sheet=1,
+                  layout="grouped", frequency="monthly", measure="value", unit=None, components=components,
+                  unit_note=note, en=layout, hy=layout, block=block)
+            for block, currency, layout in (
+                (1, "amd", Layout(first=7, last=12, period_row=5, header_rows=(6,), label_cols=(2, 3), first_col=4,
+                                  title_cell=(4, 2))),
+                (2, "fx", Layout(first=18, last=23, period_row=16, header_rows=(17,), label_cols=(2, 3), first_col=4,
+                                 title_cell=(15, 2))),
+            )]
+
+
+def _loans_by_region():
+    """Loans, leasing, factoring, letters of credit and repo by region of use (114): by maturity and by currency."""
+    en_file, hy_file = "Loans_by_regions_timeseries_eng.xlsx", "Loans_by_regions_timeseries_arm.xlsx"
+    return [Table(key=f"loans_by_region/{breakdown}", section=114, en_file=en_file, hy_file=hy_file, sheet=1,
+                  layout="columns", frequency="monthly", measure="value", unit="thousand_amd", group_rows=2,
+                  unit_cell=(3, 2), unit_text=r"^amd thousand$", block=block,
+                  en=Layout(first=first, last=last, period_row=first - 1, label_cols=(2, 3), first_col=4),
+                  hy=Layout(first=first, last=last, period_row=first - 1, label_cols=(2, 3), first_col=4))
+            for block, breakdown, first, last in ((1, "maturity", 5, 26), (2, "currency", 30, 51))]
+
+
+def _payment_cards():
+    """Payment cards in circulation (237) and card transactions (235), quarterly."""
+    cards = Layout(first=7, last=31, period_row=4, header_rows=(5, 6), label_col=2, code_col=1, first_col=3)
+    tables = [
+        # Rows 32-36 repeat the brand totals under "Total"; the total of all cards is their sum.
+        Table(key="payment_cards", section=237, en_file="Number_of_payment_cards_eng.xls",
+              hy_file="Number_of_payment_cards_arm.xls", sheet=1, layout="grouped", frequency="quarterly",
+              measure="value", unit="piece", code_parents=True, en=cards, hy=cards),
+    ]
+    for order, (block, title_row, first) in enumerate((("ra_cards_in_ra", 2, 6), ("ra_cards_abroad", 18, 22),
+                                                        ("foreign_cards_in_ra", 34, 38)), 1):
+        layouts = {lang: Layout(first=first, last=first + 9, header_rows=(first - 2, first - 1), label_col=2,
+                                code_col=1, first_col=3, title_rows=(), title_cell=(title_row, col))
+                   for lang, col in (("en", 1), ("hy", 2))}
+        tables.append(Table(
+            key=f"card_transactions/{block}", section=235, en_file="Payment_card_transactions_eng.xls",
+            hy_file="Payment_card_transactions_arm.xls", sheet=1, layout="sheets", frequency="quarterly",
+            measure="value", unit=None, strip_footnotes=True, code_parents=True, unit_cell=(3, 5),
+            unit_text=r"^\(mm amd\)$", row_units=((r"^volume$", "million_amd"), (r"^number$", "piece")),
+            en=layouts["en"], hy=layouts["hy"], block=order))
+    return tables
+
+
 TABLES = [
     *[Table(key=f"exchange_rates/{frequency}/{measure}", section=227, en_file="8_Exchange_rates_eng.xls",
             hy_file="8_Exchange_rates_arm.xls", sheet=sheet, layout="rows", frequency=frequency, measure=measure,
@@ -246,6 +326,10 @@ TABLES = [
           (1, "current_prices", "value", "million_amd", r"at current prices, million armenian dram"),
           (2, "structure", "share_of_total", "percent", r"percent as of gross value added"),
       )],
+    *_loans_by_region(),
+    *_rates_and_volumes(116, "bank_loan_portfolio", "Asset_eng.xlsx", "Asset_arm.xlsx"),
+    *_rates_and_volumes(117, "term_deposits", "Liab_eng.xlsx", "Liab_arm.xlsx"),
+    *_payment_cards(),
 ]
 
 
@@ -256,6 +340,7 @@ class Series:
     code: str | None = None
     unit: str | None = None
     measure: str | None = None       # overrides Table.measure (block tables mix volumes and rate statistics)
+    scale: float = 1.0               # observation.scale_factor of every value
     values: dict = field(default_factory=dict)  # period end date -> (value, raw period, cell reference)
 
     @property
@@ -339,6 +424,8 @@ class PeriodParser:
             return period_end(int(match.group(1)), int(match.group(2)) * 3, "quarterly")
         if match := re.fullmatch(r"((?:19|20)\d{2})\s*-?\s*Q([1-4])", text, re.IGNORECASE):
             return period_end(int(match.group(1)), int(match.group(2)) * 3, "quarterly")
+        if self.frequency == "quarterly" and (match := re.fullmatch(r"(I|II|III|IV)\s*-\s*((?:19|20)\d{2})", text)):
+            return period_end(int(match.group(2)), ROMAN_QUARTERS[match.group(1)] * 3, "quarterly")
         if match := re.fullmatch(r"\d{1,2}[/.](\d{1,2})[/.]((?:19|20)\d{2})", text):
             month, parsed_year = int(match.group(1)), int(match.group(2))
             if 1 <= month <= 12:
@@ -366,7 +453,7 @@ def clean_label(text: str | None, table: Table) -> str | None:
     if not text or UNIT_MARKER.match(text):
         return None
     if table.strip_footnotes:
-        text = FOOTNOTE.sub("", text).strip()
+        text = re.sub(r"\s*\*+$", "", FOOTNOTE.sub("", text)).strip()
     return text or None
 
 
@@ -435,20 +522,74 @@ def column_periods(grid: Grid, layout: Layout, table: Table) -> dict:
     return periods
 
 
+def last_row(grid: Grid, layout: Layout) -> int:
+    return min(layout.last, grid.max_row) if layout.last else grid.max_row
+
+
 def value_columns(grid: Grid, layout: Layout) -> list[int]:
     return [col for col in range(layout.first_col, grid.max_col + 1)
-            if any(grid.number(row, col) is not None for row in range(layout.first, grid.max_row + 1))]
+            if any(grid.number(row, col) is not None for row in range(layout.first, last_row(grid, layout) + 1))]
+
+
+def has_row_values(grid: Grid, layout: Layout, row: int) -> bool:
+    return any(grid.number(row, col) is not None for col in range(layout.first_col, grid.max_col + 1))
+
+
+def leading_code(text: str) -> int:
+    match = re.match(r"\s*(\d+)", text)
+    if match is None:
+        raise ValueError(f"Group label {text!r} has no leading code")
+    return int(match.group(1))
+
+
+def row_labels(grid: Grid, layout: Layout, table: Table) -> dict[int, str]:
+    """Label of every labelled row of the table, from one label column or several joined by ' / '.
+
+    With several label columns an empty outer cell inherits the label above (merged cells). With
+    table.group_rows, the outer column names consecutive groups of that many value rows and the groups are
+    named by the distinct outer labels sorted by their leading codes ("01. Yerevan", "02. Aragatsotn", ...),
+    without the codes: the English loans-by-region sheet writes the region names one per row instead of one
+    per group, so their position cannot be trusted while their codes and order can.
+    """
+    columns = layout.label_cols or (layout.label_col,)
+    parts, above = {}, [None] * len(columns)
+    for row in range(layout.first, last_row(grid, layout) + 1):
+        texts = [clean_label(grid.text(row, col), table) for col in columns]
+        if len(columns) > 1 and texts[-1]:
+            texts = [text or (above[index] if index < len(columns) - 1 else None) for index, text in enumerate(texts)]
+        if any(texts):
+            parts[row] = texts
+            above = texts
+    if table.group_rows:
+        value_rows = [row for row in parts if has_row_values(grid, layout, row)]
+        names = sorted({parts[row][0] for row in value_rows if parts[row][0]}, key=leading_code)
+        if len(names) * table.group_rows != len(value_rows):
+            raise ValueError(f"{len(value_rows)} value rows do not form {len(names)} groups of {table.group_rows}")
+        for index, row in enumerate(value_rows):
+            parts[row][0] = re.sub(r"^\s*\d+\s*[.․]?\s*", "", names[index // table.group_rows])
+    labels = {row: " / ".join(text for text in texts if text) for row, texts in parts.items()}
+    if table.code_parents and layout.code_col:
+        # Item codes give the hierarchy: "1.2 VISA" under "1 Volume" is labelled "Volume / VISA". A code used
+        # twice (the source numbers "of which ARCA-MIR" and "Magnetic stripe cards" both 1.1) keeps the first.
+        by_code = {}
+        for row in sorted(labels):
+            code = clean_text(grid.text(row, layout.code_col))
+            if code and "." in code and (parent := by_code.get(code.rsplit(".", 1)[0])):
+                labels[row] = f"{parent} / {labels[row]}"
+            if code:
+                by_code.setdefault(code, labels[row])
+    return labels
 
 
 def structural_rows(grid: Grid, layout: Layout, table: Table) -> list[tuple[int, str, bool]]:
     """Label rows up to the last row with values: (row, label, has_values)."""
     rows = []
-    for row in range(layout.first, grid.max_row + 1):
-        label = clean_label(grid.text(row, layout.label_col), table)
+    labels = row_labels(grid, layout, table)
+    for row in range(layout.first, last_row(grid, layout) + 1):
+        label = labels.get(row)
         if not label or (table.skip_rows and re.search(table.skip_rows, series_meta.normalize(label))):
             continue
-        has_values = any(grid.number(row, col) is not None for col in range(layout.first_col, grid.max_col + 1))
-        rows.append((row, label, has_values))
+        rows.append((row, label, has_row_values(grid, layout, row)))
     while rows and not rows[-1][2]:
         rows.pop()
     return rows
@@ -660,14 +801,27 @@ def grouped_table(grid: Grid, layout: Layout, table: Table, english: bool) -> li
             return None
         return label
 
-    names = components(starts[0][0])
-    if english:
-        for start, _, _ in starts[1:]:
-            if components(start) != names:
-                raise ValueError(f"Column group at {cell_ref(layout.period_row, start)} has different component headers")
+    if table.components:
+        if width != len(table.components):
+            raise ValueError(f"Period groups are {width} columns wide, {len(table.components)} components declared")
+        if english:
+            for start, _, _ in starts:
+                for offset, component in enumerate(table.components):
+                    found = series_meta.normalize(grid.text(layout.header_rows[-1], start + offset))
+                    if not re.search(component.header, found):
+                        raise ValueError(f"Header {found!r} in {cell_ref(layout.header_rows[-1], start + offset)} "
+                                         f"does not match component {component.label_en}")
+        names = [[component.label_en if english else component.label_hy] for component in table.components]
+    else:
+        names = components(starts[0][0])
+        if english:
+            for start, _, _ in starts[1:]:
+                if components(start) != names:
+                    raise ValueError(f"Column group at {cell_ref(layout.period_row, start)} has different component headers")
     series = {}
-    for row in range(layout.first, grid.max_row + 1):
-        label = clean_label(grid.text(row, layout.label_col), table)
+    labels = row_labels(grid, layout, table)
+    for row in range(layout.first, last_row(grid, layout) + 1):
+        label = labels.get(row)
         if not label:
             continue
         code = clean_text(grid.text(row, layout.code_col)) if layout.code_col else None
@@ -679,12 +833,71 @@ def grouped_table(grid: Grid, layout: Layout, table: Table, english: bool) -> li
                 item = series.get((row, offset))
                 if item is None:
                     item = Series(position=0, path=[label, *names[offset]], code=code)
+                    if table.components:
+                        component = table.components[offset]
+                        item.measure, item.unit, item.scale = component.measure, component.unit, component.scale
                     series[(row, offset)] = item
                 item.values[period_date] = (value, raw_period, cell_ref(row, start + offset))
     ordered = [series[key] for key in sorted(series)]
     for position, item in enumerate(ordered, 1):
         item.position = position
     return ordered
+
+
+def column_paths(grid: Grid, layout: Layout, table: Table, columns: list[int]) -> dict[int, list[str]]:
+    """Header path of every column; an empty header cell continues the group to its left (merged cells)."""
+    paths, previous = {}, {}
+    for col in columns:
+        path = []
+        for level, row in enumerate(layout.header_rows):
+            label = clean_label(grid.text(row, col), table)
+            parent_starts = any(clean_label(grid.text(upper, col), table) for upper in layout.header_rows[:level])
+            if label is None and not parent_starts and col > columns[0]:
+                label = previous.get(row)
+            previous[row] = label
+            if label and (not path or path[-1] != label):
+                path.append(label)
+        paths[col] = path
+    return paths
+
+
+def sheets_table(connection, file: dict, table: Table, layout: Layout) -> list[Series]:
+    """One sheet per period, named like 'III - 2026'; on every sheet rows are items and columns a header path.
+
+    Series are keyed by their row and column labels, not by position, so a row or column added in later
+    sheets becomes a series of its own. The unit of a series follows its top-level row label (table.row_units).
+    """
+    sheets = connection.execute("SELECT sheet_index, sheet_name FROM meta_sheet WHERE file_id = ? ORDER BY sheet_index",
+                                [file["file_id"]]).fetchall()
+    series = {}
+    for sheet_index, sheet_title in sheets:
+        period_date = PeriodParser(table.frequency)(sheet_title, None)
+        if period_date is None:
+            raise ValueError(f"Sheet name {sheet_title!r} of {file['original_filename']} is not a period")
+        grid = load_grid(connection, file["file_id"], sheet_index)
+        columns = value_columns(grid, layout)
+        headers = column_paths(grid, layout, table, list(range(layout.first_col, max(columns, default=0) + 1)))
+        for row, label in row_labels(grid, layout, table).items():
+            for col in columns:
+                value = grid.number(row, col)
+                if value is None:
+                    continue
+                if not headers.get(col):
+                    raise ValueError(f"Sheet {sheet_title!r}: value in {cell_ref(row, col)} has no column header")
+                key = (series_meta.normalize(label), tuple(series_meta.normalize(text) for text in headers[col]))
+                item = series.get(key)
+                if item is None:
+                    item = Series(position=len(series) + 1, path=[label, *headers[col]])
+                    if table.row_units:
+                        top = series_meta.normalize(label.split(" / ", 1)[0])
+                        item.unit = next((unit for pattern, unit in table.row_units if re.search(pattern, top)), None)
+                        if item.unit is None and file["lang"] == "en":
+                            raise ValueError(f"Row {label!r} matches no declared unit")
+                    series[key] = item
+                if period_date in item.values:
+                    raise ValueError(f"Two sheets of {file['original_filename']} give {period_date} for {item.label}")
+                item.values[period_date] = (value, sheet_title, f"{sheet_title}!{cell_ref(row, col)}")
+    return list(series.values())
 
 
 # ------------------------------------------------------------------------------------------- matching
@@ -709,9 +922,16 @@ def match_armenian(english: list[Series], armenian: list[Series]) -> dict[int, S
         return matches / len(common) if matches / len(common) >= 0.95 or (len(common) >= 5 and matches == len(common) - 1) \
             else matches / len(common) * 0.5
 
+    def same_position(item: Series, candidate: Series) -> bool:
+        # At the same position a long series may differ in a few revised periods (the Armenian card workbook
+        # moved amounts between two columns in two quarters); the differences are then reported by QC.
+        common = item.values.keys() & candidate.values.keys()
+        matches = sum(equal(item.values[key][0], candidate.values[key][0]) for key in common)
+        return score(item, candidate) >= 0.5 or (len(common) >= 20 and matches >= 0.9 * len(common))
+
     for index, item in enumerate(english):
         # Both lists follow the source order, so the series at the same index is checked first.
-        if index < len(armenian) and index not in used and score(item, armenian[index]) >= 0.5:
+        if index < len(armenian) and index not in used and same_position(item, armenian[index]):
             pairs[index] = armenian[index]
             used.add(index)
             continue
@@ -731,8 +951,11 @@ def match_armenian(english: list[Series], armenian: list[Series]) -> dict[int, S
 # --------------------------------------------------------------------------------------------- build
 
 
-def title(grid: Grid) -> str | None:
-    parts = [grid.text(row, col) for row in (1, 2) for col in range(1, 4)]
+def title(grid: Grid, layout: Layout | None = None) -> str | None:
+    rows = layout.title_rows if layout is not None else (1, 2)
+    parts = [grid.text(row, col) for row in rows for col in range(1, 4)]
+    if layout is not None and layout.title_cell:
+        parts.append(grid.text(*layout.title_cell))
     return " — ".join(part for part in parts if part and not UNIT_MARKER.match(part)) or None
 
 
@@ -758,7 +981,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
     if hy_sheet is None:
         hy_file = None
     en_grid = load_grid(connection, en_file["file_id"], table.sheet)
-    en_title = title(en_grid)
+    en_title = title(en_grid, table.en)
     unit_source = en_grid.text(*table.unit_cell) if table.unit_cell else en_title
     if table.unit_text and not re.search(table.unit_text, series_meta.normalize(unit_source).replace("-", " ")):
         raise ValueError(f"Unit text {unit_source!r} does not confirm the declared unit ({table.unit_text})")
@@ -768,6 +991,8 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
     hy_error = None
     if table.layout == "grouped":
         en_series = grouped_table(en_grid, table.en, table, True)
+    elif table.layout == "sheets":
+        en_series = sheets_table(connection, en_file, table, table.en)
     elif table.layout == "blocks":
         en_series, roles = blocks_table(en_grid, table.en, table, True, None)
     elif table.layout == "rows":
@@ -781,6 +1006,8 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
             pass
         elif table.layout == "grouped":
             hy_series = grouped_table(hy_grid, table.hy, table, False)
+        elif table.layout == "sheets":
+            hy_series = sheets_table(connection, hy_file, table, table.hy)
         elif table.layout == "blocks":
             hy_series, _ = blocks_table(hy_grid, table.hy, table, False, roles)
         elif table.layout == "rows":
@@ -801,7 +1028,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         raise ValueError(f"{unparsed} value rows or columns have an unrecognised period")
     pairs = match_armenian(en_series, hy_series)
     dataset_id = f"cba_{table.section}"
-    hy_title = title(hy_grid) if hy_grid is not None else None
+    hy_title = title(hy_grid, table.hy) if hy_grid is not None else None
     parser.register_text("table_title", f"workbook/{table.key}", hy_title, en_title)
     occurrences = {}
     new_series, new_observations, new_sources = [], [], []
@@ -823,6 +1050,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         position = (f"column {cell_ref(1, item.position)[:-1]}" if table.layout == "rows"
                     else f"series {item.position} of the period blocks" if table.layout == "blocks"
                     else f"series {item.position} of the period column groups" if table.layout == "grouped"
+                    else f"series {item.position} of the period sheets" if table.layout == "sheets"
                     else f"row {item.position}")
         new_series.append({
             "series_id": series_id, "dataset_id": dataset_id, "source_kind": "workbook", "table_key": table.key,
@@ -830,7 +1058,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
             "source_file_id": en_file["file_id"], "frequency": table.frequency, "measure_code": measure,
             "unit_code": unit, "unit_basis": table.unit_basis,
             "unit_note": table.unit_note or f"Stated in workbook {en_file['original_filename']}, sheet '{en_sheet}'",
-            "table_index": table.sheet, "row_index": item.position,
+            "table_index": table.block or table.sheet, "row_index": item.position,
             "label_hy": label_hy, "label_en": label_en, "label_ru": parser.translated(label_hy, "ru"),
             "label_text_id": text_id, "table_label_hy": hy_title, "table_label_en": en_title,
             "source_metadata": json.dumps({"table": table.key, "file": en_file["original_filename"],
@@ -843,10 +1071,11 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
             period_label = period_date.isoformat()
             observation_id = stable_id("observation", series_id, period_label)
             records.append({"observation_id": observation_id, "series_id": series_id,
-                            **period(period_label, table.frequency), "value": value})
+                            **period(period_label, table.frequency), "value": value, "scale_factor": item.scale})
             new_sources.append({
                 "observation_id": observation_id, "file_id": en_file["file_id"], "lang": "en",
-                "format": en_file["format"], "source_section": f"{en_sheet}!{ref}", "source_label": item.label,
+                "format": en_file["format"], "source_section": ref if "!" in ref else f"{en_sheet}!{ref}",
+                "source_label": item.label,
                 "source_period": raw_period, "source_value": value, "source_value_text": f"{value!r}",
                 "value_difference": 0.0,
             })
@@ -854,7 +1083,7 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
                 hy_value, hy_period, hy_ref = armenian.values[period_date]
                 new_sources.append({
                     "observation_id": observation_id, "file_id": hy_file["file_id"], "lang": "hy",
-                    "format": hy_file["format"], "source_section": f"{hy_sheet}!{hy_ref}",
+                    "format": hy_file["format"], "source_section": hy_ref if "!" in hy_ref else f"{hy_sheet}!{hy_ref}",
                     "source_label": label_hy, "source_period": hy_period, "source_value": hy_value,
                     "source_value_text": f"{hy_value!r}", "value_difference": hy_value - value,
                 })

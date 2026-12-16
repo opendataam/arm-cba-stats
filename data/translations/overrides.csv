@@ -3688,3 +3688,434 @@ POS տերմինալով ընդամենը գործառնություններ / �
 ՎՃԱՐԱՀԱՇՎԱՐԿԱՅԻՆ ՀԱՄԱԿԱՐԳ,Payment and settlement system,Платежная система
 ՖԻՆԱՆՍԱԿԱՆ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐԻ ՀԻՄՆԱԿԱՆ ՑՈՒՑԱՆԻՇՆԵՐ,Main indicators of financial organizations,Основные показатели финансовых организаций
 ՖԻՆԱՆՍԱԿԱՆ ՇՈՒԿԱՅՈՒՄ ՀՀ ԿԲ ԳՈՐԾԱՌՆՈՒԹՅՈՒՆՆԵՐԻ ԾԱՎԱԼԸ,Volume of CBA operations in the financial market,Объем операций ЦБА на финансовом рынке
+Երևան / Մինչև 5 տարի,Yerevan / Up to 5 years,Ереван / До 5 лет
+Երևան / 5 տարուց ավել,Yerevan / More than 5 years,Ереван / Более 5 лет
+Արագածոտն / Մինչև 5 տարի,Aragatsotn / Up to 5 years,Арагацотн / До 5 лет
+Արագածոտն / 5 տարուց ավել,Aragatsotn / More than 5 years,Арагацотн / Более 5 лет
+Արարատ / Մինչև 5 տարի,Ararat / Up to 5 years,Арарат / До 5 лет
+Արարատ / 5 տարուց ավել,Ararat / More than 5 years,Арарат / Более 5 лет
+Արմավիր / Մինչև 5 տարի,Armavir / Up to 5 years,Армавир / До 5 лет
+Արմավիր / 5 տարուց ավել,Armavir / More than 5 years,Армавир / Более 5 лет
+Գեղարքունիք / Մինչև 5 տարի,Gegharkunik / Up to 5 years,Гегаркуник / До 5 лет
+Գեղարքունիք / 5 տարուց ավել,Gegharkunik / More than 5 years,Гегаркуник / Более 5 лет
+Լոռի / Մինչև 5 տարի,Lori / Up to 5 years,Лори / До 5 лет
+Լոռի / 5 տարուց ավել,Lori / More than 5 years,Лори / Более 5 лет
+Կոտայք / Մինչև 5 տարի,Kotayk / Up to 5 years,Котайк / До 5 лет
+Կոտայք / 5 տարուց ավել,Kotayk / More than 5 years,Котайк / Более 5 лет
+Շիրակ / Մինչև 5 տարի,Shirak / Up to 5 years,Ширак / До 5 лет
+Շիրակ / 5 տարուց ավել,Shirak / More than 5 years,Ширак / Более 5 лет
+Սյունիք / Մինչև 5 տարի,Syunik / Up to 5 years,Сюник / До 5 лет
+Սյունիք / 5 տարուց ավել,Syunik / More than 5 years,Сюник / Более 5 лет
+Վայոց Ձոր / Մինչև 5 տարի,Vayots Dzor / Up to 5 years,Вайоц Дзор / До 5 лет
+Վայոց Ձոր / 5 տարուց ավել,Vayots Dzor / More than 5 years,Вайоц Дзор / Более 5 лет
+Տավուշ / Մինչև 5 տարի,Tavush / Up to 5 years,Тавуш / До 5 лет
+Տավուշ / 5 տարուց ավել,Tavush / More than 5 years,Тавуш / Более 5 лет
+Երևան / AMD,Yerevan / AMD,Ереван / В драмах
+Երևան / FX,Yerevan / FX,Ереван / В иностранной валюте
+Արագածոտն / AMD,Aragatsotn / AMD,Арагацотн / В драмах
+Արագածոտն / FX,Aragatsotn / FX,Арагацотн / В иностранной валюте
+Արարատ / AMD,Ararat / AMD,Арарат / В драмах
+Արարատ / FX,Ararat / FX,Арарат / В иностранной валюте
+Արմավիր / AMD,Armavir / AMD,Армавир / В драмах
+Արմավիր / FX,Armavir / FX,Армавир / В иностранной валюте
+Գեղարքունիք / AMD,Gegharkunik / AMD,Гегаркуник / В драмах
+Գեղարքունիք / FX,Gegharkunik / FX,Гегаркуник / В иностранной валюте
+Լոռի / AMD,Lori / AMD,Лори / В драмах
+Լոռի / FX,Lori / FX,Лори / В иностранной валюте
+Կոտայք / AMD,Kotayk / AMD,Котайк / В драмах
+Կոտայք / FX,Kotayk / FX,Котайк / В иностранной валюте
+Շիրակ / AMD,Shirak / AMD,Ширак / В драмах
+Շիրակ / FX,Shirak / FX,Ширак / В иностранной валюте
+Սյունիք / AMD,Syunik / AMD,Сюник / В драмах
+Սյունիք / FX,Syunik / FX,Сюник / В иностранной валюте
+Վայոց Ձոր / AMD,Vayots Dzor / AMD,Вайоц Дзор / В драмах
+Վայոց Ձոր / FX,Vayots Dzor / FX,Вайоц Дзор / В иностранной валюте
+Տավուշ / AMD,Tavush / AMD,Тавуш / В драмах
+Տավուշ / FX,Tavush / FX,Тавуш / В иностранной валюте
+Կարճաժամկետ / Իրավաբանական անձ / Տոկոսադրույք,Short-term / Legal entities / Interest rate,Краткосрочные / Юридические лица / Процентная ставка
+Կարճաժամկետ / Իրավաբանական անձ / Ծավալ,Short-term / Legal entities / Volume,Краткосрочные / Юридические лица / Объём
+Կարճաժամկետ / Ֆիզիկական անձ / Տոկոսադրույք,Short-term / Individuals / Interest rate,Краткосрочные / Физические лица / Процентная ставка
+Կարճաժամկետ / Ֆիզիկական անձ / Ծավալ,Short-term / Individuals / Volume,Краткосрочные / Физические лица / Объём
+Միջնաժամկետ / Իրավաբանական անձ / Տոկոսադրույք,Medium-term / Legal entities / Interest rate,Среднесрочные / Юридические лица / Процентная ставка
+Միջնաժամկետ / Իրավաբանական անձ / Ծավալ,Medium-term / Legal entities / Volume,Среднесрочные / Юридические лица / Объём
+Միջնաժամկետ / Ֆիզիկական անձ / Տոկոսադրույք,Medium-term / Individuals / Interest rate,Среднесрочные / Физические лица / Процентная ставка
+Միջնաժամկետ / Ֆիզիկական անձ / Ծավալ,Medium-term / Individuals / Volume,Среднесрочные / Физические лица / Объём
+Երկարաժամկետ / Իրավաբանական անձ / Տոկոսադրույք,Long-term / Legal entities / Interest rate,Долгосрочные / Юридические лица / Процентная ставка
+Երկարաժամկետ / Իրավաբանական անձ / Ծավալ,Long-term / Legal entities / Volume,Долгосрочные / Юридические лица / Объём
+Երկարաժամկետ / Ֆիզիկական անձ / Տոկոսադրույք,Long-term / Individuals / Interest rate,Долгосрочные / Физические лица / Процентная ставка
+Երկարաժամկետ / Ֆիզիկական անձ / Ծավալ,Long-term / Individuals / Volume,Долгосрочные / Физические лица / Объём
+ԱՐՔԱ / Հաշվարկային / ֆիզիկական անձ,ARCA / Settlement / Natural person,АРКА / Расчётные / Физические лица
+ԱՐՔԱ / Հաշվարկային / Իրավաբանական անձ,ARCA / Settlement / Legal entity,АРКА / Расчётные / Юридические лица
+ԱՐՔԱ / Դեբետային / ֆիզիկական անձ,ARCA / Debit / Natural person,АРКА / Дебетовые / Физические лица
+ԱՐՔԱ / Դեբետային / Իրավաբանական անձ,ARCA / Debit / Legal entity,АРКА / Дебетовые / Юридические лица
+ԱՐՔԱ / Վարկային / ֆիզիկական անձ,ARCA / Credit / Natural person,АРКА / Кредитные / Физические лица
+ԱՐՔԱ / Վարկային / Իրավաբանական անձ,ARCA / Credit / Legal entity,АРКА / Кредитные / Юридические лица
+ԱՐՔԱ / Ընդամենը,ARCA / Total,АРКА / Всего
+ԱՐՔԱ / այդ թվում՝ ԱՐՔԱ-ՄԻՐ / Հաշվարկային / ֆիզիկական անձ,ARCA / of which ARCA-MIR / Settlement / Natural person,АРКА / В том числе АРКА-МИР / Расчётные / Физические лица
+ԱՐՔԱ / այդ թվում՝ ԱՐՔԱ-ՄԻՐ / Հաշվարկային / Իրավաբանական անձ,ARCA / of which ARCA-MIR / Settlement / Legal entity,АРКА / В том числе АРКА-МИР / Расчётные / Юридические лица
+ԱՐՔԱ / այդ թվում՝ ԱՐՔԱ-ՄԻՐ / Դեբետային / ֆիզիկական անձ,ARCA / of which ARCA-MIR / Debit / Natural person,АРКА / В том числе АРКА-МИР / Дебетовые / Физические лица
+ԱՐՔԱ / այդ թվում՝ ԱՐՔԱ-ՄԻՐ / Դեբետային / Իրավաբանական անձ,ARCA / of which ARCA-MIR / Debit / Legal entity,АРКА / В том числе АРКА-МИР / Дебетовые / Юридические лица
+ԱՐՔԱ / այդ թվում՝ ԱՐՔԱ-ՄԻՐ / Վարկային / ֆիզիկական անձ,ARCA / of which ARCA-MIR / Credit / Natural person,АРКА / В том числе АРКА-МИР / Кредитные / Физические лица
+ԱՐՔԱ / այդ թվում՝ ԱՐՔԱ-ՄԻՐ / Վարկային / Իրավաբանական անձ,ARCA / of which ARCA-MIR / Credit / Legal entity,АРКА / В том числе АРКА-МИР / Кредитные / Юридические лица
+ԱՐՔԱ / այդ թվում՝ ԱՐՔԱ-ՄԻՐ / Ընդամենը,ARCA / of which ARCA-MIR / Total,АРКА / В том числе АРКА-МИР / Всего
+ԱՐՔԱ / Մագնիսական ժապավենով քարտեր / Հաշվարկային / ֆիզիկական անձ,ARCA / Magnetic stripe cards / Settlement / Natural person,АРКА / Карты с магнитной полосой / Расчётные / Физические лица
+ԱՐՔԱ / Մագնիսական ժապավենով քարտեր / Հաշվարկային / Իրավաբանական անձ,ARCA / Magnetic stripe cards / Settlement / Legal entity,АРКА / Карты с магнитной полосой / Расчётные / Юридические лица
+ԱՐՔԱ / Մագնիսական ժապավենով քարտեր / Դեբետային / ֆիզիկական անձ,ARCA / Magnetic stripe cards / Debit / Natural person,АРКА / Карты с магнитной полосой / Дебетовые / Физические лица
+ԱՐՔԱ / Մագնիսական ժապավենով քարտեր / Դեբետային / Իրավաբանական անձ,ARCA / Magnetic stripe cards / Debit / Legal entity,АРКА / Карты с магнитной полосой / Дебетовые / Юридические лица
+ԱՐՔԱ / Մագնիսական ժապավենով քարտեր / Վարկային / ֆիզիկական անձ,ARCA / Magnetic stripe cards / Credit / Natural person,АРКА / Карты с магнитной полосой / Кредитные / Физические лица
+ԱՐՔԱ / Մագնիսական ժապավենով քարտեր / Վարկային / Իրավաբանական անձ,ARCA / Magnetic stripe cards / Credit / Legal entity,АРКА / Карты с магнитной полосой / Кредитные / Юридические лица
+ԱՐՔԱ / Մագնիսական ժապավենով քարտեր / Ընդամենը,ARCA / Magnetic stripe cards / Total,АРКА / Карты с магнитной полосой / Всего
+ԱՐՔԱ / Միկրոպրոցեսորային քարտեր / Հաշվարկային / ֆիզիկական անձ,ARCA / Microprocessor cards / Settlement / Natural person,АРКА / Микропроцессорные карты / Расчётные / Физические лица
+ԱՐՔԱ / Միկրոպրոցեսորային քարտեր / Հաշվարկային / Իրավաբանական անձ,ARCA / Microprocessor cards / Settlement / Legal entity,АРКА / Микропроцессорные карты / Расчётные / Юридические лица
+ԱՐՔԱ / Միկրոպրոցեսորային քարտեր / Դեբետային / ֆիզիկական անձ,ARCA / Microprocessor cards / Debit / Natural person,АРКА / Микропроцессорные карты / Дебетовые / Физические лица
+ԱՐՔԱ / Միկրոպրոցեսորային քարտեր / Դեբետային / Իրավաբանական անձ,ARCA / Microprocessor cards / Debit / Legal entity,АРКА / Микропроцессорные карты / Дебетовые / Юридические лица
+ԱՐՔԱ / Միկրոպրոցեսորային քարտեր / Վարկային / ֆիզիկական անձ,ARCA / Microprocessor cards / Credit / Natural person,АРКА / Микропроцессорные карты / Кредитные / Физические лица
+ԱՐՔԱ / Միկրոպրոցեսորային քարտեր / Վարկային / Իրավաբանական անձ,ARCA / Microprocessor cards / Credit / Legal entity,АРКА / Микропроцессорные карты / Кредитные / Юридические лица
+ԱՐՔԱ / Միկրոպրոցեսորային քարտեր / Ընդամենը,ARCA / Microprocessor cards / Total,АРКА / Микропроцессорные карты / Всего
+ԱՐՔԱ / Միկրոպրոցեսորային (NFC) քարտեր / Հաշվարկային / ֆիզիկական անձ,ARCA / NFC crads / Settlement / Natural person,АРКА / Микропроцессорные карты (NFC) / Расчётные / Физические лица
+ԱՐՔԱ / Միկրոպրոցեսորային (NFC) քարտեր / Հաշվարկային / Իրավաբանական անձ,ARCA / NFC crads / Settlement / Legal entity,АРКА / Микропроцессорные карты (NFC) / Расчётные / Юридические лица
+ԱՐՔԱ / Միկրոպրոցեսորային (NFC) քարտեր / Դեբետային / ֆիզիկական անձ,ARCA / NFC crads / Debit / Natural person,АРКА / Микропроцессорные карты (NFC) / Дебетовые / Физические лица
+ԱՐՔԱ / Միկրոպրոցեսորային (NFC) քարտեր / Դեբետային / Իրավաբանական անձ,ARCA / NFC crads / Debit / Legal entity,АРКА / Микропроцессорные карты (NFC) / Дебетовые / Юридические лица
+ԱՐՔԱ / Միկրոպրոցեսորային (NFC) քարտեր / Վարկային / ֆիզիկական անձ,ARCA / NFC crads / Credit / Natural person,АРКА / Микропроцессорные карты (NFC) / Кредитные / Физические лица
+ԱՐՔԱ / Միկրոպրոցեսորային (NFC) քարտեր / Վարկային / Իրավաբանական անձ,ARCA / NFC crads / Credit / Legal entity,АРКА / Микропроцессорные карты (NFC) / Кредитные / Юридические лица
+ԱՐՔԱ / Միկրոպրոցեսորային (NFC) քարտեր / Ընդամենը,ARCA / NFC crads / Total,АРКА / Микропроцессорные карты (NFC) / Всего
+ԱՐՔԱ / Հիբրիդ քարտեր / Հաշվարկային / ֆիզիկական անձ,ARCA / Hybrid cards / Settlement / Natural person,АРКА / Гибридные карты / Расчётные / Физические лица
+ԱՐՔԱ / Հիբրիդ քարտեր / Հաշվարկային / Իրավաբանական անձ,ARCA / Hybrid cards / Settlement / Legal entity,АРКА / Гибридные карты / Расчётные / Юридические лица
+ԱՐՔԱ / Հիբրիդ քարտեր / Դեբետային / ֆիզիկական անձ,ARCA / Hybrid cards / Debit / Natural person,АРКА / Гибридные карты / Дебетовые / Физические лица
+ԱՐՔԱ / Հիբրիդ քարտեր / Դեբետային / Իրավաբանական անձ,ARCA / Hybrid cards / Debit / Legal entity,АРКА / Гибридные карты / Дебетовые / Юридические лица
+ԱՐՔԱ / Հիբրիդ քարտեր / Վարկային / ֆիզիկական անձ,ARCA / Hybrid cards / Credit / Natural person,АРКА / Гибридные карты / Кредитные / Физические лица
+ԱՐՔԱ / Հիբրիդ քարտեր / Վարկային / Իրավաբանական անձ,ARCA / Hybrid cards / Credit / Legal entity,АРКА / Гибридные карты / Кредитные / Юридические лица
+ԱՐՔԱ / Հիբրիդ քարտեր / Ընդամենը,ARCA / Hybrid cards / Total,АРКА / Гибридные карты / Всего
+ԱՐՔԱ / Վիրտուալ քարտեր / Ընդամենը,ARCA / Virtual cards / Total,АРКА / Виртуальные карты / Всего
+VISA / Հաշվարկային / ֆիզիկական անձ,VISA / Settlement / Natural person,VISA / Расчётные / Физические лица
+VISA / Հաշվարկային / Իրավաբանական անձ,VISA / Settlement / Legal entity,VISA / Расчётные / Юридические лица
+VISA / Դեբետային / ֆիզիկական անձ,VISA / Debit / Natural person,VISA / Дебетовые / Физические лица
+VISA / Դեբետային / Իրավաբանական անձ,VISA / Debit / Legal entity,VISA / Дебетовые / Юридические лица
+VISA / Վարկային / ֆիզիկական անձ,VISA / Credit / Natural person,VISA / Кредитные / Физические лица
+VISA / Վարկային / Իրավաբանական անձ,VISA / Credit / Legal entity,VISA / Кредитные / Юридические лица
+VISA / Ընդամենը,VISA / Total,VISA / Всего
+VISA / Մագնիսական ժապավենով քարտեր / Հաշվարկային / ֆիզիկական անձ,VISA / Magnetic stripe cards / Settlement / Natural person,VISA / Карты с магнитной полосой / Расчётные / Физические лица
+VISA / Մագնիսական ժապավենով քարտեր / Հաշվարկային / Իրավաբանական անձ,VISA / Magnetic stripe cards / Settlement / Legal entity,VISA / Карты с магнитной полосой / Расчётные / Юридические лица
+VISA / Մագնիսական ժապավենով քարտեր / Դեբետային / ֆիզիկական անձ,VISA / Magnetic stripe cards / Debit / Natural person,VISA / Карты с магнитной полосой / Дебетовые / Физические лица
+VISA / Մագնիսական ժապավենով քարտեր / Դեբետային / Իրավաբանական անձ,VISA / Magnetic stripe cards / Debit / Legal entity,VISA / Карты с магнитной полосой / Дебетовые / Юридические лица
+VISA / Մագնիսական ժապավենով քարտեր / Վարկային / ֆիզիկական անձ,VISA / Magnetic stripe cards / Credit / Natural person,VISA / Карты с магнитной полосой / Кредитные / Физические лица
+VISA / Մագնիսական ժապավենով քարտեր / Ընդամենը,VISA / Magnetic stripe cards / Total,VISA / Карты с магнитной полосой / Всего
+VISA / Միկրոպրոցեսորային քարտեր / Հաշվարկային / ֆիզիկական անձ,VISA / Microprocessor cards / Settlement / Natural person,VISA / Микропроцессорные карты / Расчётные / Физические лица
+VISA / Միկրոպրոցեսորային քարտեր / Դեբետային / ֆիզիկական անձ,VISA / Microprocessor cards / Debit / Natural person,VISA / Микропроцессорные карты / Дебетовые / Физические лица
+VISA / Միկրոպրոցեսորային քարտեր / Դեբետային / Իրավաբանական անձ,VISA / Microprocessor cards / Debit / Legal entity,VISA / Микропроцессорные карты / Дебетовые / Юридические лица
+VISA / Միկրոպրոցեսորային քարտեր / Վարկային / ֆիզիկական անձ,VISA / Microprocessor cards / Credit / Natural person,VISA / Микропроцессорные карты / Кредитные / Физические лица
+VISA / Միկրոպրոցեսորային քարտեր / Ընդամենը,VISA / Microprocessor cards / Total,VISA / Микропроцессорные карты / Всего
+VISA / Միկրոպրոցեսորային (NFC) քարտեր / Հաշվարկային / ֆիզիկական անձ,VISA / NFC crads / Settlement / Natural person,VISA / Микропроцессорные карты (NFC) / Расчётные / Физические лица
+VISA / Միկրոպրոցեսորային (NFC) քարտեր / Հաշվարկային / Իրավաբանական անձ,VISA / NFC crads / Settlement / Legal entity,VISA / Микропроцессорные карты (NFC) / Расчётные / Юридические лица
+VISA / Միկրոպրոցեսորային (NFC) քարտեր / Դեբետային / ֆիզիկական անձ,VISA / NFC crads / Debit / Natural person,VISA / Микропроцессорные карты (NFC) / Дебетовые / Физические лица
+VISA / Միկրոպրոցեսորային (NFC) քարտեր / Դեբետային / Իրավաբանական անձ,VISA / NFC crads / Debit / Legal entity,VISA / Микропроцессорные карты (NFC) / Дебетовые / Юридические лица
+VISA / Միկրոպրոցեսորային (NFC) քարտեր / Վարկային / ֆիզիկական անձ,VISA / NFC crads / Credit / Natural person,VISA / Микропроцессорные карты (NFC) / Кредитные / Физические лица
+VISA / Միկրոպրոցեսորային (NFC) քարտեր / Վարկային / Իրավաբանական անձ,VISA / NFC crads / Credit / Legal entity,VISA / Микропроцессорные карты (NFC) / Кредитные / Юридические лица
+VISA / Միկրոպրոցեսորային (NFC) քարտեր / Ընդամենը,VISA / NFC crads / Total,VISA / Микропроцессорные карты (NFC) / Всего
+VISA / Հիբրիդ քարտեր / Հաշվարկային / ֆիզիկական անձ,VISA / Hybrid cards / Settlement / Natural person,VISA / Гибридные карты / Расчётные / Физические лица
+VISA / Հիբրիդ քարտեր / Հաշվարկային / Իրավաբանական անձ,VISA / Hybrid cards / Settlement / Legal entity,VISA / Гибридные карты / Расчётные / Юридические лица
+VISA / Հիբրիդ քարտեր / Դեբետային / ֆիզիկական անձ,VISA / Hybrid cards / Debit / Natural person,VISA / Гибридные карты / Дебетовые / Физические лица
+VISA / Հիբրիդ քարտեր / Դեբետային / Իրավաբանական անձ,VISA / Hybrid cards / Debit / Legal entity,VISA / Гибридные карты / Дебетовые / Юридические лица
+VISA / Հիբրիդ քարտեր / Վարկային / ֆիզիկական անձ,VISA / Hybrid cards / Credit / Natural person,VISA / Гибридные карты / Кредитные / Физические лица
+VISA / Հիբրիդ քարտեր / Վարկային / Իրավաբանական անձ,VISA / Hybrid cards / Credit / Legal entity,VISA / Гибридные карты / Кредитные / Юридические лица
+VISA / Հիբրիդ քարտեր / Ընդամենը,VISA / Hybrid cards / Total,VISA / Гибридные карты / Всего
+VISA / Վիրտուալ քարտեր / Հաշվարկային / ֆիզիկական անձ,VISA / Virtual cards / Settlement / Natural person,VISA / Виртуальные карты / Расчётные / Физические лица
+VISA / Վիրտուալ քարտեր / Հաշվարկային / Իրավաբանական անձ,VISA / Virtual cards / Settlement / Legal entity,VISA / Виртуальные карты / Расчётные / Юридические лица
+VISA / Վիրտուալ քարտեր / Դեբետային / ֆիզիկական անձ,VISA / Virtual cards / Debit / Natural person,VISA / Виртуальные карты / Дебетовые / Физические лица
+VISA / Վիրտուալ քարտեր / Վարկային / ֆիզիկական անձ,VISA / Virtual cards / Credit / Natural person,VISA / Виртуальные карты / Кредитные / Физические лица
+VISA / Վիրտուալ քարտեր / Ընդամենը,VISA / Virtual cards / Total,VISA / Виртуальные карты / Всего
+Master Card / Հաշվարկային / ֆիզիկական անձ,Master Card / Settlement / Natural person,Master Card / Расчётные / Физические лица
+Master Card / Հաշվարկային / Իրավաբանական անձ,Master Card / Settlement / Legal entity,Master Card / Расчётные / Юридические лица
+Master Card / Դեբետային / ֆիզիկական անձ,Master Card / Debit / Natural person,Master Card / Дебетовые / Физические лица
+Master Card / Դեբետային / Իրավաբանական անձ,Master Card / Debit / Legal entity,Master Card / Дебетовые / Юридические лица
+Master Card / Վարկային / ֆիզիկական անձ,Master Card / Credit / Natural person,Master Card / Кредитные / Физические лица
+Master Card / Վարկային / Իրավաբանական անձ,Master Card / Credit / Legal entity,Master Card / Кредитные / Юридические лица
+Master Card / Ընդամենը,Master Card / Total,Master Card / Всего
+Master Card / Մագնիսական ժապավենով քարտեր / Հաշվարկային / ֆիզիկական անձ,Master Card / Magnetic stripe cards / Settlement / Natural person,Master Card / Карты с магнитной полосой / Расчётные / Физические лица
+Master Card / Մագնիսական ժապավենով քարտեր / Հաշվարկային / Իրավաբանական անձ,Master Card / Magnetic stripe cards / Settlement / Legal entity,Master Card / Карты с магнитной полосой / Расчётные / Юридические лица
+Master Card / Մագնիսական ժապավենով քարտեր / Դեբետային / ֆիզիկական անձ,Master Card / Magnetic stripe cards / Debit / Natural person,Master Card / Карты с магнитной полосой / Дебетовые / Физические лица
+Master Card / Մագնիսական ժապավենով քարտեր / Դեբետային / Իրավաբանական անձ,Master Card / Magnetic stripe cards / Debit / Legal entity,Master Card / Карты с магнитной полосой / Дебетовые / Юридические лица
+Master Card / Մագնիսական ժապավենով քարտեր / Վարկային / ֆիզիկական անձ,Master Card / Magnetic stripe cards / Credit / Natural person,Master Card / Карты с магнитной полосой / Кредитные / Физические лица
+Master Card / Մագնիսական ժապավենով քարտեր / Վարկային / Իրավաբանական անձ,Master Card / Magnetic stripe cards / Credit / Legal entity,Master Card / Карты с магнитной полосой / Кредитные / Юридические лица
+Master Card / Մագնիսական ժապավենով քարտեր / Ընդամենը,Master Card / Magnetic stripe cards / Total,Master Card / Карты с магнитной полосой / Всего
+Master Card / Միկրոպրոցեսորային քարտեր / Հաշվարկային / ֆիզիկական անձ,Master Card / Microprocessor cards / Settlement / Natural person,Master Card / Микропроцессорные карты / Расчётные / Физические лица
+Master Card / Միկրոպրոցեսորային քարտեր / Հաշվարկային / Իրավաբանական անձ,Master Card / Microprocessor cards / Settlement / Legal entity,Master Card / Микропроцессорные карты / Расчётные / Юридические лица
+Master Card / Միկրոպրոցեսորային քարտեր / Դեբետային / ֆիզիկական անձ,Master Card / Microprocessor cards / Debit / Natural person,Master Card / Микропроцессорные карты / Дебетовые / Физические лица
+Master Card / Միկրոպրոցեսորային քարտեր / Դեբետային / Իրավաբանական անձ,Master Card / Microprocessor cards / Debit / Legal entity,Master Card / Микропроцессорные карты / Дебетовые / Юридические лица
+Master Card / Միկրոպրոցեսորային քարտեր / Վարկային / ֆիզիկական անձ,Master Card / Microprocessor cards / Credit / Natural person,Master Card / Микропроцессорные карты / Кредитные / Физические лица
+Master Card / Միկրոպրոցեսորային քարտեր / Ընդամենը,Master Card / Microprocessor cards / Total,Master Card / Микропроцессорные карты / Всего
+Master Card / Միկրոպրոցեսորային (NFC) քարտեր / Հաշվարկային / ֆիզիկական անձ,Master Card / NFC crads / Settlement / Natural person,Master Card / Микропроцессорные карты (NFC) / Расчётные / Физические лица
+Master Card / Միկրոպրոցեսորային (NFC) քարտեր / Հաշվարկային / Իրավաբանական անձ,Master Card / NFC crads / Settlement / Legal entity,Master Card / Микропроцессорные карты (NFC) / Расчётные / Юридические лица
+Master Card / Միկրոպրոցեսորային (NFC) քարտեր / Դեբետային / ֆիզիկական անձ,Master Card / NFC crads / Debit / Natural person,Master Card / Микропроцессорные карты (NFC) / Дебетовые / Физические лица
+Master Card / Միկրոպրոցեսորային (NFC) քարտեր / Դեբետային / Իրավաբանական անձ,Master Card / NFC crads / Debit / Legal entity,Master Card / Микропроцессорные карты (NFC) / Дебетовые / Юридические лица
+Master Card / Միկրոպրոցեսորային (NFC) քարտեր / Վարկային / ֆիզիկական անձ,Master Card / NFC crads / Credit / Natural person,Master Card / Микропроцессорные карты (NFC) / Кредитные / Физические лица
+Master Card / Միկրոպրոցեսորային (NFC) քարտեր / Վարկային / Իրավաբանական անձ,Master Card / NFC crads / Credit / Legal entity,Master Card / Микропроцессорные карты (NFC) / Кредитные / Юридические лица
+Master Card / Միկրոպրոցեսորային (NFC) քարտեր / Ընդամենը,Master Card / NFC crads / Total,Master Card / Микропроцессорные карты (NFC) / Всего
+Master Card / Հիբրիդ քարտեր / Հաշվարկային / ֆիզիկական անձ,Master Card / Hybrid cards / Settlement / Natural person,Master Card / Гибридные карты / Расчётные / Физические лица
+Master Card / Հիբրիդ քարտեր / Հաշվարկային / Իրավաբանական անձ,Master Card / Hybrid cards / Settlement / Legal entity,Master Card / Гибридные карты / Расчётные / Юридические лица
+Master Card / Հիբրիդ քարտեր / Դեբետային / ֆիզիկական անձ,Master Card / Hybrid cards / Debit / Natural person,Master Card / Гибридные карты / Дебетовые / Физические лица
+Master Card / Հիբրիդ քարտեր / Դեբետային / Իրավաբանական անձ,Master Card / Hybrid cards / Debit / Legal entity,Master Card / Гибридные карты / Дебетовые / Юридические лица
+Master Card / Հիբրիդ քարտեր / Վարկային / ֆիզիկական անձ,Master Card / Hybrid cards / Credit / Natural person,Master Card / Гибридные карты / Кредитные / Физические лица
+Master Card / Հիբրիդ քարտեր / Վարկային / Իրավաբանական անձ,Master Card / Hybrid cards / Credit / Legal entity,Master Card / Гибридные карты / Кредитные / Юридические лица
+Master Card / Հիբրիդ քարտեր / Ընդամենը,Master Card / Hybrid cards / Total,Master Card / Гибридные карты / Всего
+Master Card / Վիրտուալ քարտեր / Հաշվարկային / ֆիզիկական անձ,Master Card / Virtual cards / Settlement / Natural person,Master Card / Виртуальные карты / Расчётные / Физические лица
+Master Card / Վիրտուալ քարտեր / Հաշվարկային / Իրավաբանական անձ,Master Card / Virtual cards / Settlement / Legal entity,Master Card / Виртуальные карты / Расчётные / Юридические лица
+Master Card / Վիրտուալ քարտեր / Դեբետային / ֆիզիկական անձ,Master Card / Virtual cards / Debit / Natural person,Master Card / Виртуальные карты / Дебетовые / Физические лица
+Master Card / Վիրտուալ քարտեր / Վարկային / ֆիզիկական անձ,Master Card / Virtual cards / Credit / Natural person,Master Card / Виртуальные карты / Кредитные / Физические лица
+Master Card / Վիրտուալ քարտեր / Ընդամենը,Master Card / Virtual cards / Total,Master Card / Виртуальные карты / Всего
+Այլ քարտեր / Հաշվարկային / ֆիզիկական անձ,Other cards / Settlement / Natural person,Прочие карты / Расчётные / Физические лица
+Այլ քարտեր / Հաշվարկային / Իրավաբանական անձ,Other cards / Settlement / Legal entity,Прочие карты / Расчётные / Юридические лица
+Այլ քարտեր / Դեբետային / ֆիզիկական անձ,Other cards / Debit / Natural person,Прочие карты / Дебетовые / Физические лица
+Այլ քարտեր / Դեբետային / Իրավաբանական անձ,Other cards / Debit / Legal entity,Прочие карты / Дебетовые / Юридические лица
+Այլ քարտեր / Վարկային / ֆիզիկական անձ,Other cards / Credit / Natural person,Прочие карты / Кредитные / Физические лица
+Այլ քարտեր / Վարկային / Իրավաբանական անձ,Other cards / Credit / Legal entity,Прочие карты / Кредитные / Юридические лица
+Այլ քարտեր / Ընդամենը,Other cards / Total,Прочие карты / Всего
+Այլ քարտեր / Մագնիսական ժապավենով քարտեր / Հաշվարկային / ֆիզիկական անձ,Other cards / Magnetic stripe cards / Settlement / Natural person,Прочие карты / Карты с магнитной полосой / Расчётные / Физические лица
+Այլ քարտեր / Մագնիսական ժապավենով քարտեր / Հաշվարկային / Իրավաբանական անձ,Other cards / Magnetic stripe cards / Settlement / Legal entity,Прочие карты / Карты с магнитной полосой / Расчётные / Юридические лица
+Այլ քարտեր / Մագնիսական ժապավենով քարտեր / Դեբետային / ֆիզիկական անձ,Other cards / Magnetic stripe cards / Debit / Natural person,Прочие карты / Карты с магнитной полосой / Дебетовые / Физические лица
+Այլ քարտեր / Մագնիսական ժապավենով քարտեր / Դեբետային / Իրավաբանական անձ,Other cards / Magnetic stripe cards / Debit / Legal entity,Прочие карты / Карты с магнитной полосой / Дебетовые / Юридические лица
+Այլ քարտեր / Մագնիսական ժապավենով քարտեր / Վարկային / ֆիզիկական անձ,Other cards / Magnetic stripe cards / Credit / Natural person,Прочие карты / Карты с магнитной полосой / Кредитные / Физические лица
+Այլ քարտեր / Մագնիսական ժապավենով քարտեր / Ընդամենը,Other cards / Magnetic stripe cards / Total,Прочие карты / Карты с магнитной полосой / Всего
+Այլ քարտեր / Միկրոպրոցեսորային քարտեր / Ընդամենը,Other cards / Microprocessor cards / Total,Прочие карты / Микропроцессорные карты / Всего
+Այլ քարտեր / Միկրոպրոցեսորային (NFC) քարտեր / Հաշվարկային / ֆիզիկական անձ,Other cards / NFC crads / Settlement / Natural person,Прочие карты / Микропроцессорные карты (NFC) / Расчётные / Физические лица
+Այլ քարտեր / Միկրոպրոցեսորային (NFC) քարտեր / Հաշվարկային / Իրավաբանական անձ,Other cards / NFC crads / Settlement / Legal entity,Прочие карты / Микропроцессорные карты (NFC) / Расчётные / Юридические лица
+Այլ քարտեր / Միկրոպրոցեսորային (NFC) քարտեր / Դեբետային / ֆիզիկական անձ,Other cards / NFC crads / Debit / Natural person,Прочие карты / Микропроцессорные карты (NFC) / Дебетовые / Физические лица
+Այլ քարտեր / Միկրոպրոցեսորային (NFC) քարտեր / Դեբետային / Իրավաբանական անձ,Other cards / NFC crads / Debit / Legal entity,Прочие карты / Микропроцессорные карты (NFC) / Дебетовые / Юридические лица
+Այլ քարտեր / Միկրոպրոցեսորային (NFC) քարտեր / Վարկային / ֆիզիկական անձ,Other cards / NFC crads / Credit / Natural person,Прочие карты / Микропроцессорные карты (NFC) / Кредитные / Физические лица
+Այլ քարտեր / Միկրոպրոցեսորային (NFC) քարտեր / Վարկային / Իրավաբանական անձ,Other cards / NFC crads / Credit / Legal entity,Прочие карты / Микропроцессорные карты (NFC) / Кредитные / Юридические лица
+Այլ քարտեր / Միկրոպրոցեսորային (NFC) քարտեր / Ընդամենը,Other cards / NFC crads / Total,Прочие карты / Микропроцессорные карты (NFC) / Всего
+Այլ քարտեր / Հիբրիդ քարտեր / Ընդամենը,Other cards / Hybrid cards / Total,Прочие карты / Гибридные карты / Всего
+Այլ քարտեր / Վիրտուալ քարտեր / Ընդամենը,Other cards / Virtual cards / Total,Прочие карты / Виртуальные карты / Всего
+Ծավալ / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,Volume / Cash Out (withdrawal) / ATM & ABM,Объём / Получение наличных / Банкоматы (ATM и ABM)
+Ծավալ / Կանխիկի ստացում / ՊՈՍ տերմինալ,Volume / Cash Out (withdrawal) / POS terminal,Объём / Получение наличных / POS-терминал
+Ծավալ / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,Volume / Cash In / ATM & ABM,Объём / Внесение наличных / Банкоматы (ATM и ABM)
+"Ծավալ / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ",Volume / Payments for goods and services / POS terminal,Объём / Оплата товаров и услуг / POS-терминал
+"Ծավալ / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ",Volume / Payments for goods and services / Virtual POS,Объём / Оплата товаров и услуг / Виртуальный POS-терминал
+Ծավալ / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ,Volume / Card to card transfer / ATM & ABM,Объём / Перевод с карты на карту / Банкоматы (ATM и ABM)
+Ծավալ / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ,Volume / Card to card transfer / Virtual POS,Объём / Перевод с карты на карту / Виртуальный POS-терминал
+Ծավալ / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,Volume / Utility payments / ATM & ABM,Объём / Коммунальные платежи / Банкоматы (ATM и ABM)
+Ծավալ / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,Volume / Utility payments / POS terminal,Объём / Коммунальные платежи / POS-терминал
+Ծավալ / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,Volume / Utility payments / Virtual POS,Объём / Коммунальные платежи / Виртуальный POS-терминал
+Ծավալ / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,Volume / Payments to state budget / POS terminal,Объём / Платежи в государственный бюджет / POS-терминал
+Ծավալ / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,Volume / Payments to state budget / Virtual POS,Объём / Платежи в государственный бюджет / Виртуальный POS-терминал
+Ծավալ / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,Volume / SMTPLI / Insurance / POS terminal,Объём / ОСАГО / страхование / POS-терминал
+Ծավալ / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,Volume / SMTPLI / Insurance / Virtual POS,Объём / ОСАГО / страхование / Виртуальный POS-терминал
+Ծավալ / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,Volume / Remittance systems / ATM & ABM,Объём / Системы денежных переводов / Банкоматы (ATM и ABM)
+Ծավալ / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,Volume / Remittance systems / Virtual POS,Объём / Системы денежных переводов / Виртуальный POS-терминал
+Ծավալ / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,Volume / Other non-cash transactions / ATM & ABM,Объём / Прочие безналичные операции / Банкоматы (ATM и ABM)
+Ծավալ / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,Volume / Other non-cash transactions / POS terminal,Объём / Прочие безналичные операции / POS-терминал
+Ծավալ / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,Volume / Other non-cash transactions / Virtual POS,Объём / Прочие безналичные операции / Виртуальный POS-терминал
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ","Volume / ARCA, of which ARCA-MIR / Cash Out (withdrawal) / ATM & ABM","Объём / АРКА, в том числе АРКА-МИР / Получение наличных / Банкоматы (ATM и ABM)"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կանխիկի ստացում / ՊՈՍ տերմինալ","Volume / ARCA, of which ARCA-MIR / Cash Out (withdrawal) / POS terminal","Объём / АРКА, в том числе АРКА-МИР / Получение наличных / POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ","Volume / ARCA, of which ARCA-MIR / Cash In / ATM & ABM","Объём / АРКА, в том числе АРКА-МИР / Внесение наличных / Банкоматы (ATM и ABM)"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ","Volume / ARCA, of which ARCA-MIR / Payments for goods and services / POS terminal","Объём / АРКА, в том числе АРКА-МИР / Оплата товаров и услуг / POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ","Volume / ARCA, of which ARCA-MIR / Payments for goods and services / Virtual POS","Объём / АРКА, в том числе АРКА-МИР / Оплата товаров и услуг / Виртуальный POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ","Volume / ARCA, of which ARCA-MIR / Card to card transfer / ATM & ABM","Объём / АРКА, в том числе АРКА-МИР / Перевод с карты на карту / Банкоматы (ATM и ABM)"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ","Volume / ARCA, of which ARCA-MIR / Card to card transfer / Virtual POS","Объём / АРКА, в том числе АРКА-МИР / Перевод с карты на карту / Виртуальный POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կոմունալ վճարումներ / ՊՈՍ տերմինալ","Volume / ARCA, of which ARCA-MIR / Utility payments / POS terminal","Объём / АРКА, в том числе АРКА-МИР / Коммунальные платежи / POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ","Volume / ARCA, of which ARCA-MIR / Utility payments / Virtual POS","Объём / АРКА, в том числе АРКА-МИР / Коммунальные платежи / Виртуальный POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ","Volume / ARCA, of which ARCA-MIR / Payments to state budget / POS terminal","Объём / АРКА, в том числе АРКА-МИР / Платежи в государственный бюджет / POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ","Volume / ARCA, of which ARCA-MIR / Payments to state budget / Virtual POS","Объём / АРКА, в том числе АРКА-МИР / Платежи в государственный бюджет / Виртуальный POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ","Volume / ARCA, of which ARCA-MIR / SMTPLI / Insurance / POS terminal","Объём / АРКА, в том числе АРКА-МИР / ОСАГО / страхование / POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ","Volume / ARCA, of which ARCA-MIR / SMTPLI / Insurance / Virtual POS","Объём / АРКА, в том числе АРКА-МИР / ОСАГО / страхование / Виртуальный POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ","Volume / ARCA, of which ARCA-MIR / Other non-cash transactions / ATM & ABM","Объём / АРКА, в том числе АРКА-МИР / Прочие безналичные операции / Банкоматы (ATM и ABM)"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ","Volume / ARCA, of which ARCA-MIR / Other non-cash transactions / POS terminal","Объём / АРКА, в том числе АРКА-МИР / Прочие безналичные операции / POS-терминал"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ","Volume / ARCA, of which ARCA-MIR / Other non-cash transactions / Virtual POS","Объём / АРКА, в том числе АРКА-МИР / Прочие безналичные операции / Виртуальный POS-терминал"
+Ծավալ / Վիզա / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,Volume / VISA / Cash Out (withdrawal) / ATM & ABM,Объём / VISA / Получение наличных / Банкоматы (ATM и ABM)
+Ծավալ / Վիզա / Կանխիկի ստացում / ՊՈՍ տերմինալ,Volume / VISA / Cash Out (withdrawal) / POS terminal,Объём / VISA / Получение наличных / POS-терминал
+Ծավալ / Վիզա / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,Volume / VISA / Cash In / ATM & ABM,Объём / VISA / Внесение наличных / Банкоматы (ATM и ABM)
+"Ծավալ / Վիզա / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ",Volume / VISA / Payments for goods and services / POS terminal,Объём / VISA / Оплата товаров и услуг / POS-терминал
+"Ծավալ / Վիզա / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ",Volume / VISA / Payments for goods and services / Virtual POS,Объём / VISA / Оплата товаров и услуг / Виртуальный POS-терминал
+Ծավալ / Վիզա / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ,Volume / VISA / Card to card transfer / ATM & ABM,Объём / VISA / Перевод с карты на карту / Банкоматы (ATM и ABM)
+Ծավալ / Վիզա / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ,Volume / VISA / Card to card transfer / Virtual POS,Объём / VISA / Перевод с карты на карту / Виртуальный POS-терминал
+Ծավալ / Վիզա / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,Volume / VISA / Utility payments / ATM & ABM,Объём / VISA / Коммунальные платежи / Банкоматы (ATM и ABM)
+Ծավալ / Վիզա / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,Volume / VISA / Utility payments / POS terminal,Объём / VISA / Коммунальные платежи / POS-терминал
+Ծավալ / Վիզա / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,Volume / VISA / Utility payments / Virtual POS,Объём / VISA / Коммунальные платежи / Виртуальный POS-терминал
+Ծավալ / Վիզա / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,Volume / VISA / Payments to state budget / POS terminal,Объём / VISA / Платежи в государственный бюджет / POS-терминал
+Ծավալ / Վիզա / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,Volume / VISA / Payments to state budget / Virtual POS,Объём / VISA / Платежи в государственный бюджет / Виртуальный POS-терминал
+Ծավալ / Վիզա / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,Volume / VISA / SMTPLI / Insurance / POS terminal,Объём / VISA / ОСАГО / страхование / POS-терминал
+Ծավալ / Վիզա / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,Volume / VISA / SMTPLI / Insurance / Virtual POS,Объём / VISA / ОСАГО / страхование / Виртуальный POS-терминал
+Ծավալ / Վիզա / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,Volume / VISA / Other non-cash transactions / ATM & ABM,Объём / VISA / Прочие безналичные операции / Банкоматы (ATM и ABM)
+Ծավալ / Վիզա / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,Volume / VISA / Other non-cash transactions / POS terminal,Объём / VISA / Прочие безналичные операции / POS-терминал
+Ծավալ / Վիզա / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,Volume / VISA / Other non-cash transactions / Virtual POS,Объём / VISA / Прочие безналичные операции / Виртуальный POS-терминал
+Ծավալ / Մաստեր / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,Volume / Master Card / Cash Out (withdrawal) / ATM & ABM,Объём / Master Card / Получение наличных / Банкоматы (ATM и ABM)
+Ծավալ / Մաստեր / Կանխիկի ստացում / ՊՈՍ տերմինալ,Volume / Master Card / Cash Out (withdrawal) / POS terminal,Объём / Master Card / Получение наличных / POS-терминал
+Ծավալ / Մաստեր / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,Volume / Master Card / Cash In / ATM & ABM,Объём / Master Card / Внесение наличных / Банкоматы (ATM и ABM)
+"Ծավալ / Մաստեր / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ",Volume / Master Card / Payments for goods and services / POS terminal,Объём / Master Card / Оплата товаров и услуг / POS-терминал
+"Ծավալ / Մաստեր / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ",Volume / Master Card / Payments for goods and services / Virtual POS,Объём / Master Card / Оплата товаров и услуг / Виртуальный POS-терминал
+Ծավալ / Մաստեր / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ,Volume / Master Card / Card to card transfer / ATM & ABM,Объём / Master Card / Перевод с карты на карту / Банкоматы (ATM и ABM)
+Ծավալ / Մաստեր / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ,Volume / Master Card / Card to card transfer / Virtual POS,Объём / Master Card / Перевод с карты на карту / Виртуальный POS-терминал
+Ծավալ / Մաստեր / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,Volume / Master Card / Utility payments / ATM & ABM,Объём / Master Card / Коммунальные платежи / Банкоматы (ATM и ABM)
+Ծավալ / Մաստեր / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,Volume / Master Card / Utility payments / POS terminal,Объём / Master Card / Коммунальные платежи / POS-терминал
+Ծավալ / Մաստեր / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,Volume / Master Card / Utility payments / Virtual POS,Объём / Master Card / Коммунальные платежи / Виртуальный POS-терминал
+Ծավալ / Մաստեր / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,Volume / Master Card / Payments to state budget / POS terminal,Объём / Master Card / Платежи в государственный бюджет / POS-терминал
+Ծավալ / Մաստեր / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,Volume / Master Card / Payments to state budget / Virtual POS,Объём / Master Card / Платежи в государственный бюджет / Виртуальный POS-терминал
+Ծավալ / Մաստեր / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,Volume / Master Card / SMTPLI / Insurance / POS terminal,Объём / Master Card / ОСАГО / страхование / POS-терминал
+Ծավալ / Մաստեր / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,Volume / Master Card / SMTPLI / Insurance / Virtual POS,Объём / Master Card / ОСАГО / страхование / Виртуальный POS-терминал
+Ծավալ / Մաստեր / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,Volume / Master Card / Other non-cash transactions / ATM & ABM,Объём / Master Card / Прочие безналичные операции / Банкоматы (ATM и ABM)
+Ծավալ / Մաստեր / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,Volume / Master Card / Other non-cash transactions / POS terminal,Объём / Master Card / Прочие безналичные операции / POS-терминал
+Ծավալ / Մաստեր / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,Volume / Master Card / Other non-cash transactions / Virtual POS,Объём / Master Card / Прочие безналичные операции / Виртуальный POS-терминал
+Ծավալ / Այլ / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,Volume / Other / Cash Out (withdrawal) / ATM & ABM,Объём / Прочие / Получение наличных / Банкоматы (ATM и ABM)
+Ծավալ / Այլ / Կանխիկի ստացում / ՊՈՍ տերմինալ,Volume / Other / Cash Out (withdrawal) / POS terminal,Объём / Прочие / Получение наличных / POS-терминал
+"Ծավալ / Այլ / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ",Volume / Other / Payments for goods and services / POS terminal,Объём / Прочие / Оплата товаров и услуг / POS-терминал
+"Ծավալ / Այլ / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ",Volume / Other / Payments for goods and services / Virtual POS,Объём / Прочие / Оплата товаров и услуг / Виртуальный POS-терминал
+Ծավալ / Այլ / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ,Volume / Other / Card to card transfer / Virtual POS,Объём / Прочие / Перевод с карты на карту / Виртуальный POS-терминал
+Ծավալ / Այլ / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,Volume / Other / Utility payments / ATM & ABM,Объём / Прочие / Коммунальные платежи / Банкоматы (ATM и ABM)
+Ծավալ / Այլ / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,Volume / Other / Utility payments / POS terminal,Объём / Прочие / Коммунальные платежи / POS-терминал
+Ծավալ / Այլ / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,Volume / Other / Utility payments / Virtual POS,Объём / Прочие / Коммунальные платежи / Виртуальный POS-терминал
+Ծավալ / Այլ / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,Volume / Other / Payments to state budget / POS terminal,Объём / Прочие / Платежи в государственный бюджет / POS-терминал
+Ծավալ / Այլ / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,Volume / Other / Payments to state budget / Virtual POS,Объём / Прочие / Платежи в государственный бюджет / Виртуальный POS-терминал
+Ծավալ / Այլ / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,Volume / Other / SMTPLI / Insurance / POS terminal,Объём / Прочие / ОСАГО / страхование / POS-терминал
+Ծավալ / Այլ / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,Volume / Other / SMTPLI / Insurance / Virtual POS,Объём / Прочие / ОСАГО / страхование / Виртуальный POS-терминал
+Ծավալ / Այլ / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,Volume / Other / Other non-cash transactions / POS terminal,Объём / Прочие / Прочие безналичные операции / POS-терминал
+Ծավալ / Այլ / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,Volume / Other / Other non-cash transactions / Virtual POS,Объём / Прочие / Прочие безналичные операции / Виртуальный POS-терминал
+Քանակ / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,Number / Cash Out (withdrawal) / ATM & ABM,Количество / Получение наличных / Банкоматы (ATM и ABM)
+Քանակ / Կանխիկի ստացում / ՊՈՍ տերմինալ,Number / Cash Out (withdrawal) / POS terminal,Количество / Получение наличных / POS-терминал
+Քանակ / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,Number / Cash In / ATM & ABM,Количество / Внесение наличных / Банкоматы (ATM и ABM)
+"Քանակ / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ",Number / Payments for goods and services / POS terminal,Количество / Оплата товаров и услуг / POS-терминал
+"Քանակ / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ",Number / Payments for goods and services / Virtual POS,Количество / Оплата товаров и услуг / Виртуальный POS-терминал
+Քանակ / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ,Number / Card to card transfer / ATM & ABM,Количество / Перевод с карты на карту / Банкоматы (ATM и ABM)
+Քանակ / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ,Number / Card to card transfer / Virtual POS,Количество / Перевод с карты на карту / Виртуальный POS-терминал
+Քանակ / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,Number / Utility payments / ATM & ABM,Количество / Коммунальные платежи / Банкоматы (ATM и ABM)
+Քանակ / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,Number / Utility payments / POS terminal,Количество / Коммунальные платежи / POS-терминал
+Քանակ / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,Number / Utility payments / Virtual POS,Количество / Коммунальные платежи / Виртуальный POS-терминал
+Քանակ / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,Number / Payments to state budget / POS terminal,Количество / Платежи в государственный бюджет / POS-терминал
+Քանակ / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,Number / Payments to state budget / Virtual POS,Количество / Платежи в государственный бюджет / Виртуальный POS-терминал
+Քանակ / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,Number / SMTPLI / Insurance / POS terminal,Количество / ОСАГО / страхование / POS-терминал
+Քանակ / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,Number / SMTPLI / Insurance / Virtual POS,Количество / ОСАГО / страхование / Виртуальный POS-терминал
+Քանակ / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,Number / Remittance systems / ATM & ABM,Количество / Системы денежных переводов / Банкоматы (ATM и ABM)
+Քանակ / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,Number / Remittance systems / Virtual POS,Количество / Системы денежных переводов / Виртуальный POS-терминал
+Քանակ / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,Number / Other non-cash transactions / ATM & ABM,Количество / Прочие безналичные операции / Банкоматы (ATM и ABM)
+Քանակ / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,Number / Other non-cash transactions / POS terminal,Количество / Прочие безналичные операции / POS-терминал
+Քանակ / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,Number / Other non-cash transactions / Virtual POS,Количество / Прочие безналичные операции / Виртуальный POS-терминал
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ","Number / ARCA, of which ARCA-MIR / Cash Out (withdrawal) / ATM & ABM","Количество / АРКА, в том числе АРКА-МИР / Получение наличных / Банкоматы (ATM и ABM)"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կանխիկի ստացում / ՊՈՍ տերմինալ","Number / ARCA, of which ARCA-MIR / Cash Out (withdrawal) / POS terminal","Количество / АРКА, в том числе АРКА-МИР / Получение наличных / POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ","Number / ARCA, of which ARCA-MIR / Cash In / ATM & ABM","Количество / АРКА, в том числе АРКА-МИР / Внесение наличных / Банкоматы (ATM и ABM)"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ","Number / ARCA, of which ARCA-MIR / Payments for goods and services / POS terminal","Количество / АРКА, в том числе АРКА-МИР / Оплата товаров и услуг / POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ","Number / ARCA, of which ARCA-MIR / Payments for goods and services / Virtual POS","Количество / АРКА, в том числе АРКА-МИР / Оплата товаров и услуг / Виртуальный POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ","Number / ARCA, of which ARCA-MIR / Card to card transfer / ATM & ABM","Количество / АРКА, в том числе АРКА-МИР / Перевод с карты на карту / Банкоматы (ATM и ABM)"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ","Number / ARCA, of which ARCA-MIR / Card to card transfer / Virtual POS","Количество / АРКА, в том числе АРКА-МИР / Перевод с карты на карту / Виртуальный POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կոմունալ վճարումներ / ՊՈՍ տերմինալ","Number / ARCA, of which ARCA-MIR / Utility payments / POS terminal","Количество / АРКА, в том числе АРКА-МИР / Коммунальные платежи / POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ","Number / ARCA, of which ARCA-MIR / Utility payments / Virtual POS","Количество / АРКА, в том числе АРКА-МИР / Коммунальные платежи / Виртуальный POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ","Number / ARCA, of which ARCA-MIR / Payments to state budget / POS terminal","Количество / АРКА, в том числе АРКА-МИР / Платежи в государственный бюджет / POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ","Number / ARCA, of which ARCA-MIR / Payments to state budget / Virtual POS","Количество / АРКА, в том числе АРКА-МИР / Платежи в государственный бюджет / Виртуальный POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ","Number / ARCA, of which ARCA-MIR / SMTPLI / Insurance / POS terminal","Количество / АРКА, в том числе АРКА-МИР / ОСАГО / страхование / POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ","Number / ARCA, of which ARCA-MIR / SMTPLI / Insurance / Virtual POS","Количество / АРКА, в том числе АРКА-МИР / ОСАГО / страхование / Виртуальный POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ","Number / ARCA, of which ARCA-MIR / Other non-cash transactions / ATM & ABM","Количество / АРКА, в том числе АРКА-МИР / Прочие безналичные операции / Банкоматы (ATM и ABM)"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ","Number / ARCA, of which ARCA-MIR / Other non-cash transactions / POS terminal","Количество / АРКА, в том числе АРКА-МИР / Прочие безналичные операции / POS-терминал"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ","Number / ARCA, of which ARCA-MIR / Other non-cash transactions / Virtual POS","Количество / АРКА, в том числе АРКА-МИР / Прочие безналичные операции / Виртуальный POS-терминал"
+Քանակ / Վիզա / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,Number / VISA / Cash Out (withdrawal) / ATM & ABM,Количество / VISA / Получение наличных / Банкоматы (ATM и ABM)
+Քանակ / Վիզա / Կանխիկի ստացում / ՊՈՍ տերմինալ,Number / VISA / Cash Out (withdrawal) / POS terminal,Количество / VISA / Получение наличных / POS-терминал
+Քանակ / Վիզա / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,Number / VISA / Cash In / ATM & ABM,Количество / VISA / Внесение наличных / Банкоматы (ATM и ABM)
+"Քանակ / Վիզա / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ",Number / VISA / Payments for goods and services / POS terminal,Количество / VISA / Оплата товаров и услуг / POS-терминал
+"Քանակ / Վիզա / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ",Number / VISA / Payments for goods and services / Virtual POS,Количество / VISA / Оплата товаров и услуг / Виртуальный POS-терминал
+Քանակ / Վիզա / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ,Number / VISA / Card to card transfer / ATM & ABM,Количество / VISA / Перевод с карты на карту / Банкоматы (ATM и ABM)
+Քանակ / Վիզա / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ,Number / VISA / Card to card transfer / Virtual POS,Количество / VISA / Перевод с карты на карту / Виртуальный POS-терминал
+Քանակ / Վիզա / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,Number / VISA / Utility payments / ATM & ABM,Количество / VISA / Коммунальные платежи / Банкоматы (ATM и ABM)
+Քանակ / Վիզա / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,Number / VISA / Utility payments / POS terminal,Количество / VISA / Коммунальные платежи / POS-терминал
+Քանակ / Վիզա / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,Number / VISA / Utility payments / Virtual POS,Количество / VISA / Коммунальные платежи / Виртуальный POS-терминал
+Քանակ / Վիզա / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,Number / VISA / Payments to state budget / POS terminal,Количество / VISA / Платежи в государственный бюджет / POS-терминал
+Քանակ / Վիզա / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,Number / VISA / Payments to state budget / Virtual POS,Количество / VISA / Платежи в государственный бюджет / Виртуальный POS-терминал
+Քանակ / Վիզա / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,Number / VISA / SMTPLI / Insurance / POS terminal,Количество / VISA / ОСАГО / страхование / POS-терминал
+Քանակ / Վիզա / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,Number / VISA / SMTPLI / Insurance / Virtual POS,Количество / VISA / ОСАГО / страхование / Виртуальный POS-терминал
+Քանակ / Վիզա / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,Number / VISA / Other non-cash transactions / ATM & ABM,Количество / VISA / Прочие безналичные операции / Банкоматы (ATM и ABM)
+Քանակ / Վիզա / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,Number / VISA / Other non-cash transactions / POS terminal,Количество / VISA / Прочие безналичные операции / POS-терминал
+Քանակ / Վիզա / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,Number / VISA / Other non-cash transactions / Virtual POS,Количество / VISA / Прочие безналичные операции / Виртуальный POS-терминал
+Քանակ / Մաստեր / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,Number / Master Card / Cash Out (withdrawal) / ATM & ABM,Количество / Master Card / Получение наличных / Банкоматы (ATM и ABM)
+Քանակ / Մաստեր / Կանխիկի ստացում / ՊՈՍ տերմինալ,Number / Master Card / Cash Out (withdrawal) / POS terminal,Количество / Master Card / Получение наличных / POS-терминал
+Քանակ / Մաստեր / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,Number / Master Card / Cash In / ATM & ABM,Количество / Master Card / Внесение наличных / Банкоматы (ATM и ABM)
+"Քանակ / Մաստեր / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ",Number / Master Card / Payments for goods and services / POS terminal,Количество / Master Card / Оплата товаров и услуг / POS-терминал
+"Քանակ / Մաստեր / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ",Number / Master Card / Payments for goods and services / Virtual POS,Количество / Master Card / Оплата товаров и услуг / Виртуальный POS-терминал
+Քանակ / Մաստեր / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ,Number / Master Card / Card to card transfer / ATM & ABM,Количество / Master Card / Перевод с карты на карту / Банкоматы (ATM и ABM)
+Քանակ / Մաստեր / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ,Number / Master Card / Card to card transfer / Virtual POS,Количество / Master Card / Перевод с карты на карту / Виртуальный POS-терминал
+Քանակ / Մաստեր / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,Number / Master Card / Utility payments / ATM & ABM,Количество / Master Card / Коммунальные платежи / Банкоматы (ATM и ABM)
+Քանակ / Մաստեր / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,Number / Master Card / Utility payments / POS terminal,Количество / Master Card / Коммунальные платежи / POS-терминал
+Քանակ / Մաստեր / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,Number / Master Card / Utility payments / Virtual POS,Количество / Master Card / Коммунальные платежи / Виртуальный POS-терминал
+Քանակ / Մաստեր / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,Number / Master Card / Payments to state budget / POS terminal,Количество / Master Card / Платежи в государственный бюджет / POS-терминал
+Քանակ / Մաստեր / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,Number / Master Card / Payments to state budget / Virtual POS,Количество / Master Card / Платежи в государственный бюджет / Виртуальный POS-терминал
+Քանակ / Մաստեր / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,Number / Master Card / SMTPLI / Insurance / POS terminal,Количество / Master Card / ОСАГО / страхование / POS-терминал
+Քանակ / Մաստեր / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,Number / Master Card / SMTPLI / Insurance / Virtual POS,Количество / Master Card / ОСАГО / страхование / Виртуальный POS-терминал
+Քանակ / Մաստեր / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,Number / Master Card / Other non-cash transactions / ATM & ABM,Количество / Master Card / Прочие безналичные операции / Банкоматы (ATM и ABM)
+Քանակ / Մաստեր / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,Number / Master Card / Other non-cash transactions / POS terminal,Количество / Master Card / Прочие безналичные операции / POS-терминал
+Քանակ / Մաստեր / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,Number / Master Card / Other non-cash transactions / Virtual POS,Количество / Master Card / Прочие безналичные операции / Виртуальный POS-терминал
+Քանակ / Այլ / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,Number / Other / Cash Out (withdrawal) / ATM & ABM,Количество / Прочие / Получение наличных / Банкоматы (ATM и ABM)
+Քանակ / Այլ / Կանխիկի ստացում / ՊՈՍ տերմինալ,Number / Other / Cash Out (withdrawal) / POS terminal,Количество / Прочие / Получение наличных / POS-терминал
+"Քանակ / Այլ / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ",Number / Other / Payments for goods and services / POS terminal,Количество / Прочие / Оплата товаров и услуг / POS-терминал
+"Քանակ / Այլ / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ",Number / Other / Payments for goods and services / Virtual POS,Количество / Прочие / Оплата товаров и услуг / Виртуальный POS-терминал
+Քանակ / Այլ / Քարտից-քարտ փոխանցում / Վիրտուալ ՊՈՍ,Number / Other / Card to card transfer / Virtual POS,Количество / Прочие / Перевод с карты на карту / Виртуальный POS-терминал
+Քանակ / Այլ / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,Number / Other / Utility payments / ATM & ABM,Количество / Прочие / Коммунальные платежи / Банкоматы (ATM и ABM)
+Քանակ / Այլ / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,Number / Other / Utility payments / POS terminal,Количество / Прочие / Коммунальные платежи / POS-терминал
+Քանակ / Այլ / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,Number / Other / Utility payments / Virtual POS,Количество / Прочие / Коммунальные платежи / Виртуальный POS-терминал
+Քանակ / Այլ / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,Number / Other / Payments to state budget / POS terminal,Количество / Прочие / Платежи в государственный бюджет / POS-терминал
+Քանակ / Այլ / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,Number / Other / Payments to state budget / Virtual POS,Количество / Прочие / Платежи в государственный бюджет / Виртуальный POS-терминал
+Քանակ / Այլ / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,Number / Other / SMTPLI / Insurance / POS terminal,Количество / Прочие / ОСАГО / страхование / POS-терминал
+Քանակ / Այլ / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,Number / Other / SMTPLI / Insurance / Virtual POS,Количество / Прочие / ОСАГО / страхование / Виртуальный POS-терминал
+Քանակ / Այլ / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,Number / Other / Other non-cash transactions / POS terminal,Количество / Прочие / Прочие безналичные операции / POS-терминал
+Քանակ / Այլ / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,Number / Other / Other non-cash transactions / Virtual POS,Количество / Прочие / Прочие безналичные операции / Виртуальный POS-терминал
+Ծավալ / Այլ / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ,Volume / Other / Card to card transfer / ATM & ABM,Объём / Прочие / Перевод с карты на карту / Банкоматы (ATM и ABM)
+Քանակ / Այլ / Քարտից-քարտ փոխանցում / ԱԳՄ և ԲԱՄ,Number / Other / Card to card transfer / ATM & ABM,Количество / Прочие / Перевод с карты на карту / Банкоматы (ATM и ABM)
+Ծավալ / Այլ / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,Volume / Other / Other non-cash transactions / ATM & ABM,Объём / Прочие / Прочие безналичные операции / Банкоматы (ATM и ABM)
+Քանակ / Այլ / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,Number / Other / Other non-cash transactions / ATM & ABM,Количество / Прочие / Прочие безналичные операции / Банкоматы (ATM и ABM)
+Ծավալ / Այլ / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,Volume / Other / Cash In / ATM & ABM,Объём / Прочие / Внесение наличных / Банкоматы (ATM и ABM)
+Քանակ / Այլ / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,Number / Other / Cash In / ATM & ABM,Количество / Прочие / Внесение наличных / Банкоматы (ATM и ABM)
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ","Volume / ARCA, of which ARCA-MIR / Utility payments / ATM & ABM","Объём / АРКА, в том числе АРКА-МИР / Коммунальные платежи / Банкоматы (ATM и ABM)"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ","Volume / ARCA, of which ARCA-MIR / Remittance systems / ATM & ABM","Объём / АРКА, в том числе АРКА-МИР / Системы денежных переводов / Банкоматы (ATM и ABM)"
+"Ծավալ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Դրամական համակարգեր / Վիրտուալ ՊՈՍ","Volume / ARCA, of which ARCA-MIR / Remittance systems / Virtual POS","Объём / АРКА, в том числе АРКА-МИР / Системы денежных переводов / Виртуальный POS-терминал"
+Ծավալ / Վիզա / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,Volume / VISA / Remittance systems / ATM & ABM,Объём / VISA / Системы денежных переводов / Банкоматы (ATM и ABM)
+Ծավալ / Վիզա / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,Volume / VISA / Remittance systems / Virtual POS,Объём / VISA / Системы денежных переводов / Виртуальный POS-терминал
+Ծավալ / Մաստեր / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,Volume / Master Card / Remittance systems / ATM & ABM,Объём / Master Card / Системы денежных переводов / Банкоматы (ATM и ABM)
+Ծավալ / Մաստեր / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,Volume / Master Card / Remittance systems / Virtual POS,Объём / Master Card / Системы денежных переводов / Виртуальный POS-терминал
+Ծավալ / Այլ / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,Volume / Other / Remittance systems / ATM & ABM,Объём / Прочие / Системы денежных переводов / Банкоматы (ATM и ABM)
+Ծավալ / Այլ / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,Volume / Other / Remittance systems / Virtual POS,Объём / Прочие / Системы денежных переводов / Виртуальный POS-терминал
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ","Number / ARCA, of which ARCA-MIR / Utility payments / ATM & ABM","Количество / АРКА, в том числе АРКА-МИР / Коммунальные платежи / Банкоматы (ATM и ABM)"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ","Number / ARCA, of which ARCA-MIR / Remittance systems / ATM & ABM","Количество / АРКА, в том числе АРКА-МИР / Системы денежных переводов / Банкоматы (ATM и ABM)"
+"Քանակ / Արքա, այդ թվում՝ Արքա-ՄԻՐ / Դրամական համակարգեր / Վիրտուալ ՊՈՍ","Number / ARCA, of which ARCA-MIR / Remittance systems / Virtual POS","Количество / АРКА, в том числе АРКА-МИР / Системы денежных переводов / Виртуальный POS-терминал"
+Քանակ / Վիզա / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,Number / VISA / Remittance systems / ATM & ABM,Количество / VISA / Системы денежных переводов / Банкоматы (ATM и ABM)
+Քանակ / Վիզա / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,Number / VISA / Remittance systems / Virtual POS,Количество / VISA / Системы денежных переводов / Виртуальный POS-терминал
+Քանակ / Մաստեր / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,Number / Master Card / Remittance systems / ATM & ABM,Количество / Master Card / Системы денежных переводов / Банкоматы (ATM и ABM)
+Քանակ / Մաստեր / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,Number / Master Card / Remittance systems / Virtual POS,Количество / Master Card / Системы денежных переводов / Виртуальный POS-терминал
+Քանակ / Այլ / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,Number / Other / Remittance systems / ATM & ABM,Количество / Прочие / Системы денежных переводов / Банкоматы (ATM и ABM)
+Քանակ / Այլ / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,Number / Other / Remittance systems / Virtual POS,Количество / Прочие / Системы денежных переводов / Виртуальный POS-терминал
+Ծավալ / ՄԻՐ / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,"Volume / ARCA, of which ARCA-MIR / Cash Out (withdrawal) / ATM & ABM",Объём / МИР / Получение наличных / Банкоматы (ATM и ABM)
+"Ծավալ / ՄԻՐ / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ","Volume / ARCA, of which ARCA-MIR / Payments for goods and services / POS terminal",Объём / МИР / Оплата товаров и услуг / POS-терминал
+"Ծավալ / ՄԻՐ / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ","Volume / ARCA, of which ARCA-MIR / Payments for goods and services / Virtual POS",Объём / МИР / Оплата товаров и услуг / Виртуальный POS-терминал
+Ծավալ / ՄԻՐ / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,"Volume / ARCA, of which ARCA-MIR / Payments to state budget / POS terminal",Объём / МИР / Платежи в государственный бюджет / POS-терминал
+Ծավալ / ՄԻՐ / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,"Volume / ARCA, of which ARCA-MIR / SMTPLI / Insurance / POS terminal",Объём / МИР / ОСАГО / страхование / POS-терминал
+Ծավալ / ՄԻՐ / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,"Volume / ARCA, of which ARCA-MIR / Other non-cash transactions / POS terminal",Объём / МИР / Прочие безналичные операции / POS-терминал
+Ծավալ / ՄԻՐ / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,"Volume / ARCA, of which ARCA-MIR / Other non-cash transactions / Virtual POS",Объём / МИР / Прочие безналичные операции / Виртуальный POS-терминал
+Քանակ / ՄԻՐ / Կանխիկի ստացում / ԱԳՄ և ԲԱՄ,"Number / ARCA, of which ARCA-MIR / Cash Out (withdrawal) / ATM & ABM",Количество / МИР / Получение наличных / Банкоматы (ATM и ABM)
+"Քանակ / ՄԻՐ / Ապրանքի, ծառայության դիմաց վճարում / ՊՈՍ տերմինալ","Number / ARCA, of which ARCA-MIR / Payments for goods and services / POS terminal",Количество / МИР / Оплата товаров и услуг / POS-терминал
+"Քանակ / ՄԻՐ / Ապրանքի, ծառայության դիմաց վճարում / Վիրտուալ ՊՈՍ","Number / ARCA, of which ARCA-MIR / Payments for goods and services / Virtual POS",Количество / МИР / Оплата товаров и услуг / Виртуальный POS-терминал
+Քանակ / ՄԻՐ / Պետական բյուջե ուղղված վճարում / ՊՈՍ տերմինալ,"Number / ARCA, of which ARCA-MIR / Payments to state budget / POS terminal",Количество / МИР / Платежи в государственный бюджет / POS-терминал
+Քանակ / ՄԻՐ / ԱՊՊԱ/ապահովագրություն / ՊՈՍ տերմինալ,"Number / ARCA, of which ARCA-MIR / SMTPLI / Insurance / POS terminal",Количество / МИР / ОСАГО / страхование / POS-терминал
+Քանակ / ՄԻՐ / Այլ անկանխիկ գործառնություններ / ՊՈՍ տերմինալ,"Number / ARCA, of which ARCA-MIR / Other non-cash transactions / POS terminal",Количество / МИР / Прочие безналичные операции / POS-терминал
+Քանակ / ՄԻՐ / Այլ անկանխիկ գործառնություններ / Վիրտուալ ՊՈՍ,"Number / ARCA, of which ARCA-MIR / Other non-cash transactions / Virtual POS",Количество / МИР / Прочие безналичные операции / Виртуальный POS-терминал
+Ծավալ / ՄԻՐ / Կանխիկի ստացում / ՊՈՍ տերմինալ,"Volume / ARCA, of which ARCA-MIR / Cash Out (withdrawal) / POS terminal",Объём / МИР / Получение наличных / POS-терминал
+Ծավալ / ՄԻՐ / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,"Volume / ARCA, of which ARCA-MIR / Cash In / ATM & ABM",Объём / МИР / Внесение наличных / Банкоматы (ATM и ABM)
+Ծավալ / ՄԻՐ / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,"Volume / ARCA, of which ARCA-MIR / Utility payments / ATM & ABM",Объём / МИР / Коммунальные платежи / Банкоматы (ATM и ABM)
+Ծավալ / ՄԻՐ / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,"Volume / ARCA, of which ARCA-MIR / Utility payments / POS terminal",Объём / МИР / Коммунальные платежи / POS-терминал
+Ծավալ / ՄԻՐ / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,"Volume / ARCA, of which ARCA-MIR / Utility payments / Virtual POS",Объём / МИР / Коммунальные платежи / Виртуальный POS-терминал
+Ծավալ / ՄԻՐ / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,"Volume / ARCA, of which ARCA-MIR / Payments to state budget / Virtual POS",Объём / МИР / Платежи в государственный бюджет / Виртуальный POS-терминал
+Ծավալ / ՄԻՐ / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,"Volume / ARCA, of which ARCA-MIR / SMTPLI / Insurance / Virtual POS",Объём / МИР / ОСАГО / страхование / Виртуальный POS-терминал
+Ծավալ / ՄԻՐ / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,"Volume / ARCA, of which ARCA-MIR / Remittance systems / ATM & ABM",Объём / МИР / Системы денежных переводов / Банкоматы (ATM и ABM)
+Ծավալ / ՄԻՐ / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,"Volume / ARCA, of which ARCA-MIR / Remittance systems / Virtual POS",Объём / МИР / Системы денежных переводов / Виртуальный POS-терминал
+Ծավալ / ՄԻՐ / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,"Volume / ARCA, of which ARCA-MIR / Other non-cash transactions / ATM & ABM",Объём / МИР / Прочие безналичные операции / Банкоматы (ATM и ABM)
+Քանակ / ՄԻՐ / Կանխիկի ստացում / ՊՈՍ տերմինալ,"Number / ARCA, of which ARCA-MIR / Cash Out (withdrawal) / POS terminal",Количество / МИР / Получение наличных / POS-терминал
+Քանակ / ՄԻՐ / Կանխիկի մուտքագրում / ԱԳՄ և ԲԱՄ,"Number / ARCA, of which ARCA-MIR / Cash In / ATM & ABM",Количество / МИР / Внесение наличных / Банкоматы (ATM и ABM)
+Քանակ / ՄԻՐ / Կոմունալ վճարումներ / ԱԳՄ և ԲԱՄ,"Number / ARCA, of which ARCA-MIR / Utility payments / ATM & ABM",Количество / МИР / Коммунальные платежи / Банкоматы (ATM и ABM)
+Քանակ / ՄԻՐ / Կոմունալ վճարումներ / ՊՈՍ տերմինալ,"Number / ARCA, of which ARCA-MIR / Utility payments / POS terminal",Количество / МИР / Коммунальные платежи / POS-терминал
+Քանակ / ՄԻՐ / Կոմունալ վճարումներ / Վիրտուալ ՊՈՍ,"Number / ARCA, of which ARCA-MIR / Utility payments / Virtual POS",Количество / МИР / Коммунальные платежи / Виртуальный POS-терминал
+Քանակ / ՄԻՐ / Պետական բյուջե ուղղված վճարում / Վիրտուալ ՊՈՍ,"Number / ARCA, of which ARCA-MIR / Payments to state budget / Virtual POS",Количество / МИР / Платежи в государственный бюджет / Виртуальный POS-терминал
+Քանակ / ՄԻՐ / ԱՊՊԱ/ապահովագրություն / Վիրտուալ ՊՈՍ,"Number / ARCA, of which ARCA-MIR / SMTPLI / Insurance / Virtual POS",Количество / МИР / ОСАГО / страхование / Виртуальный POS-терминал
+Քանակ / ՄԻՐ / Դրամական համակարգեր / ԱԳՄ և ԲԱՄ,"Number / ARCA, of which ARCA-MIR / Remittance systems / ATM & ABM",Количество / МИР / Системы денежных переводов / Банкоматы (ATM и ABM)
+Քանակ / ՄԻՐ / Դրամական համակարգեր / Վիրտուալ ՊՈՍ,"Number / ARCA, of which ARCA-MIR / Remittance systems / Virtual POS",Количество / МИР / Системы денежных переводов / Виртуальный POS-терминал
+Քանակ / ՄԻՐ / Այլ անկանխիկ գործառնություններ / ԱԳՄ և ԲԱՄ,"Number / ARCA, of which ARCA-MIR / Other non-cash transactions / ATM & ABM",Количество / МИР / Прочие безналичные операции / Банкоматы (ATM и ABM)
+"ՀՀ ռեզիդենտներին տրամադրված վարկերը, լիզինգ, ֆակտորինգ, ակրեդիտիվ և ռեպո, ըստ ռեսուրսների օգտագործման մարզի","Loans, leasing, factoring, letters of credit and repo transactions to residents of the Republic of Armenia, by region of use of funds","Кредиты, лизинг, факторинг, аккредитивы и репо, предоставленные резидентам РА, по марзам использования ресурсов"
+"ՀՀ առևտրյաին բանկերի վարկային պորտֆելի ծավալները և տոկոսադրույքները, ժամանակաշրջանի վերջ* — ՀՀ դրամով վարկերի անվանական ծավալները և տոկոսադրույքները","Loan portfolio volumes and interest rates of commercial banks of the Republic of Armenia, end of period* — Nominal volumes and interest rates of loans denominated in Armenian dram","Объёмы и процентные ставки кредитного портфеля коммерческих банков РА, на конец периода — Номинальные объёмы и процентные ставки кредитов в драмах"
+"ՀՀ առևտրյաին բանկերի վարկային պորտֆելի ծավալները և տոկոսադրույքները, ժամանակաշրջանի վերջ* — Արտարժույթով վարկերի անվանական ծավալները և տոկոսադրույքները","Loan portfolio volumes and interest rates of commercial banks of the Republic of Armenia, end of period* — Nominal volumes and interest rates of foreign currency-denominated loans","Объёмы и процентные ставки кредитного портфеля коммерческих банков РА, на конец периода — Номинальные объёмы и процентные ставки кредитов в иностранной валюте"
+"ՀՀ առևտրային բանկերում ռեզիդենտների ժամկետային ավանդների ծավալները և տոկոսադրույքները, ժամանակաշրջանի վերջ* — ՀՀ դրամով ժամկետային ավանդների անվանական ծավալները և տոկոսադրույքները","Volumes and interest rates of residents’ time deposits in commercial banks of the Republic of Armenia, end of period* — Nominal volumes and interest rates of AMD-denominated time deposits","Объёмы и процентные ставки срочных депозитов резидентов в коммерческих банках РА, на конец периода — Номинальные объёмы и процентные ставки срочных депозитов в драмах"
+"ՀՀ առևտրային բանկերում ռեզիդենտների ժամկետային ավանդների ծավալները և տոկոսադրույքները, ժամանակաշրջանի վերջ* — Արտարժույթով ժամկետային ավանդների անվանական ծավալները և տոկոսադրույքները","Volumes and interest rates of residents’ time deposits in commercial banks of the Republic of Armenia, end of period* — Nominal volumes and interest rates of foreign currency–denominated time deposits","Объёмы и процентные ставки срочных депозитов резидентов в коммерческих банках РА, на конец периода — Номинальные объёмы и процентные ставки срочных депозитов в иностранной валюте"
+ՀՀ բանկերի կողմից թողակված՝ շրջանառության մեջ գտնվող վճարային քարտերի քանակը,Payment Cards of RA,"Количество находящихся в обращении платёжных карт, выпущенных банками РА"
+ՀՀ բանկերի կողմից թողարկված քարտերով գործարքները ՀՀ տարածքում,RA card transactions in RA,"Операции по картам, выпущенным банками РА, на территории РА"
+ՀՀ բանկերի կողմից թողարկված քարտերով գործարքները արտասահմանում,RA card transactions Abroad,"Операции по картам, выпущенным банками РА, за рубежом"
+Արտասահմանյան բանկերի կողմից թողարկված քարտերով գործարքները ՀՀ տարածքում,Non RA card transactions in RA,"Операции по картам, выпущенным иностранными банками, на территории РА"

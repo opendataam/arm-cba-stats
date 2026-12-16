@@ -150,9 +150,9 @@ SELECT * FROM (
     UNION ALL
     SELECT 'cross_language_value_mismatch',
            CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
-           count(*)::VARCHAR || ' values differing by more than 1e-8'
+           count(*)::VARCHAR || ' values differing by more than 1e-9 of their magnitude (at least 1e-9)'
     FROM observation_source src JOIN observation o USING (observation_id) JOIN dim_series s USING (series_id)
-    WHERE abs(src.value_difference) > 1e-8 AND s.source_kind <> 'bulletin'
+    WHERE abs(src.value_difference) > 1e-9 * greatest(1, abs(o.value)) AND s.source_kind <> 'bulletin'
     UNION ALL
     SELECT 'bulletin_revisions', 'OK',
            count(DISTINCT o.observation_id)::VARCHAR || ' of ' || (SELECT count(*) FROM observation JOIN dim_series USING (series_id)
