@@ -34,7 +34,8 @@ def test_every_observation_has_a_source(db):
 def test_russian_series_labels_are_reviewed(db):
     unreviewed = one(db, """SELECT count(*) FROM dim_series s
                             LEFT JOIN (SELECT hy, bool_or(reviewed) reviewed FROM translation GROUP BY hy) t ON t.hy = s.label_hy
-                            WHERE s.label_hy IS NOT NULL AND regexp_matches(s.label_hy, '[Ա-֏]') AND NOT coalesce(t.reviewed, false)""")[0]
+                            WHERE s.label_hy IS NOT NULL AND regexp_matches(s.label_hy, '[Ա-֏]') AND NOT coalesce(t.reviewed, false)
+                              AND s.label_note IS NULL""")[0]  # corrected labels come with reviewed texts of their own
     assert unreviewed == 0
 
 
@@ -115,3 +116,30 @@ def test_language_differences_are_listed_and_counted(db):
     details = one(db, "SELECT details FROM qc_summary WHERE check_name = 'cross_language_value_mismatch'")[0]
     assert details.startswith(f"{rows} values") and (rows == 0 or details.count("cba_") == sections)
     assert one(db, "SELECT count(*) FROM qc_summary WHERE check_name = 'workbook_values_without_armenian'")[0] == 1
+
+
+def test_year_to_date_insurance_flows_give_the_quarterly_claims_by_class(db):
+    declared = one(db, "SELECT count(*) FROM dim_series WHERE dataset_id = 'cba_65' AND accumulation = 'year_to_date'")[0]
+    assert declared == 3
+    # Quarterly claims of section 279 are revised now and then, so single quarters may differ; years agree.
+    checked, equal, years, equal_years = one(db, """
+        WITH ytd AS (SELECT p.period_date, p.year_to_date_value, p.period_value FROM v_year_to_date_period p
+                     WHERE p.dataset_id = 'cba_65' AND p.label_en ILIKE 'insurance claims%'),
+        quarterly AS (SELECT o.period_date, o.value * o.scale_factor AS value FROM observation o JOIN dim_series s USING (series_id)
+                      WHERE s.dataset_id = 'cba_279' AND s.label_en = 'Non-life insurance'),
+        annual AS (SELECT year(period_date) AS y, sum(value) AS value, count(*) AS quarters FROM quarterly GROUP BY 1)
+        SELECT count(*) FILTER (WHERE ytd.period_value IS NOT NULL),
+               count(*) FILTER (WHERE abs(ytd.period_value / quarterly.value - 1) < 0.001),
+               count(*) FILTER (WHERE month(period_date) = 12 AND annual.quarters = 4),
+               count(*) FILTER (WHERE month(period_date) = 12 AND annual.quarters = 4
+                                AND abs(ytd.year_to_date_value / annual.value - 1) < 0.01)
+        FROM ytd JOIN quarterly USING (period_date) JOIN annual ON annual.y = year(ytd.period_date)""")
+    assert checked >= 40 and equal >= 0.8 * checked
+    assert years >= 10 and equal_years == years
+
+
+def test_published_label_errors_are_corrected_with_a_note(db):
+    label, note = one(db, "SELECT label_en, label_note FROM dim_series WHERE dataset_id = 'cba_70' AND row_index = 1")
+    assert label == "Total non-life insurance amounts, thousand AMD" and "section 65" in note
+    assert one(db, """SELECT count(*) FROM (SELECT label_en AS text FROM dim_series UNION ALL SELECT title_en FROM dim_dataset)
+                      WHERE regexp_matches(text, '(?i)\\b(exteranl|mondatory|sevices|acommodation|securites|liqudity|ppublic|rezidents|sysytem)\\b')""")[0] == 0

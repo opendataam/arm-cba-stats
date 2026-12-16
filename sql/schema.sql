@@ -196,6 +196,8 @@ CREATE TABLE dim_series (
     hierarchy_sign INTEGER,
     hierarchy_level INTEGER NOT NULL DEFAULT 0,
     is_aggregate BOOLEAN NOT NULL DEFAULT false,
+    accumulation VARCHAR,
+    label_note VARCHAR,
     UNIQUE (source_file_id, table_index, row_index)
 );
 COMMENT ON TABLE dim_series IS 'Long-format generic series from complete CBA exports and selected CBA workbooks, with explicit frequency, measure and unit; translated labels are presentation fields.';
@@ -207,6 +209,8 @@ COMMENT ON COLUMN dim_series.frequency IS 'daily, monthly, quarterly, annual or 
 COMMENT ON COLUMN dim_series.measure_code IS 'value, weight, base_index or same_period_previous_year_cumulative, from the export table label. Also exposed as v_observation.comparison_code.';
 COMMENT ON COLUMN dim_series.unit_code IS 'Unit and scale of published values; see dim_unit. NULL when neither the labels nor a documented rule establish them.';
 COMMENT ON COLUMN dim_series.unit_basis IS 'label: stated in the English or Armenian source label; cross_check: equal to a labelled series of another section; inferred: magnitude evidence. Rules are in data/metadata/unit_rules.csv.';
+COMMENT ON COLUMN dim_series.accumulation IS 'year_to_date: each value is the sum since the start of the calendar year (the second quarter holds the first two quarters); v_year_to_date_period derives the values of the periods themselves. NULL: values of the period itself or a stock. Rules with evidence are in data/metadata/accumulation.csv.';
+COMMENT ON COLUMN dim_series.label_note IS 'Why the labels differ from the published ones: CBA labels the row wrongly in its own sources (data/metadata/label_corrections.csv). The published labels stay in source_text and observation_source.source_label.';
 COMMENT ON COLUMN dim_series.unit_note IS 'Evidence for a unit that the source labels do not state.';
 COMMENT ON COLUMN dim_series.table_index IS 'Position of the table in the source export, or the worksheet number of a workbook series (the order of the block when one sheet stacks several tables, as in sections 114, 116, 117 and 235). Source position only, not an identifier.';
 COMMENT ON COLUMN dim_series.parent_series_id IS 'Aggregate of the same table, frequency and unit of which this series is an additive component, inferred from the values (hierarchy.py): the parent equals the sum of its components in the checked periods. Evidence per breakdown is in series_breakdown. NULL for top-level series, for non-additive measures (rates, indices, shares) and for rows whose total could not be verified, such as rows of an incomplete breakdown or memorandum items.';

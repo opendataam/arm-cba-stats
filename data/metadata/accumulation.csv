@@ -1,0 +1,2 @@
+dataset_id,label_regex,accumulation,evidence
+cba_65,^(gross written premiums|reinsurance premiums|insurance claims)\b,year_to_date,"Second to fourth quarters equal the sums since January of the quarterly values: premiums equal the cumulated total non-life premiums of section 68 and claims the cumulated non-life claims of section 279 (2025: claims 10204418, 21293692 and 33589347 thousand AMD against quarterly claims of 10204418, 11089273 and 12295656)."

@@ -7,10 +7,13 @@ import pytest
 from arm_cba_stats import series_meta
 from arm_cba_stats.series_meta import (
     apply_scale_breaks,
+    apply_series_rules,
     edge_zero_status,
     exchange_unit,
+    fix_typos,
     flag_implausible,
     implausible_status,
+    load_series_rules,
     normalize,
     parse_unit,
     repair_english,
@@ -155,3 +158,37 @@ def test_flags_apply_to_rates_and_exchange_rates_but_not_to_amounts_or_deal_extr
     assert flag_implausible(series, observations, units) == {"implausible_spike": 1, "implausible_zero": 1}
     flagged = {(o["series_id"], o["period_date"].month) for o in observations if o["value_status"].startswith("implausible")}
     assert flagged == {("rate", 7), ("usd", 2)}
+
+
+def test_known_misspellings_of_official_labels_are_corrected_in_case():
+    assert fix_typos("Exteranl debt, total") == "External debt, total"
+    assert fix_typos("Goods and sevices, Credit, USD") == "Goods and services, Credit, USD"
+    assert fix_typos("Mondatory motor vehicle liability insurance") == "Mandatory motor vehicle liability insurance"
+    assert fix_typos("PAYMENT SYSYTEM") == "PAYMENT SYSTEM"
+    assert fix_typos("Securitesation") == "Securitesation"  # whole words only
+    assert repair_english("Exteranl debt thօսsand") == "External debt thousand"
+    assert normalize("Exteranl debt") == "exteranl debt"  # identifiers keep the published spelling
+
+
+def test_series_rules_mark_year_to_date_series_and_correct_labels():
+    series = [{"series_id": "a", "dataset_id": "cba_65", "label_en": "Insurance Claims, thousand AMD"},
+              {"series_id": "b", "dataset_id": "cba_65", "label_en": "Insurance amounts under active contracts, thousand AMD"},
+              {"series_id": "c", "dataset_id": "cba_70", "label_en": "Total non-life insurance claims, thousand AMD",
+               "label_hy": "published", "label_ru": "published"}]
+    accumulation = [{"dataset_id": "cba_65", "label_regex": r"^insurance claims\b", "accumulation": "year_to_date",
+                     "evidence": "e"}]
+    corrections = [{"dataset_id": "cba_70", "label_en": "Total non-life insurance claims, thousand AMD",
+                    "label_en_corrected": "Total non-life insurance amounts, thousand AMD", "label_hy_corrected": "hy",
+                    "label_ru_corrected": "ru", "evidence": "why"}]
+    assert apply_series_rules(series, accumulation, corrections) == {"year_to_date": 1, "label_corrections": 1}
+    assert series[0]["accumulation"] == "year_to_date" and "accumulation" not in series[1]
+    assert (series[2]["label_en"], series[2]["label_hy"], series[2]["label_ru"], series[2]["label_note"]) == \
+        ("Total non-life insurance amounts, thousand AMD", "hy", "ru", "why")
+    with pytest.raises(ValueError, match="match no series"):
+        apply_series_rules(series[1:2], accumulation, [])
+
+
+def test_documented_series_rules_load_with_evidence():
+    accumulation, corrections = load_series_rules()
+    assert accumulation and corrections
+    assert all(rule["evidence"] for rule in accumulation + corrections)

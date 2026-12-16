@@ -139,6 +139,19 @@ SELECT * FROM (
            || count(*) FILTER (WHERE value_status = 'all_zero_series')::VARCHAR || ' values of all-zero series flagged in observation.value_status'
     FROM observation
     UNION ALL
+    SELECT 'year_to_date_series',
+           CASE WHEN (SELECT count(*) FROM v_year_to_date_period WHERE period_value < 0) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*)::VARCHAR || ' series (' || coalesce(string_agg(DISTINCT dataset_id, ', '), '')
+           || ') are published as sums since the start of the year (dim_series.accumulation); '
+           || (SELECT count(*) FROM v_year_to_date_period WHERE period_value < 0)::VARCHAR
+           || ' period values derived in v_year_to_date_period are negative'
+    FROM dim_series WHERE accumulation = 'year_to_date'
+    UNION ALL
+    SELECT 'label_corrections', 'OK',
+           count(*)::VARCHAR || ' series labels corrected where CBA labels the row wrongly in its own sources'
+           || coalesce(' (' || string_agg(dataset_id, ', ') || '); see dim_series.label_note', '')
+    FROM dim_series WHERE label_note IS NOT NULL
+    UNION ALL
     SELECT 'implausible_values',
            CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*) FILTER (WHERE o.value_status = 'implausible_spike')::VARCHAR || ' isolated spikes in '

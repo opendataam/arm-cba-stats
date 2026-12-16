@@ -19,6 +19,7 @@ SELECT
     s.is_aggregate,
     s.frequency,
     s.measure_code AS comparison_code,
+    s.accumulation,
     o.period_date AS observation_date,
     o.period_label,
     o.period_year,
@@ -36,7 +37,7 @@ SELECT
     'pricemon', p.observation_id, 'pricemon',
     d.title_hy, d.title_en, d.title_ru,
     p.indicator_code, i.label_hy, i.label_en, i.label_ru, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-    'monthly', p.comparison_code, p.observation_date, CAST(p.observation_date AS VARCHAR),
+    'monthly', p.comparison_code, NULL, p.observation_date, CAST(p.observation_date AS VARCHAR),
     p.period_year, p.period_month, quarter(p.observation_date), p.unit_code, p.value, p.value, 'reported'
 FROM price.price_observation p
 JOIN price.dim_indicator i ON i.indicator_code = p.indicator_code
@@ -46,7 +47,7 @@ SELECT
     'propmon', p.observation_id, 'propmon',
     d.title_hy, d.title_en, d.title_ru,
     p.series_id, s.label_hy, s.label_en, s.label_ru, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-    'quarterly', c.code, p.period_date, CAST(p.period_date AS VARCHAR),
+    'quarterly', c.code, NULL, p.period_date, CAST(p.period_date AS VARCHAR),
     p.period_year, NULL, p.period_quarter,
     -- property.dim_unit 'percent' holds percentage changes; the unified unit dimension calls them percent_change.
     CASE WHEN c.unit_code = 'percent' THEN 'percent_change' ELSE coalesce(c.unit_code, s.unit_code) END,
@@ -56,6 +57,22 @@ JOIN property.dim_series s ON s.series_id = p.series_id
 JOIN property.dim_calc_type c ON c.calc_type_id = p.calc_type_id
 CROSS JOIN (SELECT title_hy, title_en, title_ru FROM dim_dataset WHERE dataset_id = 'propmon') d;
 COMMENT ON VIEW v_observation IS 'Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series, use table_key to tell apart series with the same label, exclude is_aggregate rows (or keep one hierarchy_level) before summing series, analyse value_in_unit (value as published times observation.scale_factor), and treat value_status other than reported as missing.';
+
+CREATE VIEW v_year_to_date_period AS
+SELECT s.dataset_id, s.series_id, s.label_en, s.frequency, s.unit_code, o.observation_id, o.period_date, o.period_label,
+       o.value * o.scale_factor AS year_to_date_value,
+       CASE WHEN o.period_date = min(o.period_date) OVER calendar_year
+                 AND month(o.period_date) = CASE s.frequency WHEN 'quarterly' THEN 3 ELSE 1 END
+            THEN o.value * o.scale_factor
+            WHEN lag(o.period_date) OVER calendar_year
+                 = last_day(o.period_date - INTERVAL (CASE s.frequency WHEN 'quarterly' THEN 3 ELSE 1 END) MONTH)
+            THEN o.value * o.scale_factor - lag(o.value * o.scale_factor) OVER calendar_year
+       END AS period_value
+FROM observation o
+JOIN dim_series s USING (series_id)
+WHERE s.accumulation = 'year_to_date' AND o.value_status = 'reported'
+WINDOW calendar_year AS (PARTITION BY o.series_id, year(o.period_date) ORDER BY o.period_date);
+COMMENT ON VIEW v_year_to_date_period IS 'Values of the periods themselves for series published as sums since the start of the year (dim_series.accumulation = year_to_date): period_value is the year-to-date value less that of the previous period of the same year, or the value itself in the first period of the year; NULL when the previous period is missing.';
 
 CREATE VIEW v_series_hierarchy AS
 WITH RECURSIVE path AS (

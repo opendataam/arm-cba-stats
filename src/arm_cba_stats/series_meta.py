@@ -19,6 +19,8 @@ from .utils import clean_text, stable_id
 
 UNIT_RULES_PATH = config.DATA_DIR / "metadata" / "unit_rules.csv"
 SCALE_BREAKS_PATH = config.DATA_DIR / "metadata" / "scale_breaks.csv"
+ACCUMULATION_PATH = config.DATA_DIR / "metadata" / "accumulation.csv"
+LABEL_CORRECTIONS_PATH = config.DATA_DIR / "metadata" / "label_corrections.csv"
 
 FREQUENCIES = {"day": "daily", "month": "monthly", "quarter": "quarterly", "year": "annual", "not defined": "irregular"}
 FREQUENCY_ABBR = {"daily": "d", "monthly": "m", "quarterly": "q", "annual": "a", "irregular": "x"}
@@ -141,7 +143,31 @@ def repair_english(text: str | None) -> str | None:
         mapping = CYRILLIC_TRANSLITERATION if len(cyrillic) == len(letters) else CYRILLIC_LOOKALIKES
         return match.group(0).translate(mapping)
 
-    return re.sub(r"\S+", word, text)
+    return fix_typos(re.sub(r"\S+", word, text))
+
+
+# Misspellings in official English labels and titles of CBA. They are corrected in display labels only;
+# normalize() and so series identifiers keep the published spelling.
+ENGLISH_TYPOS = {
+    "acommodation": "accommodation", "exteranl": "external", "liqudity": "liquidity", "mondatory": "mandatory",
+    "ppublic": "public", "rezidents": "residents", "securites": "securities", "sevices": "services",
+    "sysytem": "system",
+}
+TYPO_PATTERN = re.compile(r"\b(" + "|".join(ENGLISH_TYPOS) + r")\b", re.IGNORECASE)
+
+
+def fix_typos(text: str | None) -> str | None:
+    """Correct the known misspellings of ENGLISH_TYPOS, keeping an initial capital or an all-capital word."""
+    if not text:
+        return text
+
+    def correct(match: re.Match) -> str:
+        word, fixed = match.group(0), ENGLISH_TYPOS[match.group(0).casefold()]
+        if word.isupper() and len(word) > 1:
+            return fixed.upper()
+        return fixed[0].upper() + fixed[1:] if word[0].isupper() else fixed
+
+    return TYPO_PATTERN.sub(correct, text)
 
 
 def normalize(text: str | None) -> str:
@@ -271,6 +297,52 @@ def load_scale_breaks() -> list[dict]:
         if rule["scale_factor"] <= 0 or not rule.get("evidence"):
             raise ValueError(f"Scale-break rules need a positive factor and evidence: {rule}")
     return rules
+
+
+def load_series_rules() -> tuple[list[dict], list[dict]]:
+    """Documented accumulation rules and label corrections (data/metadata/accumulation.csv, label_corrections.csv)."""
+    rules = []
+    for path in (ACCUMULATION_PATH, LABEL_CORRECTIONS_PATH):
+        if not path.exists():
+            rules.append([])
+            continue
+        with path.open(encoding="utf-8", newline="") as stream:
+            rows = [row for row in csv.DictReader(stream) if row.get("dataset_id")]
+        if any(not row.get("evidence") for row in rows):
+            raise ValueError(f"Every rule of {path.name} needs evidence")
+        rules.append(rows)
+    accumulation, corrections = rules
+    if any(rule["accumulation"] != "year_to_date" for rule in accumulation):
+        raise ValueError("The only documented accumulation is year_to_date")
+    return accumulation, corrections
+
+
+def apply_series_rules(series: list[dict], accumulation: list[dict], corrections: list[dict]) -> dict[str, int]:
+    """Set dim_series.accumulation and correct labels that CBA publishes wrongly; every rule must match a series.
+
+    Labels are matched by their normalized published English text, so series identifiers do not change; the
+    published labels stay in source_text and observation_source.
+    """
+    counts = {"year_to_date": 0, "label_corrections": 0}
+    used = set()
+    for record in series:
+        label = normalize(record.get("label_en"))
+        for index, rule in enumerate(accumulation):
+            if record["dataset_id"] == rule["dataset_id"] and re.search(rule["label_regex"], label):
+                record["accumulation"] = rule["accumulation"]
+                counts["year_to_date"] += 1
+                used.add(("accumulation", index))
+        for index, rule in enumerate(corrections):
+            if record["dataset_id"] == rule["dataset_id"] and label == normalize(rule["label_en"]):
+                record.update(label_en=rule["label_en_corrected"], label_hy=rule["label_hy_corrected"],
+                              label_ru=rule["label_ru_corrected"], label_note=rule["evidence"])
+                counts["label_corrections"] += 1
+                used.add(("correction", index))
+    unused = [("accumulation", index) for index in range(len(accumulation))] + \
+        [("correction", index) for index in range(len(corrections))]
+    if missing := [key for key in unused if key not in used]:
+        raise ValueError(f"Series rules that match no series: {missing}")
+    return counts
 
 
 def apply_scale_breaks(series: list[dict], observations: list[dict], rules: list[dict]) -> int:

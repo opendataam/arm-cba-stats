@@ -16,7 +16,15 @@ from .markets import parse_markets
 from .parser import SourceParser
 from .pdf import read_pdf, significant_units
 from .repo import parse_repo
-from .series_meta import apply_scale_breaks, flag_implausible, load_scale_breaks, repair_english, unit_records
+from .series_meta import (
+    apply_scale_breaks,
+    apply_series_rules,
+    flag_implausible,
+    load_scale_breaks,
+    load_series_rules,
+    repair_english,
+    unit_records,
+)
 from .translations import translation_map
 from .utils import contains_armenian, read_json, sha256_file, stable_id
 from .workbook_series import parse_workbooks
@@ -320,6 +328,8 @@ def build() -> None:
         insert(connection, "meta_market_table", market_tables)
         process_pdfs(connection, files, parser)
         process_documents(connection, files, parser)
+        for dataset in parser.datasets.values():
+            dataset["title_en"] = repair_english(dataset.get("title_en"))
         insert(connection, "dim_dataset", parser.datasets.values())
         insert(connection, "dim_unit", unit_records())
         log.info("Scale-break rules adjust %d observations",
@@ -331,6 +341,7 @@ def build() -> None:
             record["table_label_en"] = repair_english(record.get("table_label_en"))
         for text in parser.texts.values():
             text["en_official"] = repair_english(text.get("en_official"))
+        log.info("Series rules: %s", apply_series_rules(parser.series, *load_series_rules()))
         hierarchy, breakdowns = infer_hierarchy(parser.series, parser.observations, units)
         for record in parser.series:
             record.update(hierarchy[record["series_id"]])
