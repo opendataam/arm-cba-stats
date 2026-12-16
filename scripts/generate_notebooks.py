@@ -62,7 +62,7 @@ Section 60 contains financial-institution indicators. The longest series are cho
 Section 273 exports the complete balance of payments. Section 275 (financial account) publishes a byte-identical file, so it is linked through `dim_dataset.duplicate_of` instead of being normalized twice. The source labels say only USD; a cross-check with section 39 shows that values are in million USD (`dim_series.unit_basis`). Dates are period end dates."""),
     ("iip", """## 17. International investment position
 
-Section 187 illustrates another external position dataset. Levels and transactions should not be interpreted as interchangeable even when their labels are similar."""),
+Section 187 publishes the international investment position. Its asset rows are not labelled as assets: the inferred hierarchy (`v_series_hierarchy`) places direct, portfolio and other investment, financial derivatives and reserve assets under total assets, and the chart stacks these components, which add up to the total."""),
     ("debt", """## 18. Gross external debt positions
 
 Section 35 is queried independently so its source units and row definitions remain visible. Use the original linked methodology documents for sector and instrument definitions."""),
@@ -263,7 +263,19 @@ ax = frame.plot(x='period_date', y='million_amd_per_transaction', legend=False);
     "deposits": "plot_generic(152, T['deposits'], 'monthly')",
     "banking": "plot_generic(60, T['banking'], 'monthly')",
     "bop": "plot_generic(273, T['bop'], 'quarterly')",
-    "iip": "plot_generic(187, T['iip'], 'quarterly')",
+    "iip": """frame = q('''
+    SELECT o.observation_date, h.label_{lang} AS component, o.value_in_unit AS value
+    FROM v_series_hierarchy h
+    JOIN dim_series p ON p.series_id = h.parent_series_id
+    JOIN v_observation o ON o.series_id = h.series_id
+    WHERE p.dataset_id = 'cba_187' AND p.frequency = 'quarterly' AND p.label_en = 'Assets, USD' AND h.breakdown = 1
+    ORDER BY h.row_index, o.observation_date
+'''.format(lang=LANG))
+frame['component'] = frame['component'].str.rsplit(', ', n=1).str[0]
+assets = frame.pivot(index='observation_date', columns='component', values='value')[list(frame['component'].unique())]
+ax = assets.clip(lower=0).plot.area(stacked=True, linewidth=0)
+ax.set_xlabel(''); ax.legend(fontsize=8, loc='upper left')
+ax.set_title(T['iip']); plt.show(); plt.close('all')""",
     "debt": "plot_generic(35, T['debt'], 'quarterly')",
     "trade": "plot_generic(43, T['trade'], 'monthly')",
     "reserves": "plot_generic(51, T['reserves'], 'monthly')",
@@ -379,7 +391,7 @@ CHART_TITLES = {
     "deposits": "Commercial bank deposits by sector",
     "banking": "Banking-system balance indicators",
     "bop": "Balance of payments: current account",
-    "iip": "International investment position",
+    "iip": "International investment position: components of assets (million USD)",
     "debt": "Gross external debt positions",
     "trade": "Export and import of goods",
     "reserves": "International reserves",

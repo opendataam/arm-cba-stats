@@ -43,6 +43,11 @@ Type: `BASE TABLE`. Long-format generic series from complete CBA exports and sel
 | table_label_en | VARCHAR | True | — |
 | table_label_ru | VARCHAR | True | — |
 | source_metadata | VARCHAR | True | — |
+| parent_series_id | VARCHAR | True | Aggregate of the same table, frequency and unit of which this series is an additive component, inferred from the values (hierarchy.py): the parent equals the sum of its components in the checked periods. Evidence per breakdown is in series_breakdown. NULL for top-level series, for non-additive measures (rates, indices, shares) and for rows whose total could not be verified, such as rows of an incomplete breakdown or memorandum items. |
+| hierarchy_breakdown | INTEGER | True | Breakdown of the parent that this component belongs to. 1 is the first breakdown; 2 and higher are alternative breakdowns of the same total listed by CBA (transport by type and by mode, the monetary base by sources and by uses). Sum the components of one breakdown only. |
+| hierarchy_sign | INTEGER | True | +1 for a component that is added, -1 for one that is subtracted (imports in net exports, liabilities in the net investment position). NULL without a parent. |
+| hierarchy_level | INTEGER | False | Depth below the top-level series of the inferred hierarchy: 0 for series without a parent. |
+| is_aggregate | BOOLEAN | False | true when other series are verified components of this one. Exclude aggregates (or keep only one level) before summing series of a table. |
 
 ## `main.dim_unit`
 
@@ -325,6 +330,19 @@ Type: `BASE TABLE`. REPO market operations of section 288: one row per day, curr
 | hy_source_row | INTEGER | True | — |
 | hy_rate_difference | DOUBLE | True | Largest difference in percentage points between the English and Armenian rates of the matched row; NULL if no Armenian row matched. |
 
+## `main.series_breakdown`
+
+Type: `BASE TABLE`. Evidence for every inferred breakdown of an aggregate series: how many periods were checked and in how many the aggregate equals the signed sum of its components (value * scale_factor), within the rounding of the published values. Periods outside the aggregate's compiled range or before any component is compiled are not checked. A breakdown is accepted when it adds up in at least 80% of the checked periods; the remaining periods are inconsistencies of the source.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| parent_series_id | VARCHAR | False | — |
+| breakdown | INTEGER | False | — |
+| n_components | INTEGER | False | — |
+| periods_checked | INTEGER | False | Periods in which the aggregate is compiled, at least one component is compiled, and the aggregate or the sum is non-zero. 0 for breakdowns of all-zero rows, which are placed by their labels. |
+| periods_matched | INTEGER | False | — |
+| max_abs_difference | DOUBLE | True | Largest absolute difference between the aggregate and the sum of its components over the checked periods, in the unit of the series. |
+
 ## `main.source_text`
 
 Type: `BASE TABLE`. Significant Armenian labels, titles, notes and document text with any official English counterpart.
@@ -388,6 +406,9 @@ Type: `VIEW`. Latest period for every logical series and comparison basis; endpo
 | table_hy | VARCHAR | True | — |
 | table_en | VARCHAR | True | — |
 | table_ru | VARCHAR | True | — |
+| parent_series_id | VARCHAR | True | — |
+| hierarchy_level | INTEGER | True | — |
+| is_aggregate | BOOLEAN | True | — |
 | frequency | VARCHAR | True | — |
 | comparison_code | VARCHAR | True | — |
 | observation_date | DATE | True | — |
@@ -402,7 +423,7 @@ Type: `VIEW`. Latest period for every logical series and comparison basis; endpo
 
 ## `main.v_observation`
 
-Type: `VIEW`. Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series, use table_key to tell apart series with the same label, analyse value_in_unit (value as published times observation.scale_factor), and treat value_status other than reported as missing.
+Type: `VIEW`. Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series, use table_key to tell apart series with the same label, exclude is_aggregate rows (or keep one hierarchy_level) before summing series, analyse value_in_unit (value as published times observation.scale_factor), and treat value_status other than reported as missing.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
@@ -420,6 +441,9 @@ Type: `VIEW`. Unified long-format observations from generic CBA sections, price 
 | table_hy | VARCHAR | True | — |
 | table_en | VARCHAR | True | — |
 | table_ru | VARCHAR | True | — |
+| parent_series_id | VARCHAR | True | — |
+| hierarchy_level | INTEGER | True | — |
+| is_aggregate | BOOLEAN | True | — |
 | frequency | VARCHAR | True | — |
 | comparison_code | VARCHAR | True | — |
 | observation_date | DATE | True | — |
@@ -468,6 +492,33 @@ Type: `VIEW`. Daily REPO market totals by currency, derived from repo_operation:
 | rate_minimum | DOUBLE | True | — |
 | rate_maximum | DOUBLE | True | — |
 | term_days_weighted_average | DOUBLE | True | — |
+
+## `main.v_series_hierarchy`
+
+Type: `VIEW`. Inferred additive hierarchy of generic series with the full label path in three languages (for example Assets > Direct investment in the international investment position) and the evidence of the breakdown the series belongs to. Children of one breakdown sum, with their sign, to the parent.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| series_id | VARCHAR | True | — |
+| dataset_id | VARCHAR | True | — |
+| table_key | VARCHAR | True | — |
+| frequency | VARCHAR | True | — |
+| unit_code | VARCHAR | True | — |
+| row_index | INTEGER | True | — |
+| parent_series_id | VARCHAR | True | — |
+| breakdown | INTEGER | True | — |
+| sign | INTEGER | True | — |
+| hierarchy_level | INTEGER | True | — |
+| is_aggregate | BOOLEAN | True | — |
+| root_series_id | VARCHAR | True | — |
+| label_en | VARCHAR | True | — |
+| label_hy | VARCHAR | True | — |
+| label_ru | VARCHAR | True | — |
+| path_en | VARCHAR | True | — |
+| path_hy | VARCHAR | True | — |
+| path_ru | VARCHAR | True | — |
+| periods_checked | INTEGER | True | — |
+| periods_matched | INTEGER | True | — |
 
 ## `main.v_translation_coverage`
 

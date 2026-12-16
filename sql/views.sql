@@ -14,6 +14,9 @@ SELECT
     s.table_label_hy AS table_hy,
     s.table_label_en AS table_en,
     s.table_label_ru AS table_ru,
+    s.parent_series_id,
+    s.hierarchy_level,
+    s.is_aggregate,
     s.frequency,
     s.measure_code AS comparison_code,
     o.period_date AS observation_date,
@@ -32,7 +35,7 @@ UNION ALL
 SELECT
     'pricemon', p.observation_id, 'pricemon',
     d.title_hy, d.title_en, d.title_ru,
-    p.indicator_code, i.label_hy, i.label_en, i.label_ru, NULL, NULL, NULL, NULL,
+    p.indicator_code, i.label_hy, i.label_en, i.label_ru, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
     'monthly', p.comparison_code, p.observation_date, CAST(p.observation_date AS VARCHAR),
     p.period_year, p.period_month, quarter(p.observation_date), p.unit_code, p.value, p.value, 'reported'
 FROM price.price_observation p
@@ -42,7 +45,7 @@ UNION ALL
 SELECT
     'propmon', p.observation_id, 'propmon',
     d.title_hy, d.title_en, d.title_ru,
-    p.series_id, s.label_hy, s.label_en, s.label_ru, NULL, NULL, NULL, NULL,
+    p.series_id, s.label_hy, s.label_en, s.label_ru, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
     'quarterly', c.code, p.period_date, CAST(p.period_date AS VARCHAR),
     p.period_year, NULL, p.period_quarter,
     -- property.dim_unit 'percent' holds percentage changes; the unified unit dimension calls them percent_change.
@@ -52,7 +55,29 @@ FROM property.observation p
 JOIN property.dim_series s ON s.series_id = p.series_id
 JOIN property.dim_calc_type c ON c.calc_type_id = p.calc_type_id
 CROSS JOIN (SELECT title_hy, title_en, title_ru FROM dim_dataset WHERE dataset_id = 'propmon') d;
-COMMENT ON VIEW v_observation IS 'Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series, use table_key to tell apart series with the same label, analyse value_in_unit (value as published times observation.scale_factor), and treat value_status other than reported as missing.';
+COMMENT ON VIEW v_observation IS 'Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series, use table_key to tell apart series with the same label, exclude is_aggregate rows (or keep one hierarchy_level) before summing series, analyse value_in_unit (value as published times observation.scale_factor), and treat value_status other than reported as missing.';
+
+CREATE VIEW v_series_hierarchy AS
+WITH RECURSIVE path AS (
+    SELECT series_id, series_id AS root_series_id, 0 AS depth,
+           label_en AS path_en, label_hy AS path_hy, label_ru AS path_ru
+    FROM dim_series
+    WHERE parent_series_id IS NULL
+    UNION ALL
+    SELECT s.series_id, p.root_series_id, p.depth + 1,
+           p.path_en || ' > ' || s.label_en, p.path_hy || ' > ' || s.label_hy, p.path_ru || ' > ' || s.label_ru
+    FROM dim_series s
+    JOIN path p ON s.parent_series_id = p.series_id
+)
+SELECT s.series_id, s.dataset_id, s.table_key, s.frequency, s.unit_code, s.row_index,
+       s.parent_series_id, s.hierarchy_breakdown AS breakdown, s.hierarchy_sign AS sign,
+       s.hierarchy_level, s.is_aggregate, path.root_series_id,
+       s.label_en, s.label_hy, s.label_ru, path.path_en, path.path_hy, path.path_ru,
+       b.periods_checked, b.periods_matched
+FROM dim_series s
+JOIN path USING (series_id)
+LEFT JOIN series_breakdown b ON b.parent_series_id = s.parent_series_id AND b.breakdown = s.hierarchy_breakdown;
+COMMENT ON VIEW v_series_hierarchy IS 'Inferred additive hierarchy of generic series with the full label path in three languages (for example Assets > Direct investment in the international investment position) and the evidence of the breakdown the series belongs to. Children of one breakdown sum, with their sign, to the parent.';
 
 CREATE VIEW v_latest_observation AS
 SELECT * EXCLUDE (position)

@@ -71,6 +71,17 @@ SELECT * FROM (
     FROM (SELECT 1 FROM dim_series GROUP BY dataset_id, table_key, frequency, measure_code, unit_code, label_en
           HAVING count(*) > 1)
     UNION ALL
+    SELECT 'series_hierarchy', CASE WHEN count(*) FILTER (WHERE periods_matched < 0.8 * periods_checked) > 0 THEN 'ERROR'
+                                    WHEN count(*) FILTER (WHERE periods_matched < periods_checked) > 0 THEN 'WARN'
+                                    ELSE 'OK' END,
+           count(*)::VARCHAR || ' verified breakdowns of ' || count(DISTINCT parent_series_id)::VARCHAR
+           || ' aggregates place ' || (SELECT count(*) FROM dim_series WHERE parent_series_id IS NOT NULL)::VARCHAR
+           || ' series under a parent; ' || count(*) FILTER (WHERE periods_matched < periods_checked)::VARCHAR
+           || ' do not add up in every checked period (source inconsistencies, lowest share '
+           || coalesce(round(100 * min(periods_matched / periods_checked) FILTER (WHERE periods_checked > 0))::VARCHAR, '-')
+           || '%); see series_breakdown'
+    FROM series_breakdown
+    UNION ALL
     SELECT 'repo_operations', CASE WHEN count(*) > 0 AND count(*) FILTER (WHERE hy_rate_difference > 1e-8) = 0
                                    AND count(*) = count(hy_source_row) THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' REPO operation records on ' || count(DISTINCT operation_date)::VARCHAR || ' days; '

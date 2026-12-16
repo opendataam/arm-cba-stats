@@ -10,6 +10,7 @@ import xlrd
 from lxml import etree
 
 from . import config
+from .hierarchy import infer_hierarchy
 from .parser import SourceParser
 from .pdf import read_pdf, significant_units
 from .repo import parse_repo
@@ -315,9 +316,16 @@ def build() -> None:
         process_documents(connection, files, parser)
         insert(connection, "dim_dataset", parser.datasets.values())
         insert(connection, "dim_unit", unit_records())
-        insert(connection, "dim_series", parser.series)
         log.info("Scale-break rules adjust %d observations",
                  apply_scale_breaks(parser.series, parser.observations, load_scale_breaks()))
+        hierarchy, breakdowns = infer_hierarchy(parser.series, parser.observations,
+                                                {unit["unit_code"]: unit for unit in unit_records()})
+        for record in parser.series:
+            record.update(hierarchy[record["series_id"]])
+        log.info("Inferred %d breakdowns covering %d component series", len(breakdowns),
+                 sum(1 for fields in hierarchy.values() if fields["parent_series_id"]))
+        insert(connection, "dim_series", parser.series)
+        insert(connection, "series_breakdown", breakdowns)
         insert(connection, "observation", parser.observations)
         insert(connection, "observation_source", parser.sources)
         insert(connection, "source_text", parser.texts.values())

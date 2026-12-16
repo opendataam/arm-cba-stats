@@ -191,6 +191,11 @@ CREATE TABLE dim_series (
     table_label_en VARCHAR,
     table_label_ru VARCHAR,
     source_metadata VARCHAR,
+    parent_series_id VARCHAR,
+    hierarchy_breakdown INTEGER,
+    hierarchy_sign INTEGER,
+    hierarchy_level INTEGER NOT NULL DEFAULT 0,
+    is_aggregate BOOLEAN NOT NULL DEFAULT false,
     UNIQUE (source_file_id, table_index, row_index)
 );
 COMMENT ON TABLE dim_series IS 'Long-format generic series from complete CBA exports and selected CBA workbooks, with explicit frequency, measure and unit; translated labels are presentation fields.';
@@ -204,6 +209,11 @@ COMMENT ON COLUMN dim_series.unit_code IS 'Unit and scale of published values; s
 COMMENT ON COLUMN dim_series.unit_basis IS 'label: stated in the English or Armenian source label; cross_check: equal to a labelled series of another section; inferred: magnitude evidence. Rules are in data/metadata/unit_rules.csv.';
 COMMENT ON COLUMN dim_series.unit_note IS 'Evidence for a unit that the source labels do not state.';
 COMMENT ON COLUMN dim_series.table_index IS 'Position of the table in the source export, or the worksheet number of a workbook series. Source position only, not an identifier.';
+COMMENT ON COLUMN dim_series.parent_series_id IS 'Aggregate of the same table, frequency and unit of which this series is an additive component, inferred from the values (hierarchy.py): the parent equals the sum of its components in the checked periods. Evidence per breakdown is in series_breakdown. NULL for top-level series, for non-additive measures (rates, indices, shares) and for rows whose total could not be verified, such as rows of an incomplete breakdown or memorandum items.';
+COMMENT ON COLUMN dim_series.hierarchy_breakdown IS 'Breakdown of the parent that this component belongs to. 1 is the first breakdown; 2 and higher are alternative breakdowns of the same total listed by CBA (transport by type and by mode, the monetary base by sources and by uses). Sum the components of one breakdown only.';
+COMMENT ON COLUMN dim_series.hierarchy_sign IS '+1 for a component that is added, -1 for one that is subtracted (imports in net exports, liabilities in the net investment position). NULL without a parent.';
+COMMENT ON COLUMN dim_series.hierarchy_level IS 'Depth below the top-level series of the inferred hierarchy: 0 for series without a parent.';
+COMMENT ON COLUMN dim_series.is_aggregate IS 'true when other series are verified components of this one. Exclude aggregates (or keep only one level) before summing series of a table.';
 COMMENT ON COLUMN dim_series.row_index IS 'Position of the row in the source table (for workbooks: the row, or the column when periods run down the sheet); preserves the source ordering and its implicit hierarchy. Not an identifier.';
 
 CREATE TABLE observation (
@@ -225,6 +235,19 @@ COMMENT ON COLUMN observation.period_month IS 'Calendar month for daily, monthly
 COMMENT ON COLUMN observation.period_quarter IS 'Calendar quarter; NULL for annual series.';
 COMMENT ON COLUMN observation.scale_factor IS 'value * scale_factor is expressed in dim_series.unit_code. 1 except where data/metadata/scale_breaks.csv documents that CBA published some periods at another scale (for example million instead of thousand AMD).';
 COMMENT ON COLUMN observation.value_status IS 'reported, or a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator''s compiled range; treat edge zeros as missing unless a true zero is known.';
+
+CREATE TABLE series_breakdown (
+    parent_series_id VARCHAR NOT NULL,
+    breakdown INTEGER NOT NULL,
+    n_components INTEGER NOT NULL,
+    periods_checked INTEGER NOT NULL,
+    periods_matched INTEGER NOT NULL,
+    max_abs_difference DOUBLE,
+    PRIMARY KEY (parent_series_id, breakdown)
+);
+COMMENT ON TABLE series_breakdown IS 'Evidence for every inferred breakdown of an aggregate series: how many periods were checked and in how many the aggregate equals the signed sum of its components (value * scale_factor), within the rounding of the published values. Periods outside the aggregate''s compiled range or before any component is compiled are not checked. A breakdown is accepted when it adds up in at least 80% of the checked periods; the remaining periods are inconsistencies of the source.';
+COMMENT ON COLUMN series_breakdown.periods_checked IS 'Periods in which the aggregate is compiled, at least one component is compiled, and the aggregate or the sum is non-zero. 0 for breakdowns of all-zero rows, which are placed by their labels.';
+COMMENT ON COLUMN series_breakdown.max_abs_difference IS 'Largest absolute difference between the aggregate and the sum of its components over the checked periods, in the unit of the series.';
 
 CREATE TABLE meta_workbook_table (
     table_key VARCHAR PRIMARY KEY,
