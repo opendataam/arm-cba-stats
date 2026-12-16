@@ -156,7 +156,9 @@ class Group:
                 run = nodes[position + 1:position + 1 + size] if after else nodes[max(position - size, 0):position]
                 if len(run) < size:
                     break
-                for signs in ([1] * size, [1, -1]) if size == 2 else ([1] * size,):
+                # A difference is accepted only for a net row listed before its two components (net exports,
+                # assets less liabilities); after them, "air = transport - sea" would turn a total into a component.
+                for signs in ([1] * size, [1, -1]) if size == 2 and after else ([1] * size,):
                     share = self.matches(parent, run, after, signs)
                     if share is not None and (best is None or share > best[0]):
                         best = (share, run, signs)
