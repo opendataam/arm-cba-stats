@@ -51,10 +51,10 @@
 | cba_101 | 101 | Analytical Accounts of Depository Corporations of RA | ՀՀ ավանդային կազմակերպությունների ամփոփ ցուցանիշներ | Аналитические счета депозитных организаций РА | 3432 | 2003-01-31 | 2026-10-31 |
 | cba_102 | 102 | International reserves | Միջազգային պահուստներ | Международные резервы | 2129 | 2011-12-31 | 2026-09-30 |
 | cba_103 | 103 | Inflation expectations surveys | Գնաճային սպասումների հարցումներ | Обследования инфляционных ожиданий | 756 | 2011-03-31 | 2026-09-30 |
-| cba_105 | 105 | Credit terms surveys | Վարկային պայմանների հարցումներ | Обследования условий кредитования | 0 | — | — |
+| cba_105 | 105 | Credit terms surveys | Վարկային պայմանների հարցումներ | Обследования условий кредитования | 1338 | 2025-03-31 | 2025-09-30 |
 | cba_108 | 108 | Banking System Assets/GDP/Credits/GDP | Բանկային համակարգի ակտիվներ/ՀՆԱ/Վարկեր/ՀՆԱ | Активы банковской системы / ВВП, кредиты / ВВП | 52 | 2000-12-31 | 2025-12-31 |
-| cba_110 | 110 | SME loans granted to RA residents | ՀՀ ռեզիդենտներին տրված ՓՄՁ վարկերը | Кредиты МСП, предоставленные резидентам РА | 0 | — | — |
-| cba_111 | 111 | Signed factoring transactions provided by RA commercial banks | ՀՀ առևտրային բանկերի կողմից կնքված ֆակտորինգային գործարքներ | Заключенные факторинговые сделки коммерческих банков РА | 0 | — | — |
+| cba_110 | 110 | SME loans granted to RA residents | ՀՀ ռեզիդենտներին տրված ՓՄՁ վարկերը | Кредиты МСП, предоставленные резидентам РА | 1482 | 2020-12-31 | 2026-07-31 |
+| cba_111 | 111 | Signed factoring transactions provided by RA commercial banks | ՀՀ առևտրային բանկերի կողմից կնքված ֆակտորինգային գործարքներ | Заключенные факторинговые сделки коммерческих банков РА | 521 | 2022-01-31 | 2026-09-30 |
 | cba_112 | 112 | Loans given to RA residents by RA marzes | ՀՀ ռեզիդենտներին տրված վարկերն ըստ ՀՀ մարզերի | Кредиты резидентам РА по марзам (областям) РА | 0 | — | — |
 | cba_113 | 113 | Loans, leasing, factoring, letter of credit and repo provided to RA residents according to economic sectors | ՀՀ ռեզիդենտներին տրամադրված վարկերը, լիզինգ, ֆակտորինգ, ակրեդիտիվ և ռեպո ըստ տնտեսության ճյուղերի | Кредиты, лизинг, факторинг, аккредитивы и репо, предоставленные резидентам РА, по отраслям экономики | 24544 | 2017-01-31 | 2026-10-31 |
 | cba_114 | 114 | Loans provided to RA residents, leasing, factoring, letter of credit and repo, according to region of resource use, dynamic series | ՀՀ ռեզիդենտներին տրամադրված վարկերը, լիզինգ, ֆակտորինգ, ակրեդիտիվ և ռեպո, ըստ ռեսուրսների օգտագործման մարզի, դինամիկ շարք | Кредиты, лизинг, факторинг, аккредитивы и репо, предоставленные резидентам РА, по регионам использования средств, временные ряды | 2200 | 2019-12-31 | 2026-10-31 |
@@ -113,7 +113,7 @@
 | cba_205 | 205 | Meth.notes | Մեթոդական պարզաբանում | Методологические пояснения | 0 | — | — |
 | cba_206 | 206 | Metadata | Մետատվյալներ | Метаданные | 0 | — | — |
 | cba_213 | 213 | Mandatory pension system indicators (time series) | Պարտադիր կենսաթոշակային ֆոնդերի հիմնական ցուցանիշներ (շարքեր) | Показатели обязательной пенсионной системы (временные ряды) | 2422 | 2015-06-30 | 2026-10-31 |
-| cba_215 | 215 | The number of resident individuals (including individual entrepreneurs) who have received loans from Armenian banks and credit organizations, according to the data from the credit registry of the Central Bank of Armenia | ՀՀ բանկերից և վարկային կազմակերպություններից վարկեր ստացած ռեզիդենտ ֆիզիկական անձանց (այդ թվում անհատ ձեռնարկատերերի) քանակներ՝ ըստ ՀՀ ԿԲ վարկային ռեգիստրի տվյալների | Число физических лиц — резидентов (включая индивидуальных предпринимателей), получивших кредиты в банках и кредитных организациях Армении, по данным кредитного регистра ЦБА | 0 | — | — |
+| cba_215 | 215 | The number of resident individuals (including individual entrepreneurs) who have received loans from Armenian banks and credit organizations, according to the data from the credit registry of the Central Bank of Armenia | ՀՀ բանկերից և վարկային կազմակերպություններից վարկեր ստացած ռեզիդենտ ֆիզիկական անձանց (այդ թվում անհատ ձեռնարկատերերի) քանակներ՝ ըստ ՀՀ ԿԲ վարկային ռեգիստրի տվյալների | Число физических лиц — резидентов (включая индивидуальных предпринимателей), получивших кредиты в банках и кредитных организациях Армении, по данным кредитного регистра ЦБА | 234 | 2024-09-30 | 2026-10-31 |
 | cba_217 | 217 | Financial Market Interest Rates | Ֆինանսական շուկայի տոկոսադրույքներ | Процентные ставки финансового рынка | 0 | — | — |
 | cba_219 | 219 | Interest rates of the CBA operations in financial markets | Ֆինանսական շուկայում ՀՀ ԿԲ գործառնությունների տոկոսադրույքներ | Процентные ставки по операциям ЦБА на финансовом рынке | 438 | 2004-03-08 | 2026-11-03 |
 | cba_221 | 221 | Financial market interest rates (monthly) | Ֆինանսական շուկայի տոկոսադրույքները (ամսական) | Процентные ставки финансового рынка (ежемесячно) | 63282 | 2000-01-31 | 2026-10-31 |
@@ -145,8 +145,8 @@
 | cba_288 | 288 | Repo market turnover | Ռեպո շուկայի շրջանառություն | Оборот рынка репо | 0 | — | — |
 | cba_290 | 290 | Interbank credit market turnover | Միջբանկային վարկային շուկայի շրջանառություն | Оборот межбанковского кредитного рынка | 0 | — | — |
 | cba_292 | 292 | Swap transactions | Սվոփ գործառնություններ | Своп-операции | 0 | — | — |
-| cba_294 | 294 | Financial leasing by bank | ՀՀ առևտրային բանկերի կողմից տրամադրված լիզինգի վերաբերյալ | Финансовый лизинг коммерческих банков | 0 | — | — |
-| cba_296 | 296 | Financial leasing by credit organizations | ՀՀ վարկային կազմակերպությունների կողմից տրամադրված լիզինգի վերաբերյալ | Финансовый лизинг кредитных организаций | 0 | — | — |
+| cba_294 | 294 | Financial leasing by bank | ՀՀ առևտրային բանկերի կողմից տրամադրված լիզինգի վերաբերյալ | Финансовый лизинг коммерческих банков | 528 | 2024-03-31 | 2026-09-30 |
+| cba_296 | 296 | Financial leasing by credit organizations | ՀՀ վարկային կազմակերպությունների կողմից տրամադրված լիզինգի վերաբերյալ | Финансовый лизинг кредитных организаций | 384 | 2024-03-31 | 2025-12-31 |
 | cba_297 | 297 | GDP components calculated by Expenditure approach | Եկամուտների օգտագործման եղանակով հաշվարկված ՀՆԱ-ի բաղադրատարրերը | Компоненты ВВП, рассчитанные методом использования доходов | 3016 | 2012-12-31 | 2026-09-30 |
 | cba_299 | 299 | GDP components calculated by Income approach (NACE 2) | Եկամուտների ձևավորման եղանակով հաշվարկված ՀՆԱ-ի բաղադրատարրերն ՏԳՏՀԴ Խմբ. 2 | Компоненты ВВП, рассчитанные методом формирования по источникам доходов (КДЕС ред. 2) | 0 | — | — |
 | cba_301 | 301 | Guaranteed Attracted Funds Of the RA Banking System | ՀՀ բանկային համակարգի երաշխավորված ներգրավված միջոցներ | Гарантированные привлеченные средства банковской системы РА | 0 | — | — |
@@ -652,15 +652,15 @@
 |---|---|---|
 | bulletin_revisions | OK | 721 of 9626 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source |
 | bulletin_scale_conflicts | OK | 0 Statistical overview edition values differ from the chosen value by about 1000 times (an undeclared change of scale between editions; declare it in bulletin.py) |
-| cross_language_value_mismatch | WARN | 106 values differing by more than 1e-9 of their magnitude (at least 1e-9) |
+| cross_language_value_mismatch | WARN | 132 values on which the English and Armenian versions differ by more than 1e-9 of their magnitude (cba_235 76, cba_110 26, cba_72 12, cba_116 5, cba_221 5, cba_194 4, cba_223 3, cba_213 1); see v_language_difference |
 | duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
-| edge_zero_observations | WARN | 28016 leading zeros, 26767 trailing zeros and 39497 values of all-zero series flagged in observation.value_status |
+| edge_zero_observations | WARN | 28120 leading zeros, 26821 trailing zeros and 39627 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 816628 canonical observations |
-| generic_series | OK | 9599 series in 66 datasets |
+| generic_observations | OK | 821115 canonical observations |
+| generic_series | OK | 10269 series in 72 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
-| generic_series_units | OK | 0 generic series without unit and scale; 6526 from source labels, 2839 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
+| generic_series_units | OK | 0 generic series without unit and scale; 7196 from source labels, 2839 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
 | implausible_operation_rates | WARN | 2 market and REPO operations with a negative rate, a rate above 50% or a weighted average outside the minimum and maximum (government_bonds EUR) |
 | implausible_values | WARN | 31 isolated spikes in 23 series (cba_117, cba_148, cba_221) and 322 zero exchange rates or index levels flagged in observation.value_status; the published value is kept |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
@@ -671,10 +671,10 @@
 | raw_word_documents | OK | 963 extracted DOC/DOCX text units |
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
 | repo_operations | OK | 9683 REPO operation records on 411 days; 9683 matched to the Armenian workbook, 0 with rate differences |
-| scale_adjusted_observations | WARN | 2402 observations in 45 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
-| series_hierarchy | WARN | 1042 verified breakdowns of 1024 aggregates place 4887 series under a parent; 91 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
+| scale_adjusted_observations | WARN | 2516 observations in 47 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
+| series_hierarchy | WARN | 1048 verified breakdowns of 1030 aggregates place 4910 series under a parent; 91 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
 | series_label_collisions | WARN | 32 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
-| source_cell_lineage | OK | 1655109 generic value-level source links |
+| source_cell_lineage | OK | 1661312 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
@@ -682,7 +682,8 @@
 | unexplained_scale_breaks | OK | 0 series with a stable level shift of about 1000 times; document real scale breaks in data/metadata/scale_breaks.csv |
 | unified_observation_keys | OK | 0 duplicate (origin, series, comparison, date) keys in v_observation |
 | unknown_unit_codes | OK | 0 unit codes used in v_observation but missing from dim_unit |
-| unnormalized_workbooks | WARN | 23 downloaded workbooks in 14 sections are kept only as raw cells, not normalized (sections 32, 44, 105, 110, 111, 134, 137, 215, 255, 279, 294, 296, 301, 306); see v_file_coverage |
+| unnormalized_workbooks | WARN | 15 downloaded workbooks in 8 sections are kept only as raw cells, not normalized (sections 32, 44, 134, 137, 255, 279, 301, 306); see v_file_coverage |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
-| workbook_tables | OK | 129 of 129 declared workbook tables normalized into 6334 series; 6334 matched to Armenian workbooks |
+| workbook_tables | OK | 150 of 150 declared workbook tables normalized into 7004 series; 7004 matched to Armenian workbooks |
+| workbook_values_without_armenian | WARN | 1821 workbook values have no Armenian counterpart to check them against (an Armenian sheet or column that is missing or cannot be paired) (cba_223 1657 in 53 periods, cba_251 156 in 1 periods, cba_221 7 in 1 periods, cba_102 1 in 1 periods) |
