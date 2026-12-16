@@ -34,6 +34,12 @@ CBA publishes most tables in English and Armenian, and the build keeps both vers
 
 Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English, and the Armenian claims sheet of section 279 leaves eight classes of June 2026 (ship, aircraft, railway, credit, financial loss and litigation insurance) empty.
 
+## Year-to-date values and corrected labels
+
+The insurance export of section 65 gives premiums, reinsurance premiums and claims as sums since the start of the year: the value of the second quarter holds the first two quarters. These series carry `dim_series.accumulation = 'year_to_date'` (also in `v_observation`), and `v_year_to_date_period` derives the values of the quarters themselves, which equal the quarterly premiums of section 68 and claims of section 279. Do not sum year-to-date values over a year or plot them as quarterly flows. The rules and their evidence are in `data/metadata/accumulation.csv`, and the `year_to_date_series` check reports them.
+
+Where CBA labels a row wrongly in its own sources, the labels are corrected and `dim_series.label_note` says why, while the published labels stay in `source_text` and `observation_source` (`data/metadata/label_corrections.csv`). The first row of the insurance amount export (section 70) is labelled non-life insurance claims in English and Armenian but holds the total insured amount. Known misspellings in official English labels and titles, such as "Exteranl debt" and "Goods and sevices", are corrected in display labels only (`series_meta.ENGLISH_TYPOS`); series identifiers keep the published text.
+
 ## Units
 
 Units are taken from the English or Armenian row label when it states both scale and unit. For sections whose labels state only a currency, `data/metadata/unit_rules.csv` assigns the scale with written evidence: `cross_check` means equality with a labelled series of another section, `inferred` means magnitude evidence. Check `dim_series.unit_basis` and `unit_note` before relying on an inferred scale. The quality checks report series without a unit, unknown unit codes, byte-identical exports normalized twice and duplicate keys in `v_observation`.

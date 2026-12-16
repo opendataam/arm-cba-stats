@@ -68,7 +68,7 @@
 | cba_125 | 125 | Specialized people | Ներդրումային ծառայություններ մատուցող անձինք | Лица, оказывающие инвестиционные услуги | 0 | — | — |
 | cba_129 | 129 | E-Money | Էլեկտրոնային փողերի սպասարկման վերաբերյալ տեղեկատվություն | Электронные деньги | 0 | — | — |
 | cba_130 | 130 | Mandatory of pension funds | Պարտադիր կենսաթոշակային ֆոնդեր | Обязательные пенсионные фонды | 0 | — | — |
-| cba_132 | 132 | Payment sysytem | Վճարահաշվարկային համակարգ | Платежная система | 0 | — | — |
+| cba_132 | 132 | Payment system | Վճարահաշվարկային համակարգ | Платежная система | 0 | — | — |
 | cba_134 | 134 | Financial Stability | Ֆինանսական կայունություն | Финансовая стабильность | 1355 | 2012-01-31 | 2026-10-31 |
 | cba_137 | 137 | RA payment infrastructure | ՀՀ վճարային ենթակառուցվածքը | Платежная инфраструктура РА | 800 | 2020-03-31 | 2026-09-30 |
 | cba_138 | 138 | Statistics of the External Sector | Արտաքին հատվածի վիճակագրություն | Статистика внешнего сектора | 0 | — | — |
@@ -151,7 +151,7 @@
 | cba_299 | 299 | GDP components calculated by Income approach (NACE 2) | Եկամուտների ձևավորման եղանակով հաշվարկված ՀՆԱ-ի բաղադրատարրերն ՏԳՏՀԴ Խմբ. 2 | Компоненты ВВП, рассчитанные методом формирования по источникам доходов (КДЕС ред. 2) | 0 | — | — |
 | cba_301 | 301 | Guaranteed Attracted Funds Of the RA Banking System | ՀՀ բանկային համակարգի երաշխավորված ներգրավված միջոցներ | Гарантированные привлеченные средства банковской системы РА | 92 | 2021-03-31 | 2026-09-30 |
 | cba_303 | 303 | Monthly transfers received from abroad in the name of individuals through RA banks and made abroad by individuals from RA | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրներից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված ամսական փոխանցումներ | Ежемесячные переводы из-за рубежа на имя физических лиц через банки РА и переводы физических лиц из РА за рубеж | 2616 | 2007-01-31 | 2026-10-31 |
-| cba_306 | 306 | RA Banking System Capital adequacy and liqudity normativs | ՀՀ բանկային համակարգի կապիտալի համարժեքության և իրացվելիության նորմատիվները | Нормативы достаточности капитала и ликвидности банковской системы РА | 747 | 2006-12-31 | 2026-10-31 |
+| cba_306 | 306 | RA Banking System Capital adequacy and liquidity normativs | ՀՀ բանկային համակարգի կապիտալի համարժեքության և իրացվելիության նորմատիվները | Нормативы достаточности капитала и ликвидности банковской системы РА | 747 | 2006-12-31 | 2026-10-31 |
 | cba_307 | 307 | Gross Domestic Product, according to the methodology of system of national accounts (SNA 1993) | Համախառն ներքին արդյունք (Աղբյուրը` ՀՀ Վիճակագրական Կոմիտե), ըստ Ազգային հաշիվների համակարգ 1993թ. ձեռնարկի մեթոդաբանության | Валовой внутренний продукт (источник: Статистический комитет РА) по методологии Системы национальных счетов 1993 года | 11557 | 2000-03-31 | 2014-12-31 |
 | cba_309 | 309 | Money Transfers | Դրամական փոխանցումներ | Денежные переводы | 0 | — | — |
 | cba_313 | 313 | Total money transfers of individuals sent to and received from abroad through commercial banks of RA by currencies | ՀՀ բանկերի միջոցով ֆիզիկական անձանց անունով արտերկրից մուտք եղած և ՀՀ-ից ֆիզիկական անձանց կողմից արտերկիր կատարված փոխանցումներ ըստ արժույթների | Денежные переводы физических лиц из-за рубежа и за рубеж через коммерческие банки РА, по валютам | 0 | — | — |
@@ -666,6 +666,7 @@
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
 | integrated_project_qc | OK | 2 vendored source databases verified with no ERROR quality checks |
 | integrated_property_observations | OK | 1940 observations imported from arm-cba-propmon |
+| label_corrections | OK | 1 series labels corrected where CBA labels the row wrongly in its own sources (cba_70); see dim_series.label_note |
 | market_operations | OK | 4326 operations (fx_swaps 908, government_bonds 2739, interbank_loans 679); 2370 matched to the other language, 164 rows of the other language split or labelled differently, 0 day-currency totals differing between the languages |
 | raw_pdf_pages | OK | 2468 extracted PDF pages |
 | raw_word_documents | OK | 963 extracted DOC/DOCX text units |
@@ -687,3 +688,4 @@
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
 | workbook_tables | OK | 160 of 160 declared workbook tables normalized into 7970 series; 7970 matched to Armenian workbooks |
 | workbook_values_without_armenian | WARN | 1829 workbook values have no Armenian counterpart to check them against (an Armenian sheet or column that is missing or cannot be paired) (cba_223 1657 in 53 periods, cba_251 156 in 1 periods, cba_279 8 in 1 periods, cba_221 7 in 1 periods, cba_102 1 in 1 periods) |
+| year_to_date_series | WARN | 3 series (cba_65) are published as sums since the start of the year (dim_series.accumulation); 1 period values derived in v_year_to_date_period are negative |

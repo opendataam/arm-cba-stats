@@ -48,6 +48,8 @@ Type: `BASE TABLE`. Long-format generic series from complete CBA exports and sel
 | hierarchy_sign | INTEGER | True | +1 for a component that is added, -1 for one that is subtracted (imports in net exports, liabilities in the net investment position). NULL without a parent. |
 | hierarchy_level | INTEGER | False | Depth below the top-level series of the inferred hierarchy: 0 for series without a parent. |
 | is_aggregate | BOOLEAN | False | true when other series are verified components of this one. Exclude aggregates (or keep only one level) before summing series of a table. |
+| accumulation | VARCHAR | True | year_to_date: each value is the sum since the start of the calendar year (the second quarter holds the first two quarters); v_year_to_date_period derives the values of the periods themselves. NULL: values of the period itself or a stock. Rules with evidence are in data/metadata/accumulation.csv. |
+| label_note | VARCHAR | True | Why the labels differ from the published ones: CBA labels the row wrongly in its own sources (data/metadata/label_corrections.csv). The published labels stay in source_text and observation_source.source_label. |
 
 ## `main.dim_unit`
 
@@ -503,6 +505,7 @@ Type: `VIEW`. Latest period for every logical series and comparison basis; endpo
 | is_aggregate | BOOLEAN | True | — |
 | frequency | VARCHAR | True | — |
 | comparison_code | VARCHAR | True | — |
+| accumulation | VARCHAR | True | — |
 | observation_date | DATE | True | — |
 | period_label | VARCHAR | True | — |
 | period_year | INTEGER | True | — |
@@ -557,6 +560,7 @@ Type: `VIEW`. Unified long-format observations from generic CBA sections, price 
 | is_aggregate | BOOLEAN | True | — |
 | frequency | VARCHAR | True | — |
 | comparison_code | VARCHAR | True | — |
+| accumulation | VARCHAR | True | — |
 | observation_date | DATE | True | — |
 | period_label | VARCHAR | True | — |
 | period_year | INTEGER | True | — |
@@ -687,6 +691,23 @@ Type: `VIEW`. Armenian workbook text cells joined to trilingual translations wit
 | text_ru | VARCHAR | True | — |
 | url | VARCHAR | True | — |
 | local_path | VARCHAR | True | — |
+
+## `main.v_year_to_date_period`
+
+Type: `VIEW`. Values of the periods themselves for series published as sums since the start of the year (dim_series.accumulation = year_to_date): period_value is the year-to-date value less that of the previous period of the same year, or the value itself in the first period of the year; NULL when the previous period is missing.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| dataset_id | VARCHAR | True | — |
+| series_id | VARCHAR | True | — |
+| label_en | VARCHAR | True | — |
+| frequency | VARCHAR | True | — |
+| unit_code | VARCHAR | True | — |
+| observation_id | VARCHAR | True | — |
+| period_date | DATE | True | — |
+| period_label | VARCHAR | True | — |
+| year_to_date_value | DOUBLE | True | — |
+| period_value | DOUBLE | True | — |
 
 ## `price.dim_comparison`
 
