@@ -9,7 +9,9 @@ from arm_cba_stats.workbook_series import (
     Grid,
     Layout,
     PeriodParser,
+    Series,
     Table,
+    armenian_history,
     cell_period,
     column_paths,
     row_labels,
@@ -130,6 +132,39 @@ def test_a_missing_month_or_a_wrong_written_year_fails_the_count():
     wrong_year = [["January 2025", 3] if row[0] == "January 2026" else row for row in ISSUANCE]
     with pytest.raises(ValueError, match="counting back"):
         rows_table(grid_of(wrong_year), layout, table(), True)
+
+
+def test_two_digit_years_next_to_a_month_are_checked_too():
+    # The Armenian Table 5 writes "Դեկտեմբեր 18" and "Հունվար24 թ․" next to some months.
+    layout = Layout(first=3, header_rows=(2,), last_period_cell=(1, 1))
+    marked = [["December 25", 2] if row[0] == "December" else ["January26 thr.", 3] if row[0] == "January 2026"
+              else row for row in ISSUANCE]
+    series, _ = rows_table(grid_of(marked), layout, table(), True)
+    assert values(series[0])[date(2025, 12, 31)] == 2 and values(series[0])[date(2026, 1, 31)] == 3
+    wrong_year = [["December 24", 2] if row[0] == "December" else row for row in ISSUANCE]
+    with pytest.raises(ValueError, match="counting back"):
+        rows_table(grid_of(wrong_year), layout, table(), True)
+
+
+def test_armenian_periods_before_the_english_table_move_into_the_english_series():
+    hy_file = {"file_id": "hy", "lang": "hy"}
+
+    def series(position, label, dated):
+        item = Series(position=position, path=[label])
+        item.values = {period: (value, period.strftime("%B"), f"B{row}") for row, (period, value) in enumerate(dated, 3)}
+        return item
+
+    early, late = date(2018, 12, 31), date(2019, 1, 31)
+    english = [series(2, "Issued", [(late, 5.0)]), series(3, "Redeemed", [(late, 1.0)])]
+    armenian = [series(2, "Թողարկված", [(early, 4.0), (late, 5.0)]), series(3, "Մարված", [(early, 0.0), (late, 1.0)])]
+    with pytest.raises(ValueError, match="no Armenian pair"):
+        armenian_history(english, {0: armenian[0]}, hy_file, "flow")
+    assert early not in english[0].values  # nothing moves while a series is unpaired
+    assert armenian_history(english, {0: armenian[0], 1: armenian[1]}, hy_file, "flow") == 2
+    assert values(english[0]) == {early: 4.0, late: 5.0} and values(english[1]) == {early: 0.0, late: 1.0}
+    assert english[0].values[early][2] == "flow!B3" and english[0].files == {early: hy_file}
+    # The moved values are no longer Armenian copies of themselves; the common period still is.
+    assert list(armenian[0].values) == [late]
 
 
 def test_label_units_set_unit_and_scale_by_top_level_label_and_must_cover_english_labels():

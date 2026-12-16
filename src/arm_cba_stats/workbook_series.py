@@ -130,6 +130,8 @@ class Table:
     block: int = 0                   # dim_series.table_index of a table that shares its sheet with others, instead
                                      # of the sheet number; unique within the workbook (sheet * 10 + order when
                                      # the workbook has other sheets)
+    hy_history: bool = False         # the Armenian table starts earlier: its periods before the first English
+                                     # period are stored from the Armenian workbook (paired series only)
 
 
 @dataclass(frozen=True)
@@ -349,13 +351,15 @@ def _pension_funds():
         Table(key="pension_funds/share_changes", sheet=3, layout="snapshot", unit="piece", en=changes, hy=changes,
               unit_cell=(2, 1), unit_text=r"^num$", block=31, **common),
         Table(key="pension_funds/share_issuance_redemption", sheet=3, layout="rows", unit="thousand_amd",
-              en=issuance, hy=issuance, block=32, unit_basis="cross_check",
+              en=issuance, hy=issuance, block=32, unit_basis="cross_check", hy_history=True,
               unit_note="Table 5 names months without years: they are counted back from the month of Table 4 on "
-                        "the same sheet (October 2026 in the 2026 edition). The English table states no unit; the "
+                        "the same sheet (October 2026 in the 2026 edition) and checked against the years that the "
+                        "Armenian table writes next to December and January. The English table states no unit; the "
                         "Armenian one states thousand AMD. Both are confirmed by section 213: the monthly net "
                         "change equals the change in the number of shares times the net asset value per share "
-                        "with a median difference of 1.9% (over 40% when shifted by a year). The Armenian table "
-                        "starts in August 2014, the English one in January 2019.", **common),
+                        "with a median difference of 1.9% in 2019-2026 and 3.1% in 2015-2018 (over 40% when "
+                        "shifted by a year). The English table starts in January 2019; August 2014 - December 2018 "
+                        "are read from the Armenian table.", **common),
     ]
 
 
@@ -822,7 +826,7 @@ def counted_months(grid: Grid, layout: Layout, table: Table) -> list[tuple[int, 
     """Rows naming months without years, dated back from the date of the last row (layout.last_period_cell).
 
     Every row must name the month before the next one, so a missing or repeated month fails the table, and a
-    year written next to a month name ("Հունվար 2025թ․") must be the counted year.
+    year written next to a month name ("Հունվար 2025թ․", "Դեկտեմբեր 18", "Հունվար24 թ․") must be the counted year.
     """
     anchor = cell_period(grid, layout.last_period_cell, table.frequency)
     if anchor is None or table.frequency != "monthly":
@@ -830,9 +834,10 @@ def counted_months(grid: Grid, layout: Layout, table: Table) -> list[tuple[int, 
     rows = []
     for row in range(layout.first, last_row(grid, layout) + 1):
         text = clean_text(grid.raw(row, layout.period_col)[0])
-        words = re.findall(r"[^\W\d_]+|\d{4}", (text or "").casefold())
+        words = re.findall(r"[^\W\d_]+|\d{4}|\d{2}", (text or "").casefold())
         if words and (month := month_number(words[0])):
-            rows.append((row, month, next((int(word) for word in words if word.isdigit()), None), text))
+            year = next((int(word) for word in words if word.isdigit()), None)
+            rows.append((row, month, year + 2000 if year is not None and year < 100 else year, text))
     year, month = anchor[0].year, anchor[0].month
     periods = []
     for row, named, written_year, text in reversed(rows):
@@ -1033,6 +1038,31 @@ def position_labels(english: list[Series], armenian: list[Series], pairs: dict, 
         if index not in filled and (label := labels.get(item.position)):
             filled[index] = Series(position=item.position, path=[label])
     return filled
+
+
+def armenian_history(english: list[Series], pairs: dict, hy_file: dict, hy_sheet: str) -> int:
+    """Move the periods that the paired Armenian series give before the first English period into the English
+    series, with the Armenian workbook as their source; return the number of values added.
+
+    Every English series must have its Armenian pair, so that the earlier periods of one series are not stored
+    without those of the others.
+    """
+    unpaired = [item.label for index, item in enumerate(english) if index not in pairs]
+    if unpaired:
+        raise ValueError(f"{len(unpaired)} English series have no Armenian pair for the earlier periods: "
+                         f"{unpaired[0]!r}")
+    start = min((min(item.values) for item in english if item.values), default=None)
+    added = 0
+    for index, item in enumerate(english):
+        armenian = pairs[index]
+        for period_date in sorted(key for key in armenian.values if start is None or key < start):
+            value, raw_period, ref = armenian.values.pop(period_date)
+            item.values[period_date] = (value, raw_period, ref if "!" in ref else f"{hy_sheet}!{ref}")
+            item.files[period_date] = armenian.files.get(period_date, hy_file)
+            if period_date in armenian.extra:
+                item.extra[period_date] = armenian.extra.pop(period_date)
+            added += 1
+    return added
 
 
 def label_unit(table: Table, item: Series, english: bool) -> None:
@@ -1641,6 +1671,13 @@ def parse_table(connection, table: Table, en_file: dict, hy_file: dict | None, p
         pairs = match_armenian(en_series, hy_series)
         if table.layout == "columns" and hy_grid is not None and hy_series and not table.levels:
             pairs = position_labels(en_series, hy_series, pairs, row_labels(hy_grid, table.hy, table))
+    if table.hy_history and hy_series:
+        try:
+            added = armenian_history(en_series, pairs, hy_file, hy_sheet)
+            log.info("%s: %d earlier values from the Armenian workbook", table.key, added)
+        except ValueError as error:
+            hy_error = f"Armenian history not added: {error}"
+            log.warning("%s: %s", table.key, hy_error)
     dataset_id = f"cba_{table.section}"
     armenian_only = table.source_lang == "hy"
     if armenian_only:
