@@ -10,8 +10,8 @@ The root source is the [CBA statistics portal](https://www.cba.am/en/statistics)
 | Files | 467 |
 | Exports | 256 |
 | Documents | 211 |
-| Observations | 854068 |
-| Generic | 838869 |
+| Observations | 855184 |
+| Generic | 839985 |
 | Series | 11360 |
 | Cells | 2282448 |
 | Pdf Pages | 2468 |

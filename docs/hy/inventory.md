@@ -132,7 +132,7 @@
 | cba_255 | 255 | Survey for Financial System Participants | Մակրոտնտեսական ցուցանիշների սպասումների վերաբերյալ ֆինանսական շուկայի մասնակիցների հարցում | Опрос участников финансового рынка об ожиданиях макроэкономических показателей | 13440 | 2017-09-30 | 2026-12-31 |
 | cba_257 | 257 | Survey for Financial System Participants | Մակրոտնտեսական ցուցանիշների սպասումների վերաբերյալ ֆինանսական շուկայի մասնակիցների հարցում | Опрос участников финансового рынка об ожиданиях макроэкономических показателей | 0 | — | — |
 | cba_259 | 259 | Households’ inflation perceptions and expectations survey data (quarterly) | ՀՀ տնային տնտեսությունների գնաճային ընկալումների և սպասումների հարցման արդյունքներ (եռամսյակային) | Данные обследования восприятия и ожиданий инфляции домашними хозяйствами (ежеквартально) | 0 | — | — |
-| cba_261 | 261 | Statistical overview | Վիճակագրական ամփոփագիր | Статистический обзор | 9626 | 2024-01-31 | 2026-09-30 |
+| cba_261 | 261 | Statistical overview | Վիճակագրական ամփոփագիր | Статистический обзор | 10742 | 2019-01-31 | 2026-09-30 |
 | cba_265 | 265 | Meth.notes | Մեթոդական պարզաբանում | Методологические пояснения | 0 | — | — |
 | cba_267 | 267 | Meth.notes | Մեթոդական պարզաբանում | Методологические пояснения | 0 | — | — |
 | cba_273 | 273 | Current and capital accounts | Ընթացիկ և կապիտալ հաշիվներ | Счет текущих операций и счет операций с капиталом | 60769 | 1993-03-31 | 2026-06-30 |
@@ -650,14 +650,14 @@
 
 | Check | Status | Details |
 |---|---|---|
-| bulletin_revisions | OK | 721 of 9626 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source |
+| bulletin_revisions | OK | 815 of 10742 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source (a value of the PDF-only editions counts only beyond the rounding of its printed text) |
 | bulletin_scale_conflicts | OK | 0 Statistical overview edition values differ from the chosen value by about 1000 times (an undeclared change of scale between editions; declare it in bulletin.py) |
 | cross_language_value_mismatch | WARN | 143 values on which the English and Armenian versions differ by more than 1e-9 of their magnitude (cba_235 76, cba_110 26, cba_72 12, cba_134 7, cba_116 5, cba_221 5, cba_194 4, cba_223 3, cba_306 3, cba_213 1, cba_279 1); see v_language_difference |
 | duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
 | edge_zero_observations | WARN | 28185 leading zeros, 26827 trailing zeros and 39633 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 838869 canonical observations |
+| generic_observations | OK | 839985 canonical observations |
 | generic_series | OK | 11235 series in 79 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
 | generic_series_units | OK | 0 generic series without unit and scale; 8151 from source labels, 2849 by cross-check, 234 inferred, 1 corrected against a wrong label (data/metadata/unit_rules.csv) |
@@ -673,9 +673,9 @@
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
 | repo_operations | OK | 9683 REPO operation records on 411 days; 9683 matched to the Armenian workbook, 0 with rate differences |
 | scale_adjusted_observations | WARN | 3263 observations in 55 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
-| series_hierarchy | WARN | 1051 verified breakdowns of 1033 aggregates place 4933 series under a parent; 92 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
+| series_hierarchy | WARN | 1054 verified breakdowns of 1036 aggregates place 4943 series under a parent; 95 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
 | series_label_collisions | WARN | 32 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
-| source_cell_lineage | OK | 1696253 generic value-level source links |
+| source_cell_lineage | OK | 1705804 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |

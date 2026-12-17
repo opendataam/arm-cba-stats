@@ -272,7 +272,7 @@ Type: `BASE TABLE`. Value-level lineage from canonical generic observations to E
 | source_period | VARCHAR | False | — |
 | source_value | DOUBLE | True | — |
 | source_value_text | VARCHAR | True | — |
-| value_difference | DOUBLE | True | Source value minus the canonical value: the difference between language versions, or for the Statistical overview the revision of an earlier monthly edition against the latest one. |
+| value_difference | DOUBLE | True | Source value minus the canonical value: the difference between language versions, or for the Statistical overview the revision of an earlier monthly edition against the latest one. The January-July 2025 editions exist only as PDF, which prints rounded values: a difference within half a unit of the last digit of source_value_text (the printed text) is rounding. |
 
 ## `main.pdf_link`
 
