@@ -677,7 +677,7 @@
 | scale_adjusted_observations | WARN | 3267 observations in 55 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
 | series_hierarchy | WARN | 1057 verified breakdowns of 1040 aggregates place 4955 series under a parent; 69 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
 | series_label_collisions | WARN | 32 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
-| source_cell_lineage | OK | 1709831 generic value-level source links |
+| source_cell_lineage | OK | 1711964 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_errors | OK | 376 values documented as published wrongly by CBA (cba_221 237, cba_49 33, cba_110 26, cba_101 22, cba_52 21, cba_215 9, cba_103 6, cba_116 6, cba_306 4, cba_198 3, cba_223 3, cba_100 2, cba_51 2, cba_213 1, cba_50 1): 347 flagged source_error and 29 taken from the Armenian version where only the English one is wrong; see the source_error table and data/metadata/source_errors.csv |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
