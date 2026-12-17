@@ -5,7 +5,8 @@ edition repeats the same tables with a short window: December of the previous ye
 year. Tables that repeat another section (balance of payments, investment position, external debt, monetary
 aggregates, analytical accounts, loans and deposits by sector) are not normalized again; the tables declared here
 have no other machine-readable source. Editions are merged: a period takes the value of the latest edition that
-contains it, and every edition is kept in observation_source with its difference from that value (a revision).
+contains it (at the highest precision any edition gives that value), and every edition is kept in observation_source
+with its difference from that value (a revision).
 """
 
 from __future__ import annotations
@@ -13,10 +14,12 @@ from __future__ import annotations
 import calendar
 import json
 import logging
+import math
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
+from itertools import pairwise
 from typing import NamedTuple
 
 from . import series_meta
@@ -152,6 +155,11 @@ def month_periods(grid: Grid) -> tuple[int, dict[int, tuple[date, str]]]:
             return row, periods
         dates = date_columns(grid, row)
         if len(dates) >= 2:
+            ordered = [dates[col] for col in sorted(dates)]
+            if any(right <= left for left, right in pairwise(ordered)):
+                # The March 2026 edition of 8.3 heads its March column "31.01.2026": a misdated heading cannot be
+                # told from a misplaced column, so the edition of the table is not read.
+                raise ValueError(f"Date columns of row {row} are not in date order: a heading is misdated")
             return row, {col: (value, clean_text(grid.text(row, col))) for col, value in dates.items()}
     raise ValueError("No row of month letters or dates")
 
@@ -350,7 +358,7 @@ class Source(NamedTuple):
     section: str                     # sheet and cell of a workbook, or table and page of a PDF edition
     file: dict
     factor: float                    # scale rule: value * factor is expressed in the series unit
-    rounding: float = 0.0            # PDF editions print rounded values: half a unit of the last printed digit
+    rounding: float = 0.0            # half a unit of the last digit the value carries (see stored_rounding)
     text: str | None = None          # the printed value of a PDF edition
 
     @property
@@ -358,7 +366,23 @@ class Source(NamedTuple):
         return self.value * self.factor
 
 
+def stored_rounding(value: float) -> float:
+    """Half a unit of the last decimal a workbook value carries.
+
+    Editions store values at different precision: most hold tables 8.2, 8.4 and 8.6 in whole units, while the May and
+    July 2026 editions hold decimals (11306.147 for May 2026, which the June edition holds as 11306), and some ratios
+    come with one decimal in one edition and two in the next. A zero carries no rounding.
+    """
+    if value == 0:
+        return 0.0
+    for decimals in range(7):
+        if abs(value - round(value, decimals)) <= 2 * math.ulp(value):  # 5672.238085000001 has six decimals
+            return 0.5 * 10.0 ** -decimals
+    return 0.0
+
+
 def same_value(left: Source, right: Source) -> bool:
+    """Equal within the rounding of the less precise of the two values."""
     tolerance = max(1e-6 * max(1.0, abs(left.scaled)), left.rounding * abs(left.factor),
                     right.rounding * abs(right.factor))
     return abs(left.scaled - right.scaled) <= tolerance + 1e-12
@@ -367,52 +391,44 @@ def same_value(left: Source, right: Source) -> bool:
 def resolve(candidates: dict[date, list[Source]]) -> dict[date, Source]:
     """Choose one value per period among the editions that publish it.
 
-    Equal values form a cluster; a rounded PDF value equals a workbook value within its rounding. A value confirmed by
-    at least two editions is preferred, and among confirmed values the one of the latest edition (a revision).
-    Without confirmation, the value closest to the neighbouring periods wins, so that a single edition with a scale
-    or alignment error does not override a sound value.
+    The latest edition holds the value: a later edition revises the earlier ones, even when several earlier editions
+    agree. An earlier value that equals it within the rounding of the less precise one is the same value at a higher
+    precision and is kept instead (PDF editions print rounded values; workbook editions store values in whole units or
+    with decimals). An undeclared change of scale is not guessed here: the bulletin_scale_conflicts check reports a
+    thousandfold difference between editions in either direction, and a scale rule of the table resolves it.
     """
-    def scaled(source):
-        return source.scaled
-
-    def latest(group):
-        return max(group, key=lambda source: source.edition)
-
-    def clusters(sources):
-        # Workbook values are grouped first; a rounded PDF value then joins the closest group it rounds to, so that
-        # it never merges two different workbook values (52 and 52.18 are both 52 in print).
-        groups = []
-        ordered = sorted(sources, key=lambda item: (item.rounding > 0, item.edition))
-        for source in ordered:
-            fitting = [group for group in groups if same_value(group[0], source)]
-            if fitting:
-                min(fitting, key=lambda group: abs(scaled(group[0]) - scaled(source))).append(source)
-            else:
-                groups.append([source])
-        return groups
-
-    chosen, pending = {}, {}
+    chosen = {}
     for period_date, sources in candidates.items():
-        groups = clusters(sources)
-        confirmed = [group for group in groups if len(group) >= 2]
-        if len(groups) == 1:
-            chosen[period_date] = latest(groups[0])
-        elif confirmed:
-            chosen[period_date] = latest(max(confirmed, key=lambda group: latest(group).edition))
-        else:
-            pending[period_date] = groups
-    ordered = sorted(candidates)
-    for period_date, groups in pending.items():
-        index = ordered.index(period_date)
-        neighbours = [scaled(chosen[other]) for other in ordered[max(index - 2, 0):index + 3]
-                      if other in chosen and other != period_date]
-        if neighbours:
-            reference = sorted(neighbours)[len(neighbours) // 2]
-            best = min(groups, key=lambda group: abs(scaled(group[0]) - reference))
-        else:
-            best = max(groups, key=lambda group: latest(group).edition)
-        chosen[period_date] = latest(best)
+        newest = max(sources, key=lambda source: (source.edition, -source.rounding))
+        same = [source for source in sources if same_value(newest, source)]
+        chosen[period_date] = min(same, key=lambda source: (source.rounding, -source.edition.toordinal()))
     return chosen
+
+
+def month_before(period_date: date) -> date:
+    return date(period_date.year, period_date.month, 1) - timedelta(days=1)
+
+
+def repeats_previous(current: dict[tuple, Source], previous: dict[tuple, Source]) -> bool:
+    """A table edition that repeats the previous edition with every month heading moved one month on.
+
+    Both dictionaries map (series key, period) to the edition's value. In such an edition every value equals the
+    previous edition's value one month earlier, while most months that both editions publish differ: the June and
+    August 2025 editions of 8.3 repeat the May and July editions under new headings. A table of constant values
+    is not taken for a repetition, because its common months agree as well.
+    """
+    shifted = common = agreeing = 0
+    for (key, period_date), source in current.items():
+        earlier = previous.get((key, month_before(period_date)))
+        if earlier is not None:
+            if not same_value(source, earlier):
+                return False
+            shifted += 1
+        overlap = previous.get((key, period_date))
+        if overlap is not None:
+            common += 1
+            agreeing += same_value(source, overlap)
+    return shifted >= 4 and common >= 2 and 2 * agreeing < common
 
 
 def unit_of(table: BulletinTable, path: tuple) -> tuple[str | None, str]:
@@ -433,7 +449,7 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
     from .bulletin_pdf import page_of, printed, rounding, table_grid
 
     merged: dict[tuple, dict] = {}  # identity -> {"path", "values": period -> [Source]}
-    errors, latest = [], None
+    errors, latest, previous = [], None, None
     title_hy = None
     templates = [(edition, file) for edition, file in found if file["format"] == "xlsx"]
     for edition, file in found:
@@ -467,19 +483,34 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
                 continue
 
             def locate(ref):
-                return f"{table.sheet}!{ref}", 0.0, None
+                return f"{table.sheet}!{ref}", None, None
         occurrences: dict[tuple, int] = defaultdict(int)
+        reading, values = [], {}  # reading: (key, path, period -> Source); values: (key, period) -> Source
         for item in items:
             identity = tuple(norm(part) for part in item.path)
             occurrences[identity] += 1
             key = (*identity, occurrences[identity])
-            entry = merged.setdefault(key, {"path": item.path, "values": defaultdict(list), "first": len(merged)})
-            entry["path"] = item.path  # the latest edition names the series
             factor = next((rule_factor for pattern, first_edition, rule_factor in table.scale_rules
                            if f"{edition:%Y-%m}" >= first_edition and re.search(pattern, " / ".join(identity))), 1.0)
+            sources = {}
             for period_date, (value, raw, ref) in item.values.items():
                 section, rounded, text = locate(ref)
-                entry["values"][period_date].append(Source(edition, value, raw, section, file, factor, rounded, text))
+                rounded = stored_rounding(value) if rounded is None else rounded
+                sources[period_date] = values[(key, period_date)] = Source(edition, value, raw, section, file, factor,
+                                                                           rounded, text)
+            reading.append((key, item.path, sources))
+        stale = previous is not None and table.frequency == "monthly" and repeats_previous(values, previous[1])
+        if stale:
+            errors.append(f"{edition:%Y-%m}{' (PDF)' if file['format'] == 'pdf' else ''}: the values repeat the "
+                          f"{previous[0]:%Y-%m} edition under month headings moved one month on")
+        previous = (edition, values)
+        if stale:
+            continue
+        for key, path, sources in reading:
+            entry = merged.setdefault(key, {"path": path, "values": defaultdict(list), "first": len(merged)})
+            entry["path"] = path  # the latest edition names the series
+            for period_date, source in sources.items():
+                entry["values"][period_date].append(source)
         if file["format"] != "pdf":
             latest = (file, row[0])
             title_hy = clean(grid.text(3, 1)) or title_hy

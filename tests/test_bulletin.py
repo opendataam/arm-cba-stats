@@ -12,9 +12,11 @@ from arm_cba_stats.bulletin import (
     columns_items,
     daily_items,
     month_periods,
+    repeats_previous,
     resolve,
     rows_items,
     same_value,
+    stored_rounding,
 )
 
 
@@ -192,28 +194,69 @@ def test_equal_values_keep_the_latest_edition():
     assert chosen[january][0] == date(2026, 2, 28)
 
 
-def test_a_confirmed_revision_wins_over_older_confirmed_values():
-    march = date(2026, 3, 31)
-    sources = [source((2026, 3, 31), 2865), source((2026, 4, 30), 2865), source((2026, 7, 31), 2065),
-               source((2026, 8, 31), 2065)]
-    assert resolve({march: sources})[march][1] == 2065
+def test_the_latest_edition_revises_values_that_earlier_editions_agree_on():
+    # The January 2026 edition revises the 2024 monetary base that twelve editions of 2025 published alike.
+    june = date(2024, 6, 30)
+    sources = [source((2025, month, 28), 1789901.0) for month in range(1, 13)] + [source((2026, 1, 31), 1761980.91)]
+    assert resolve({june: sources})[june].value == 1761980.91
+    # A single later edition revises a single earlier one, whatever the neighbouring months hold.
+    january = date(2026, 1, 31)
+    assert resolve({january: [source((2026, 1, 31), 25129.0), source((2026, 2, 28), 5672.24)]})[january].value == 5672.24
 
 
-def test_a_single_deviating_edition_does_not_override_a_confirmed_value():
-    january = date(2025, 1, 31)
-    sources = [source((2025, 8, 31), 81), source((2025, 9, 30), 81), source((2026, 1, 31), 42)]
-    assert resolve({january: sources})[january][1] == 81
+def test_a_thousandfold_value_of_any_edition_is_left_to_the_scale_check():
+    # The merge does not guess which edition has the wrong scale: an earlier edition in thousands does not displace
+    # the latest value, and a latest edition in thousands is kept for bulletin_scale_conflicts to report.
+    december = date(2025, 12, 31)
+    sources = [source((2025, 12, 31), 77819206.0), source((2026, 1, 31), 77819.0), source((2026, 2, 28), 77819.0)]
+    assert resolve({december: sources})[december].value == 77819.0
+    sources = [source((2025, 12, 31), 77819.0), source((2026, 1, 31), 77819206.0)]
+    assert resolve({december: sources})[december].value == 77819206.0
 
 
-def test_unconfirmed_values_are_chosen_by_closeness_to_neighbouring_months():
-    months = [date(2025, 10, 31), date(2025, 11, 30), date(2025, 12, 31), date(2026, 1, 31)]
-    candidates = {
-        months[0]: [source((2025, 10, 31), 64260), source((2025, 11, 30), 64260)],
-        months[1]: [source((2025, 11, 30), 71069), source((2025, 12, 31), 71069)],
-        months[2]: [source((2025, 12, 31), 77819), source((2026, 1, 31), 77819206)],  # one edition in thousands
-        months[3]: [source((2026, 1, 31), 84000), source((2026, 2, 28), 84000)],
-    }
-    assert resolve(candidates)[months[2]][1] == 77819
+def test_a_rounded_latest_value_keeps_the_precise_earlier_value():
+    # The June 2026 edition stores 11306 (whole units, like most editions) for May, which the May edition gave as
+    # 11306.147.
+    may = date(2026, 5, 31)
+    sources = [source((2026, 5, 31), 11306.147, rounding=stored_rounding(11306.147)),
+               source((2026, 6, 30), 11306.0, rounding=stored_rounding(11306.0))]
+    assert resolve({may: sources})[may].value == 11306.147
+    # Beyond the rounding of the less precise value a difference is a revision: 20.33 is not 20.5 rounded.
+    sources = [source((2026, 1, 31), 20.33, rounding=0.005), source((2026, 3, 31), 20.5, rounding=0.05)]
+    assert resolve({may: sources})[may].value == 20.5
+
+
+@pytest.mark.parametrize("value,expected", [
+    (11306.0, 0.5), (201.9, 0.05), (201.88, 0.005), (5672.238085000001, 5e-7), (0.0, 0.0), (-42.0, 0.5)])
+def test_stored_rounding_is_half_a_unit_of_the_last_decimal(value, expected):
+    assert stored_rounding(value) == pytest.approx(expected)
+
+
+def test_an_edition_repeating_the_previous_one_under_moved_headings_is_detected():
+    may, june, july = date(2025, 5, 31), date(2025, 6, 30), date(2025, 7, 31)
+
+    def edition(month, values):
+        return {(key, period): source((2025, month, 28), value)
+                for key, periods in values.items() for period, value in periods.items()}
+
+    previous = edition(6, {"n11": {may: 19.77, june: 19.88}, "n21": {may: 29.04, june: 28.89},
+                           "n22": {may: 90.66, june: 90.3}})
+    repeated = edition(7, {"n11": {june: 19.77, july: 19.88}, "n21": {june: 29.04, july: 28.89},
+                           "n22": {june: 90.66, july: 90.3}})
+    sound = edition(7, {"n11": {june: 20.11, july: 20.17}, "n21": {june: 28.63, july: 28.36},
+                        "n22": {june: 89.59, july: 88.44}})
+    assert repeats_previous(repeated, previous)
+    assert not repeats_previous(sound, previous)
+    # Constant values (the number of banks) agree in the common months too: no repetition.
+    constant = {"banks": {may: 18, june: 18}, "branches": {may: 600, june: 600}, "offices": {may: 7, june: 7}}
+    later = {key: {june: values[june], july: values[june]} for key, values in constant.items()}
+    assert not repeats_previous(edition(7, later), edition(6, constant))
+
+
+def test_date_headings_out_of_order_reject_the_edition(grid):
+    # The March 2026 edition of 8.3 heads its March column with January.
+    with pytest.raises(ValueError, match="not in date order"):
+        month_periods(grid([[None, "Փաստացի ցուցանիշներ 28.02.2026", "Փաստացի ցուցանիշներ 31.01.2026"]]))
 
 
 def test_scale_factors_make_editions_comparable():
@@ -223,11 +266,13 @@ def test_scale_factors_make_editions_comparable():
     assert chosen.scaled == pytest.approx(77819.0)
 
 
-def test_a_rounded_pdf_value_confirms_the_workbook_value_within_its_rounding():
-    # The PDF editions print 2755119 where the workbook holds 2755119.337: one value, confirmed by two editions.
+def test_a_rounded_pdf_value_equals_the_workbook_value_within_its_rounding():
+    # The PDF editions print 2755119 where the workbook holds 2755119.337: one value, kept at full precision.
     january = date(2026, 1, 31)
-    sources = [source((2025, 6, 30), 2755119.0, rounding=0.5), source((2026, 2, 28), 2755119.337),
-               source((2026, 3, 31), 2755000.0)]
+    sources = [source((2025, 6, 30), 2755119.0, rounding=0.5), source((2026, 2, 28), 2755119.337)]
+    assert resolve({january: sources})[january].value == 2755119.337
+    # The latest edition prints the rounded value: still the same value, kept at the workbook's precision.
+    sources = [source((2026, 2, 28), 2755119.337), source((2026, 3, 31), 2755119.0, rounding=0.5)]
     assert resolve({january: sources})[january].value == 2755119.337
     # A ratio printed as 131.2 is the workbook's 131.24, not its 130.6 (a real difference between the two versions).
     assert same_value(source((2026, 6, 30), 131.2, rounding=0.05), source((2026, 6, 30), 131.24))
@@ -276,3 +321,31 @@ def test_overview_flows_summed_since_january_give_monthly_values(db):
         "SELECT count(*) FROM dim_series WHERE dataset_id = 'cba_261' AND accumulation IS NOT NULL "
         "AND label_en ILIKE '%previous period%'").fetchone()[0]
     assert stocks == 0  # retained profit of previous periods is a stock
+
+
+def test_the_latest_edition_holds_the_overview_values(db):
+    def value(table_key, label_en, period):
+        rows = db.execute(
+            "SELECT o.value * o.scale_factor FROM observation o JOIN dim_series s USING (series_id) "
+            "WHERE s.table_key = ? AND s.label_en = ? AND o.period_date = ?",
+            [f"statistical_overview/{table_key}", label_en, date(*period)]).fetchall()
+        assert len(rows) <= 1
+        return rows[0][0] if rows else None
+
+    # The January 2026 edition revised 2024, which twelve editions of 2025 had published alike.
+    assert value("4.2", "Monetary base", (2024, 6, 30)) == pytest.approx(1761980.91, abs=0.01)
+    # A single later edition revises a single earlier one.
+    assert value("8.2", "Other expenses", (2026, 1, 31)) == pytest.approx(5672.24, abs=0.01)
+    # The August 2026 edition stores the July value rounded to 42: the July edition's 42.43 is the same value.
+    assert value("8.6", "Cash", (2026, 7, 31)) == pytest.approx(42.43, abs=0.01)
+    # The June and August 2025 editions of 8.3 repeat the previous edition under moved headings and are not read.
+    n21 = "N21 (ratio of highly liquid assets to total assets)"
+    assert [value("8.3", n21, (2025, month, day)) for month, day in ((5, 31), (6, 30), (7, 31), (8, 31))] == [
+        28.89, 28.63, 28.36, 27.86]
+    # The March 2026 edition heads its March column with January and is not read: January stays 29.89.
+    assert value("8.3", n21, (2026, 1, 31)) == 29.89
+    error = db.execute("SELECT error FROM meta_workbook_table "
+                       "WHERE table_key = 'statistical_overview/8.3'").fetchone()[0]
+    assert "2025-06 (PDF): the values repeat the 2025-05 edition" in error
+    assert "2025-08: the values repeat the 2025-07 edition" in error
+    assert "2026-03: Date columns" in error
