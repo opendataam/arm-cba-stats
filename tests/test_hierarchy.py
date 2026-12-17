@@ -142,6 +142,27 @@ def test_rounded_components_are_accepted_within_their_rounding():
     assert {links[key][0] for key in "abc"} == {"t"}
 
 
+def test_months_stored_in_whole_units_get_the_tolerance_of_units():
+    # Statistical overview editions store the same table in whole units or with decimals: a series that usually has
+    # decimals has whole months, whose rounding the sum must allow.
+    a, b, c = random_values(25), random_values(26), random_values(27)
+    whole_months = (0, 3, 6, 9)
+    for month in whole_months:  # three components of x.4 each: rounded, they sum to one less than the rounded total
+        for column in (a, b, c):
+            column[month] = round(column[month]) + 0.4
+    columns = [add(a, b, c), a, b, c]
+    for month in whole_months:
+        for column in columns:
+            column[month] = float(round(column[month]))
+    assert all(columns[0][month] - columns[1][month] - columns[2][month] - columns[3][month] == 1
+               for month in whole_months)
+    links, _, breakdowns = parents(*build([("t", "Total", columns[0]), ("a", "A", columns[1]),
+                                           ("b", "B", columns[2]), ("c", "C", columns[3])]))
+    assert {links[key][0] for key in "abc"} == {"t"}
+    record, = breakdowns
+    assert (record["periods_checked"], record["periods_matched"]) == (12, 12)
+
+
 def test_non_additive_units_have_no_hierarchy():
     a, b = random_values(25), random_values(26)
     links, _, breakdowns = parents(*build([("t", "Rate", add(a, b)), ("a", "A", a), ("b", "B", b)], unit="percent"))

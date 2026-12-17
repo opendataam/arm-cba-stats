@@ -88,8 +88,19 @@ class Group:
         self.valid = valid
         self.stems = stems  # labels without unit and punctuation, for attaching all-zero rows
         self.decimals = [decimals(row) for row in matrix]
+        # Decimal places per value: the row's usual places, or none for a whole value of a row that usually has
+        # decimals. Statistical overview editions store the same table in whole units or with decimals, so one
+        # series mixes both and its rounded months need the tolerance of units.
+        filled = np.nan_to_num(matrix)
+        whole = np.isfinite(matrix) & (filled != 0) & (np.abs(filled - np.round(filled)) < 5e-7)
+        self.places = np.where(whole, 0, np.array(self.decimals, dtype=int)[:, None])
         self.zero = ~(np.nan_to_num(matrix) != 0).any(axis=1)
         self.sign: dict[int, int] = {}  # -1 for a subtracted component (imports in net exports)
+
+    def tolerance(self, parent: int, run: list[int]) -> np.ndarray:
+        """Per period: the rounding of the parent and every component at the fewest decimal places among them."""
+        places = self.places[[parent, *run]].min(axis=0)
+        return (len(run) + 1) * 0.5 * 10.0 ** -places
 
     def extends(self, parent: int, node: int) -> bool:
         return bool(self.stems[parent]) and self.stems[node] != self.stems[parent] \
@@ -111,8 +122,7 @@ class Group:
         observed = np.isfinite(children).any(axis=0) & np.isfinite(target) & self.valid[parent] & compiled
         weights = np.array(signs or [1] * len(run), dtype=float)[:, None]
         total = (np.nan_to_num(children) * weights).sum(axis=0)
-        places = min([self.decimals[parent]] + [self.decimals[index] for index in run])
-        tolerance = (len(run) + 1) * 0.5 * 10.0 ** -places + 1e-9 * np.abs(target)
+        tolerance = self.tolerance(parent, run) + 1e-9 * np.abs(target)
         informative = observed & ((target != 0) | (total != 0))
         checked = int(informative.sum())
         if checked < MIN_MATCHED_PERIODS:
@@ -258,9 +268,8 @@ class Group:
         weights = np.array([self.sign.get(child, 1) for child in children], dtype=float)[:, None]
         total = (np.nan_to_num(block) * weights).sum(axis=0)
         informative = observed & ((target != 0) | (total != 0))
-        places = min([self.decimals[parent]] + [self.decimals[index] for index in children])
         difference = np.abs(target - total)
-        close = (difference <= (len(children) + 1) * 0.5 * 10.0 ** -places + 1e-9 * np.abs(target)) & informative
+        close = (difference <= self.tolerance(parent, children) + 1e-9 * np.abs(target)) & informative
         largest = float(difference[informative].max()) if informative.any() else None
         return int(informative.sum()), int(close.sum()), largest
 
