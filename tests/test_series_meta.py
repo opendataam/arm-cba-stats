@@ -134,6 +134,14 @@ def test_shifts_alternations_noise_and_trends_are_not_spikes(values):
     assert implausible_status(values, nonzero=False) == [None] * len(values)
 
 
+def test_one_unit_of_the_last_published_digit_is_rounding_not_a_spike():
+    # Table 6.5 prints the share of non-performing assets in information and communication as 0.01 and once 0.00.
+    shares = [0.01] * 5 + [0.0] + [0.01] * 4
+    assert implausible_status(shares, nonzero=False) == [None] * len(shares)
+    shares = [0.01] * 5 + [0.5] + [0.01] * 4
+    assert implausible_status(shares, nonzero=False) == [None] * 5 + ["implausible_spike"] + [None] * 4
+
+
 def test_zero_exchange_rates_are_flagged_and_do_not_hide_spikes():
     rates = [567.6, 0.0, 579.0, 0.0, 579.5, 562.4, 0.0, 560.0, 5640.0, 558.0, 555.0, 0.0, 552.0]
     status = implausible_status(rates, nonzero=True)

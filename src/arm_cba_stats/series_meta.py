@@ -417,13 +417,16 @@ def implausible_status(values: list[float], nonzero: bool) -> list[str | None]:
     for a month without deals. implausible_spike: an isolated value far outside the usual range of the series
     (more than three interquartile ranges beyond the quartiles) that departs from the mean of both neighbours by
     more than 30% of it, by ten times the median step of the series and by five times the difference between
-    the neighbours, so that a level shift, an alternation or a trend is not flagged.
+    the neighbours, so that a level shift, an alternation or a trend is not flagged. A departure of one unit of
+    the last digit the series is published with is rounding: a share printed 0.00 among 0.01 is no spike.
     """
     status: list[str | None] = ["implausible_zero" if nonzero and value == 0 else None for value in values]
     kept = [index for index, flag in enumerate(status) if flag is None]
     levels = [values[index] for index in kept]
     if len(levels) < SPIKE_MIN_VALUES:
         return status
+    places = [len(f"{abs(value):.6f}".rstrip("0").split(".")[1]) for value in levels if value]
+    unit = 10.0 ** -statistics.median_low(places) if places else 0.0
     typical = statistics.median(abs(b - a) for a, b in pairwise(levels))
     first_quartile, _, third_quartile = statistics.quantiles(levels, n=4, method="inclusive")
     spread = third_quartile - first_quartile
@@ -433,7 +436,7 @@ def implausible_status(values: list[float], nonzero: bool) -> list[str | None]:
         neighbours = (previous + following) / 2
         departure = abs(value - neighbours)
         if (not low <= value <= high and departure > 10 * typical and departure > 5 * abs(following - previous)
-                and departure > 0.3 * abs(neighbours)):
+                and departure > 0.3 * abs(neighbours) and departure > unit * (1 + 1e-9)):
             status[kept[position]] = "implausible_spike"
     return status
 
