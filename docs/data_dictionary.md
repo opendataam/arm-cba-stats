@@ -49,6 +49,7 @@ Type: `BASE TABLE`. Long-format generic series from complete CBA exports and sel
 | hierarchy_level | INTEGER | False | Depth below the top-level series of the inferred hierarchy: 0 for series without a parent. |
 | is_aggregate | BOOLEAN | False | true when other series are verified components of this one. Exclude aggregates (or keep only one level) before summing series of a table. |
 | accumulation | VARCHAR | True | year_to_date: each value is the sum since the start of the calendar year (the second quarter holds the first two quarters); v_year_to_date_period derives the values of the periods themselves. NULL: values of the period itself or a stock. Rules with evidence are in data/metadata/accumulation.csv. |
+| flow_sign | VARCHAR | True | Sign the period values of a year-to-date flow may take, set by the same rules: non_negative for income, expenses, premiums and claims, signed for profits, losses, net provisions and net income. The year_to_date_series check warns about negative period values of non_negative flows only. NULL when accumulation is NULL. |
 | label_note | VARCHAR | True | Why the labels differ from the published ones: CBA labels the row wrongly in its own sources (data/metadata/label_corrections.csv). The published labels stay in source_text and observation_source.source_label. |
 
 ## `main.dim_unit`
@@ -694,15 +695,17 @@ Type: `VIEW`. Armenian workbook text cells joined to trilingual translations wit
 
 ## `main.v_year_to_date_period`
 
-Type: `VIEW`. Values of the periods themselves for series published as sums since the start of the year (dim_series.accumulation = year_to_date): period_value is the year-to-date value less that of the previous period of the same year, or the value itself in the first period of the year; NULL when the previous period is missing.
+Type: `VIEW`. Values of the periods themselves for series published as sums since the start of the year (dim_series.accumulation = year_to_date): period_value is the year-to-date value less that of the previous period of the same year, or the value itself in the first period of the year; NULL when the previous period is missing. A negative period_value is legitimate for a signed flow (flow_sign), such as a profit that turns into a loss, and doubtful for a non_negative one.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
 | dataset_id | VARCHAR | True | — |
+| table_key | VARCHAR | True | — |
 | series_id | VARCHAR | True | — |
 | label_en | VARCHAR | True | — |
 | frequency | VARCHAR | True | — |
 | unit_code | VARCHAR | True | — |
+| flow_sign | VARCHAR | True | — |
 | observation_id | VARCHAR | True | — |
 | period_date | DATE | True | — |
 | period_label | VARCHAR | True | — |
