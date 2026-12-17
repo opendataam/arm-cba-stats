@@ -426,14 +426,14 @@ Type: `BASE TABLE`. Pairs of monthly, quarterly or annual series of two sections
 
 ## `main.source_error`
 
-Type: `BASE TABLE`. Observations that CBA published wrongly, documented with evidence in data/metadata/source_errors.csv. Their value is kept as published and observation.value_status is source_error: treat them as missing.
+Type: `BASE TABLE`. Observations that CBA published wrongly, documented with evidence in data/metadata/source_errors.csv. A wrong value is kept as published and flagged observation.value_status = source_error: treat it as missing. Where only the English version is wrong (error_kind wrong_in_english), the Armenian value is canonical instead and value_status stays reported.
 
 | Column | Type | Nullable | Description |
 |---|---|---|---|
 | observation_id | VARCHAR | False | — |
 | series_id | VARCHAR | False | — |
 | period_date | DATE | False | — |
-| error_kind | VARCHAR | False | repeats_previous_period: the value repeats the previous period of the series (a copied column), flagged only while it still equals it; wrong_value: the row holds another quantity than its label says. |
+| error_kind | VARCHAR | False | repeats_previous_period: the value repeats the previous period of the series (a copied column), flagged only while it still equals it; wrong_value: the row holds another quantity than its label says; wrong_in_english: the English and Armenian versions disagree and another section confirms the Armenian value, which observation.value then holds (the English value stays in observation_source). |
 | evidence | VARCHAR | False | Why the value is wrong: the cells, the other sections or language versions and the values that show it. |
 
 ## `main.source_text`

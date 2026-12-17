@@ -325,6 +325,19 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 Վերարտադրելի տվյալների հավաքիչ և եռալեզու [DuckDB](https://duckdb.org/) տվյալների բազա Հայաստանի Կենտրոնական բանկի [վիճակագրական պորտալի](https://www.cba.am/en/statistics) համար։ Նախագիծը ռեկուրսիվ կերպով արխիվացնում է պորտալի անգլերեն և հայերեն տարբերակները, ամբողջական արտահանումները փոխարկում է նորմալացված դիտարկումների, պահպանում է կապակցված XLS/XLSX/PDF ֆայլերի բովանդակությունը և ինտեգրում է արդեն գոյություն ունեցող `arm-cba-pricemon` և `arm-cba-propmon` նախագծերը։ Ծագման և վերարտադրելիության մոտեցումը հետևում է `arm-tax-stats`-ին։
 
 Ընթացիկ պատկերը պարունակում է **352 HTML էջ**, **467 հաջողությամբ ներբեռնված ֆայլ** (256 ամբողջական արտահանում և 211 կապակցված փաստաթուղթ), **855,222 վերլուծական դիտարկում**, **2,282,448 պահպանված Excel բջիջ** և **2,468 դուրս բերված PDF էջ**։ Թարգմանության գործընթացն ընդգրկում է **25,817 նշանակալի հայերեն աղբյուրային տող**։",manual,manual
+en,hy,0320644b10b7b7ece8749c1d88f72c59e5a09ccf633191a6f70af7d509e0c7c7,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **855,530 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **25,832 significant Armenian source strings**.","# Հայաստանի Կենտրոնական բանկի վիճակագրությունը DuckDB-ում
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+Վերարտադրելի տվյալների հավաքիչ և եռալեզու [DuckDB](https://duckdb.org/) տվյալների բազա Հայաստանի Կենտրոնական բանկի [վիճակագրական պորտալի](https://www.cba.am/en/statistics) համար։ Նախագիծը ռեկուրսիվ կերպով արխիվացնում է պորտալի անգլերեն և հայերեն տարբերակները, ամբողջական արտահանումները փոխարկում է նորմալացված դիտարկումների, պահպանում է կապակցված XLS/XLSX/PDF ֆայլերի բովանդակությունը և ինտեգրում է արդեն գոյություն ունեցող `arm-cba-pricemon` և `arm-cba-propmon` նախագծերը։ Ծագման և վերարտադրելիության մոտեցումը հետևում է `arm-tax-stats`-ին։
+
+Ընթացիկ պատկերը պարունակում է **352 HTML էջ**, **467 հաջողությամբ ներբեռնված ֆայլ** (256 ամբողջական արտահանում և 211 կապակցված փաստաթուղթ), **855,530 վերլուծական դիտարկում**, **2,282,448 պահպանված Excel բջիջ** և **2,468 դուրս բերված PDF էջ**։ Թարգմանության գործընթացն ընդգրկում է **25,832 նշանակալի հայերեն աղբյուրային տող**։",manual,manual
 en,hy,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
 
 This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
@@ -1070,6 +1083,39 @@ Values without an Armenian counterpart cannot be checked this way; the `workbook
 - կենսաթոշակային համակարգ (213). 2025 թ. ապրիլի մեկ փայի զուտ ակտիվների արժեքը տարբերվում է 0,4%-ով։
 
 Առանց հայերեն զույգի արժեքներն այս կերպ ստուգել հնարավոր չէ. `workbook_values_without_armenian` ստուգումը դրանք հաշվում է ըստ բաժինների։ Դրանց մեծ մասը պահուստների ձևանմուշի (223) ամիսներ են. 2008 և 2011 թվականների բոլոր ամիսների և 2006–2023 թվականների առանձին ամիսների համար չկա հայերեն թերթ, որը հնարավոր լինի համադրել անգլերեն տողերի հետ։ Դրամական փոխանցումների համակարգերի գրքի (251) վերջին ամիսն առայժմ հրապարակված է միայն անգլերենով։",manual,manual
+en,hy,d4f77a54b914fc92d139a9dc19dd18c2de45e0f23d6300425f93f290c5aa6f32,"## Differences between language versions
+
+CBA publishes most tables in English and Armenian, and the build keeps both versions: the English one is canonical unless only the Armenian one covers a period, and every value of the other version stays in `observation_source` with `value_difference` = other value − canonical value. `v_language_difference` lists the values on which the two versions disagree, and the `cross_language_value_mismatch` check counts them by section. These are differences between the published workbooks, not parsing errors. Neither version is known to be right unless another section publishes the same indicator: where it confirms the Armenian value, the build takes it (see Errors of the source). In the current snapshot:
+
+- card transactions (235): in the second and third quarters of 2025 the Armenian sheets give other non-cash transactions of Armenian cards at ATMs abroad 40–60 times larger than the English sheets and move amounts between payments for goods and services and other non-cash transactions; in the fourth quarter the versions disagree on virtual POS transactions abroad;
+- investment companies (72): in February 2017, December 2019, May 2022 and May 2023 the Armenian sheet gives other balance-sheet values (assets, liabilities, capital, repo agreements or retained profit), up to 90% apart;
+- SME loans (110): in July 2025 the Armenian sheets give other loan volumes by maturity, currency, sector and size, up to 64% apart for one sector; sections 146–150 confirm the Armenian values, which the build takes;
+- bank loan portfolio (116): the interest rates of May 2026 differ by up to 1.6 percentage points;
+- financial market rates (221): five rates of December 2013, November 2014 and June 2024 differ by up to 3%;
+- financial soundness indicators (134): seven ratios of January 2016, July 2018 and November 2019 differ, the returns on assets and on equity of November 2019 by about 8% and the others by less than 1%;
+- bank prudential ratios (306): the capital adequacy, liquidity coverage and net stable funding ratios of September 2026 differ by up to 0.3%; section 134 confirms the Armenian values, which the build takes;
+- insurance claims by class (279): the claims on accident insurance of December 2024 are 40,268 thousand AMD in English and 14,238 thousand AMD in Armenian;
+- money transfers by country (194): the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in 2014;
+- reserve template (223): in November 2007 the English sheet repeats the October currency composition;
+- pension system (213): the net asset value per share of April 2025 differs by 0.4%.
+
+Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English, and the Armenian claims sheet of section 279 leaves eight classes of June 2026 (ship, aircraft, railway, credit, financial loss and litigation insurance) empty.","## Լեզվական տարբերակների տարբերությունները
+
+ԿԲ-ն աղյուսակների մեծ մասը հրապարակում է անգլերենով և հայերենով, և կառուցումը պահպանում է երկու տարբերակները. կանոնականն անգլերենն է, եթե ժամանակաշրջանը միայն հայերենը չի ընդգրկում, իսկ մյուս տարբերակի յուրաքանչյուր արժեք մնում է `observation_source`-ում՝ `value_difference` = մյուս տարբերակի արժեք − կանոնական արժեք։ `v_language_difference`-ը թվարկում է այն արժեքները, որոնցում տարբերակները համաձայն չեն, իսկ `cross_language_value_mismatch` ստուգումը դրանք հաշվում է ըստ բաժինների։ Սրանք հրապարակված գրքերի տարբերություններ են, ոչ թե մշակման սխալներ։ Հայտնի չէ, թե որ տարբերակն է ճիշտ, եթե նույն ցուցանիշը չի հրապարակում մեկ այլ բաժին. եթե այն հաստատում է հայերեն արժեքը, կառուցումը վերցնում է այն (տե՛ս «Աղբյուրի սխալներ»)։ Ընթացիկ պատկերում.
+
+- քարտային գործարքներ (235). 2025 թվականի երկրորդ և երրորդ եռամսյակներում հայերեն թերթերը արտերկրում ԱԳՄ-ներում հայկական քարտերով այլ անկանխիկ գործառնությունները տալիս են անգլերենից 40–60 անգամ ավելի մեծ և գումարներ են տեղափոխում ապրանքների ու ծառայությունների դիմաց վճարումների և այլ անկանխիկ գործառնությունների միջև. չորրորդ եռամսյակում տարբերակները համաձայն չեն արտերկրում վիրտուալ ՊՈՍ գործարքների հարցում.
+- ներդրումային ընկերություններ (72). 2017 թ. փետրվարին, 2019 թ. դեկտեմբերին, 2022 թ. մայիսին և 2023 թ. մայիսին հայերեն թերթը տալիս է հաշվեկշռի այլ արժեքներ (ակտիվներ, պարտավորություններ, կապիտալ, ռեպո համաձայնագրեր կամ չբաշխված շահույթ)՝ մինչև 90% տարբերությամբ.
+- ՓՄՁ վարկեր (110). 2025 թ. հուլիսի համար հայերեն թերթերը տալիս են վարկերի այլ ծավալներ՝ ըստ ժամկետների, արժույթների, ոլորտների և ձեռնարկությունների չափի, մեկ ոլորտի համար տարբերությունը հասնում է 64%-ի. 146–150-րդ բաժինները հաստատում են հայերեն արժեքները, և կառուցումը վերցնում է դրանք.
+- բանկերի վարկային պորտֆել (116). 2026 թ. մայիսի տոկոսադրույքները տարբերվում են մինչև 1,6 տոկոսային կետով.
+- ֆինանսական շուկայի տոկոսադրույքներ (221). 2013 թ. դեկտեմբերի, 2014 թ. նոյեմբերի և 2024 թ. հունիսի հինգ տոկոսադրույք տարբերվում են մինչև 3%-ով.
+- ֆինանսական կայունության ցուցանիշներ (134). տարբերվում են 2016 թ. հունվարի, 2018 թ. հուլիսի և 2019 թ. նոյեմբերի յոթ ցուցանիշ՝ 2019 թ. նոյեմբերի ակտիվների և կապիտալի եկամտաբերությունը մոտ 8%-ով, մյուսները՝ 1%-ից պակաս.
+- բանկերի պրուդենցիալ նորմատիվներ (306). 2026 թ. սեպտեմբերի կապիտալի համարժեքության, իրացվելիության ծածկույթի և զուտ կայուն ֆինանսավորման գործակիցները տարբերվում են մինչև 0,3%-ով. 134-րդ բաժինը հաստատում է հայերեն արժեքները, և կառուցումը վերցնում է դրանք.
+- ապահովագրական հատուցումներ ըստ դասերի (279). 2024 թ. դեկտեմբերի դժբախտ պատահարներից ապահովագրության հատուցումները անգլերեն տարբերակում 40 268 հազ. ՀՀ դրամ են, հայերենում՝ 14 238 հազ. ՀՀ դրամ.
+- դրամական փոխանցումներ ըստ երկրների (194). 2014 թվականի համար հայերեն տարեկան թերթը 5,25 մլն ՀՀ դրամն այլ կերպ է բաշխում Լիբանանի և այլ երկրների միջև.
+- պահուստների ձևանմուշ (223). 2007 թ. նոյեմբերին անգլերեն թերթը կրկնում է հոկտեմբերի արժութային կառուցվածքը.
+- կենսաթոշակային համակարգ (213). 2025 թ. ապրիլի մեկ փայի զուտ ակտիվների արժեքը տարբերվում է 0,4%-ով։
+
+Առանց հայերեն զույգի արժեքներն այս կերպ ստուգել հնարավոր չէ. `workbook_values_without_armenian` ստուգումը դրանք հաշվում է ըստ բաժինների։ Դրանց մեծ մասը պահուստների ձևանմուշի (223) ամիսներ են. 2008 և 2011 թվականների բոլոր ամիսների և 2006–2023 թվականների առանձին ամիսների համար չկա հայերեն թերթ, որը հնարավոր լինի համադրել անգլերեն տողերի հետ։ Դրամական փոխանցումների համակարգերի գրքի (251) վերջին ամիսն առայժմ հրապարակված է միայն անգլերենով, իսկ 279-րդ բաժնի հատուցումների հայերեն թերթը 2026 թ. հունիսի համար դատարկ է թողնում ութ դաս (նավերի, օդանավերի, երկաթուղային շարժակազմի, վարկերի, ֆինանսական կորուստների և դատական ծախսերի ապահովագրություն)։",manual,manual
 en,hy,0f5e60cb075f4293054ec6674dcaea12dad48d5221f18b130a730aee7e95b423,"## Documentation
 
 [Sources](docs/en/sources.md) · [Database](docs/en/database.md) · [Data quality](docs/en/data_quality.md) · [Translations](docs/en/translations.md) · [Maintenance](docs/en/maintenance.md) · [Inventory](docs/en/inventory.md) · [Data dictionary](docs/data_dictionary.md)
@@ -1079,6 +1125,45 @@ Data source: Central Bank of Armenia, <https://www.cba.am>. Some source pages at
 [Աղբյուրներ](docs/en/sources.md) · [Բազա տվյալների](docs/en/database.md) · [Տվյալների որակ](docs/en/data_quality.md) · [Թարգմանություններ](docs/en/translations.md) · [Պահպանություն](docs/en/maintenance.md) · [Ցանկ](docs/en/inventory.md) · [Տվյալների բառարան](docs/data_dictionary.md)
 
 Տվյալների աղբյուրը՝ Հայաստանի կենտրոնական բանկ, <https://www.cba.am>։ Մի քանի աղբյուրներում տվյալները վերագրվում են այլ պաշտոնական հրատարակչություններին։ Աղբյուրային տվյալների իրավունքը պատկանում է բնօրինակ հրատարակչություններին։ Ոչ մի լիցենզիա չէ ընտրվել համակարգի համար։",translategemma-12b-it,direct
+en,hy,684dbf2851d72fa01c2e6761b22676d5eebf693e402acca6b4ffef2bb06f8659,"## Errors of the source
+
+Some values are wrong in the CBA publications themselves. `data/metadata/source_errors.csv` documents them with evidence, and the `source_error` table lists every value concerned. A wrong value is flagged `source_error` in `observation.value_status` and kept as published: treat it as missing. Where only the English version is wrong and another section confirms the Armenian one (`wrong_in_english`), the build takes the Armenian value instead; it stays `reported`, and the English value remains in `observation_source`. A rule of the kind `repeats_previous_period` flags only values that still equal the previous period, and a rule that changes nothing fails the build, so a correction by CBA is noticed. The documented errors are:
+
+- monetary aggregates of the analytical accounts of depository corporations (49 and 101): from January to November 2003 the row of time deposits in drams also holds the deposits in foreign currency, so dram broad money equals M2X and broad money counts the foreign-currency deposits twice (262.8 billion AMD in January 2003, while section 50 gives M2X of 185.2 billion);
+- columns copied from the previous period: currency in circulation of section 50 in March 2022; the external liabilities of the CBA (52) from June to September 2007 and in April 2015; net domestic assets and claims on banks of the analytical accounts of the CBA (100 and 198) in January 2010; the households' perceptions of past price changes in the inflation expectations survey (103) in the second quarter of 2012; the volumes of the foreign-currency loan portfolio (116) in June 2026; the numbers of borrowers (215) in June 2025; the minimum, maximum and standard deviation of deposit and lending rates (221) in May 2018; and, in the English sheet only, the currency composition of reserves (223) in November 2007;
+- single values copied from the previous period: the SDR holdings of the international reserves (51) in July 2015, which also enter that month's gross reserves; the net asset value of the pension funds (213) in October 2025; and the ratio of liquid assets to short-term liabilities (306) in March 2016;
+- English sheets contradicted by the Armenian sheets and by another section, whose Armenian values are taken: SME loans (110) in July 2025, up to 55% apart for loans to professional, scientific and technical activities (sections 146–150 agree with the Armenian sheets), and the capital adequacy, liquidity coverage and net stable funding ratios (306) in September 2026, which repeat August in English (section 134 agrees with the Armenian sheet).
+
+The `repeated_periods` check looks for such copies. `repeated_period` lists every table column in which at least three series, and at least half of the compared ones, repeat their previous value exactly. Compared are non-zero values that are not round multiples of ten, of monthly, quarterly and annual series that change in at least 80% of their periods; the check warns about columns that are not documented. A single copied value, such as the currency in circulation of March 2022, shows up only against another section.
+
+Many indicators are published by two sections. `series_match` pairs the series of two sections that agree in at least 90% of at least 12 common periods, within one unit of the last decimal place of the less precise value or a millionth of the value; the Statistical overview is not compared, and series that disagree more often, such as the capital adequacy ratios of sections 134 and 306, are not paired. `v_cross_section_difference` lists the periods in which a pair disagrees, and the `cross_section_value_mismatch` check counts them by pair of sections. Apart from the documented errors, most differences are revisions published in one section only, and neither section is known to be right. In the current snapshot:
+
+- SME loans (110 against 146–150): volumes and rates of several months from July 2023 to December 2025 differ by up to 5%, most often in April and June 2024;
+- financial soundness and prudential ratios (134 and 306): the liquid-asset ratios of January 2012 and of several months of 2014 and 2022 differ by up to 1.7%, the liquidity coverage ratio of October 2026 is 197.07% in section 134 and 197.37% in section 306, and the net stable funding ratio of August 2026 is 134.00% and 134.22%;
+- international reserves (102 and 51): the reserves of September 2026 differ by 6.6 million USD;
+- external debt (35) and the international investment position (187 and 47): December 1998 differs in seven liabilities, for example intercompany lending of 109.7 against 31.2 million USD;
+- insurance companies (64 and 66): total capital and technical reserves of June 2013 differ by 15% and 6%;
+- monetary aggregates (49 and 101 against 50): December 2023 differs by up to 0.06%;
+- balance of payments (273) against the changes of the investment position (47) and personal remittances (39): the financial account of 2013, the first quarters of 2023 and 2024 and the direct investment liabilities of December 2023 differ, and so do personal transfers of 2018.","## Աղբյուրի սխալներ
+
+Որոշ արժեքներ սխալ են հենց ԿԲ-ի հրապարակումներում։ `data/metadata/source_errors.csv`-ը դրանք նկարագրում է հիմնավորմամբ, իսկ `source_error` աղյուսակը թվարկում է բոլոր առնչվող արժեքները։ Սխալ արժեքը նշվում է `source_error` կարգավիճակով `observation.value_status`-ում և պահպանվում է հրապարակված տեսքով. դիտարկեք այն որպես բացակայող։ Եթե սխալ է միայն անգլերեն տարբերակը, իսկ հայերենը հաստատում է մեկ այլ բաժին (`wrong_in_english`), կառուցումը վերցնում է հայերեն արժեքը. այն մնում է `reported`, իսկ անգլերեն արժեքը մնում է `observation_source`-ում։ `repeats_previous_period` տեսակի կանոնը նշում է միայն այն արժեքները, որոնք դեռ հավասար են նախորդ ժամանակաշրջանին, իսկ ոչինչ չփոխող կանոնն ընդհատում է կառուցումը, ուստի ԿԲ-ի կատարած ուղղումն աննկատ չի մնա։ Նկարագրված սխալներն են.
+
+- ավանդային կազմակերպությունների վերլուծական հաշիվների փողի ագրեգատներ (49 և 101). 2003 թ. հունվարից նոյեմբեր դրամով ժամկետային ավանդների տողը ներառում է նաև արտարժութային ավանդները, ուստի դրամային լայն փողը հավասար է M2X-ին, իսկ լայն փողն արտարժութային ավանդները հաշվում է երկու անգամ (2003 թ. հունվարին 262,8 մլրդ ՀՀ դրամ, մինչդեռ 50-րդ բաժինը M2X-ը տալիս է 185,2 մլրդ).
+- նախորդ ժամանակաշրջանից պատճենված սյունակներ. 50-րդ բաժնի շրջանառության մեջ կանխիկ դրամը 2022 թ. մարտին. ԿԲ-ի արտաքին պարտավորությունները (52) 2007 թ. հունիսից սեպտեմբեր և 2015 թ. ապրիլին. ԿԲ-ի վերլուծական հաշիվների (100 և 198) զուտ ներքին ակտիվները և բանկերի նկատմամբ պահանջները 2010 թ. հունվարին. գնաճային սպասումների հարցման (103) մեջ տնային տնտեսությունների գնահատականները գների անցյալ փոփոխության վերաբերյալ 2012 թ. երկրորդ եռամսյակում. արտարժութային վարկային պորտֆելի ծավալները (116) 2026 թ. հունիսին. վարկառուների թիվը (215) 2025 թ. հունիսին. ավանդների և վարկերի տոկոսադրույքների նվազագույնը, առավելագույնը և ստանդարտ շեղումը (221) 2018 թ. մայիսին. և միայն անգլերեն թերթում՝ պահուստների արժութային կառուցվածքը (223) 2007 թ. նոյեմբերին.
+- նախորդ ժամանակաշրջանից պատճենված առանձին արժեքներ. միջազգային պահուստների ՀՓԻ-ները (51) 2015 թ. հուլիսին, որոնք մտնում են նաև այդ ամսվա համախառն պահուստների մեջ. կենսաթոշակային հիմնադրամների զուտ ակտիվների արժեքը (213) 2025 թ. հոկտեմբերին. և իրացվելի ակտիվների հարաբերությունը կարճաժամկետ պարտավորություններին (306) 2016 թ. մարտին.
+- անգլերեն թերթեր, որոնց հակասում են հայերեն թերթերը և մեկ այլ բաժին. վերցվում են հայերեն արժեքները. ՓՄՁ վարկերը (110) 2025 թ. հուլիսին՝ մինչև 55% տարբերությամբ մասնագիտական, գիտական և տեխնիկական գործունեությանը տրված վարկերի համար (146–150-րդ բաժինները համընկնում են հայերեն թերթերի հետ), և կապիտալի համարժեքության, իրացվելիության ծածկույթի ու զուտ կայուն ֆինանսավորման գործակիցները (306) 2026 թ. սեպտեմբերին, որոնք անգլերեն թերթում կրկնում են օգոստոսը (134-րդ բաժինը համընկնում է հայերեն թերթի հետ)։
+
+Նման պատճենները որոնում է `repeated_periods` ստուգումը։ `repeated_period`-ը թվարկում է աղյուսակների բոլոր այն սյունակները, որոնցում առնվազն երեք շարք և համեմատվող շարքերի առնվազն կեսը ճշգրտորեն կրկնում են իրենց նախորդ արժեքը։ Համեմատվում են ամսական, եռամսյակային և տարեկան այն շարքերի ոչ զրոյական արժեքները, որոնք տասի բազմապատիկ կլոր թվեր չեն, և որոնք փոխվում են իրենց ժամանակաշրջանների առնվազն 80%-ում. ստուգումը զգուշացնում է չնկարագրված սյունակների մասին։ Մեկ պատճենված արժեքը, ինչպես 2022 թ. մարտի շրջանառության մեջ կանխիկ դրամը, երևում է միայն մեկ այլ բաժնի հետ համեմատելիս։
+
+Շատ ցուցանիշներ հրապարակվում են երկու բաժիններում։ `series_match`-ը զույգեր է կազմում երկու բաժինների այն շարքերից, որոնք համընկնում են առնվազն 12 ընդհանուր ժամանակաշրջանների առնվազն 90%-ում՝ նվազ ճշգրիտ արժեքի վերջին տասնորդական նիշի մեկ միավորի կամ արժեքի միլիոներորդականի ճշտությամբ. Վիճակագրական ամփոփագիրը չի համեմատվում, իսկ ավելի հաճախ տարբերվող շարքերը, ինչպես 134-րդ և 306-րդ բաժինների կապիտալի համարժեքության գործակիցները, զույգեր չեն կազմում։ `v_cross_section_difference`-ը թվարկում է այն ժամանակաշրջանները, որոնցում զույգի շարքերը տարբերվում են, իսկ `cross_section_value_mismatch` ստուգումը դրանք հաշվում է ըստ բաժինների զույգերի։ Նկարագրված սխալներից բացի, տարբերությունների մեծ մասը միայն մեկ բաժնում հրապարակված վերանայումներ են, և բաժիններից ոչ մեկը հայտնի չէ որպես ճիշտ։ Ընթացիկ պատկերում.
+
+- ՓՄՁ վարկեր (110՝ ընդդեմ 146–150-ի). 2023 թ. հուլիսից մինչև 2025 թ. դեկտեմբեր մի քանի ամիսների ծավալները և տոկոսադրույքները տարբերվում են մինչև 5%-ով, առավել հաճախ՝ 2024 թ. ապրիլին և հունիսին.
+- ֆինանսական կայունության ցուցանիշներ և բանկերի նորմատիվներ (134 և 306). իրացվելի ակտիվների գործակիցները 2012 թ. հունվարին և 2014 ու 2022 թթ. մի քանի ամիսներին տարբերվում են մինչև 1,7%-ով, իսկ իրացվելիության ծածկույթի գործակիցը 2026 թ. հոկտեմբերին 134-րդ բաժնում 197,07% է, 306-րդ բաժնում՝ 197,37%, իսկ զուտ կայուն ֆինանսավորման գործակիցը 2026 թ. օգոստոսին՝ 134,00% և 134,22%.
+- միջազգային պահուստներ (102 և 51). 2026 թ. սեպտեմբերի պահուստները տարբերվում են 6,6 մլն ԱՄՆ դոլարով.
+- արտաքին պարտք (35) և միջազգային ներդրումային դիրք (187 և 47). 1998 թ. դեկտեմբերը տարբերվում է յոթ պարտավորություններով, օրինակ՝ ընկերությունների միջև վարկավորումը՝ 109,7՝ ընդդեմ 31,2 մլն ԱՄՆ դոլարի.
+- ապահովագրական ընկերություններ (64 և 66). 2013 թ. հունիսի ընդհանուր կապիտալը և տեխնիկական պահուստները տարբերվում են 15%-ով և 6%-ով.
+- փողի ագրեգատներ (49 և 101՝ ընդդեմ 50-ի). 2023 թ. դեկտեմբերը տարբերվում է մինչև 0,06%-ով.
+- վճարային հաշվեկշիռ (273)՝ ընդդեմ ներդրումային դիրքի փոփոխությունների (47) և անձնական դրամական փոխանցումների (39). տարբերվում են 2013 թ., 2023 և 2024 թթ. առաջին եռամսյակների ֆինանսական հաշիվը և 2023 թ. դեկտեմբերի ուղղակի ներդրումների պարտավորությունները, ինչպես նաև 2018 թ. անձնական տրանսֆերտները։",manual,manual
 en,hy,21c99df9e452931ebf838555206f93ed224061d9ec71d988d17073665ff1d7ea,"## Errors of the source
 
 Some values are wrong in the CBA publications themselves. `data/metadata/source_errors.csv` documents them with evidence, and the build flags them `source_error` in `observation.value_status`: the published value is kept, and the `source_error` table gives the evidence for every flagged value. Treat them as missing. A rule of the kind `repeats_previous_period` flags only values that still equal the previous period, and a rule that flags nothing fails the build, so a correction by CBA is noticed. The documented errors are:
@@ -1124,6 +1209,11 @@ en,hy,b4e2c6ef35de32b3f4119735ff02c4d7129054b530f2451527a451cc3197c534,"## Gener
 Generic series carry `frequency`, `measure_code` and `unit_code`, with `unit_basis` and `unit_note` explaining how the unit was established. `dim_unit` describes every unit code with its base unit and multiplier. `series_id` is derived from the section, export table label and normalized English row label, so it stays stable when CBA inserts or reorders other rows; `table_index` and `row_index` keep the source position. `observation.value_status` flags zeros at series edges. Sections whose export is byte-identical to another section's are normalized once and linked through `dim_dataset.duplicate_of`.","## Ընդհանուր շարքեր
 
 Ընդհանուր շարքերն ունեն `frequency`, `measure_code` և `unit_code` դաշտեր, իսկ `unit_basis`-ը և `unit_note`-ը բացատրում են, թե ինչպես է որոշվել միավորը։ `dim_unit`-ը նկարագրում է միավորի յուրաքանչյուր կոդ՝ իր բազային միավորով և բազմապատկիչով։ `series_id`-ը ստացվում է բաժնից, արտահանման աղյուսակի պիտակից և տողի նորմալացված անգլերեն պիտակից, ուստի այն չի փոխվում, երբ ԿԲ-ն ավելացնում կամ վերադասավորում է այլ տողեր. `table_index`-ը և `row_index`-ը պահպանում են դիրքը աղբյուրում։ `observation.value_status`-ը նշում է շարքերի եզրերի զրոները։ Այն բաժինները, որոնց արտահանումը բայթ առ բայթ համընկնում է այլ բաժնի արտահանման հետ, նորմալացվում են մեկ անգամ և կապվում `dim_dataset.duplicate_of`-ի միջոցով։",manual,manual
+en,hy,e650cec4e3bd29582622b76d225eb48d651851888922c859b6549d5dc03182c0,"## Hierarchy and sums
+
+The inferred hierarchy is only as complete as the source arithmetic. A breakdown is accepted when the aggregate equals the sum of its components in at least 80% of the checked periods; `series_breakdown` shows how many periods match, and the `series_hierarchy` check counts breakdowns that do not add up in every period, such as the analytical accounts of the CBA, whose monetary base exceeds the sum of its liabilities in most months since November 2024. A component is subtracted where the periods in which it is not zero show it: the securities issued by the CBA, published as positive amounts, are subtracted from its net domestic assets. Rows of an incomplete breakdown (two of several insurance services), memorandum and supplementary items stay without a parent, and non-additive measures (rates, indices, shares) have no hierarchy. Sum only the components of one breakdown, respect `hierarchy_sign`, and exclude aggregates before summing the rows of a table.","## Հիերարխիա և գումարներ
+
+Արտածված հիերարխիան այնքան ամբողջական է, որքան համընկնում է աղբյուրի թվաբանությունը։ Բաշխումն ընդունվում է, եթե ագրեգատը ստուգված ժամանակաշրջանների առնվազն 80%-ում հավասար է բաղադրիչների գումարին. `series_breakdown`-ը ցույց է տալիս, թե քանի ժամանակաշրջան է համընկել, իսկ `series_hierarchy` ստուգումը հաշվում է այն բաշխումները, որոնք համընկնում են ոչ բոլոր ժամանակաշրջաններում, օրինակ՝ ԿԲ վերլուծական հաշիվները, որտեղ 2024 թ. նոյեմբերից ի վեր ամիսների մեծ մասում դրամական բազան գերազանցում է իր պարտավորությունների գումարը։ Բաղադրիչը հանվում է, եթե դա ցույց են տալիս այն ժամանակաշրջանները, որոնցում այն զրո չէ. ԿԲ-ի թողարկած արժեթղթերը հրապարակվում են դրական գումարներով և հանվում են նրա զուտ ներքին ակտիվներից։ Թերի բաշխման տողերը (մի քանի ապահովագրական ծառայություններից երկուսը), տեղեկատու և լրացուցիչ հոդվածները մնում են առանց ծնողի, իսկ ոչ գումարելի ցուցանիշները (տոկոսադրույքներ, ինդեքսներ, բաժիններ) հիերարխիա չունեն։ Գումարեք միայն մեկ բաշխման բաղադրիչները, հաշվի առեք `hierarchy_sign`-ը և աղյուսակի տողերը գումարելուց առաջ բացառեք ագրեգատները։",manual,manual
 en,hy,6d1de9a53baf5140120b7ad5fcf9f41906c1d01fde815bd103f9b64a2ce291d3,"## Hierarchy and sums
 
 The inferred hierarchy is only as complete as the source arithmetic. A breakdown is accepted when the aggregate equals the sum of its components in at least 80% of the checked periods; `series_breakdown` shows how many periods match, and the `series_hierarchy` check counts breakdowns that do not add up in every period, such as the analytical accounts of the CBA, whose totals differ from their components in some months. Rows of an incomplete breakdown (two of several insurance services), memorandum and supplementary items stay without a parent, and non-additive measures (rates, indices, shares) have no hierarchy. Sum only the components of one breakdown, respect `hierarchy_sign`, and exclude aggregates before summing the rows of a table.","## Հիերարխիա և գումարներ
@@ -2588,6 +2678,55 @@ The collection includes complete XLSX, JSON and XML exports where offered, plus 
 Երբ `PRESS_RELEASE_2025Q2.pdf` ֆայլի հետ կապը խափանվեց, նույնական հրապարակումը ձեռք է առվել պաշտոնական `old.cba.am` արխիվում; `requested_url` դաշտն պահպանում է սկզբնական վեբ-էջի հասցեն:
 
 Երկու section-108 XLSX ծառայությունները մնում են HTTP 500 սխալներ, մինչդեռ նրանց JSON և XML տվյալները ձեռք են առվում։",translategemma-12b-it,direct
+en,hy,2bd9a2e3a6f64f1c99e8bb1b391fe2666a8a09755680e5ee9fede45f008173cf,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 855530 |
+| Generic | 840331 |
+| Series | 11374 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 25832 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Միջնորդային հաշվառում
+
+| Показатель | Արժեք |
+|---|---|
+| Էջեր | 352 |
+| Ֆայլեր | 467 |
+| Բեռնվելուներ | 256 |
+| Աղյուսակներ | 211 |
+| Նկատումներ | 855530 |
+| Համընդհանուր | 840331 |
+| Սերիաներ | 11374 |
+| Բջիջներ | 2282448 |
+| PDF էջեր | 2468 |
+| Word բլոկներ | 963 |
+| Անգլերեն թարգմանություններ | 25832 |
+
+Յուրաքանչյուր էջ և ֆայլ ունի կայուն նույնացուցիչ, մူտաբնական URL, հավաքագրման ժամանակ, տեղական գտնվելու վայր և SHA-256 (եթե առկա է):
+
+`meta_file_page`-ը պահպանում է յուրաքանչյուր էջը, որը կապված է մեկ փաստաթղթի հետ:
+
+`collection.json`, `files.json`, `pages.json`, `fetch_summary.json` և `integrations.json` ֆայլերը հանդիսանում են մեքենայական ընթեռնող ձևով ներկայացված տեղեկություններ:
+
+Հավաքածուն ներառում է ամբողջական XLSX, JSON և XML ձևաչափերով արտահանումներ, որոնք հասանելի են, ինչպես նաև կապված լինող հնացած XLS, XLSX, PDF, DOC և DOCX ֆայլեր:
+
+Արագույնները պահպանվում են, նույնիսկ այն դեպքում, երբ մի վերլուծիչ չի կարողանում մեկնաբանել հնացած կամ վնասված ֆայլ:
+
+Երբեք չենթարկվեք անձեռք առման գործընթացներին։
+
+Երբ `PRESS_RELEASE_2025Q2.pdf` ֆայլի հետ կապը խափանվեց, նույնական հրապարակումը ձեռք է առվել պաշտոնական `old.cba.am` արխիվում; `requested_url` դաշտն պահպանում է սկզբնական վեբ-էջի հասցեն:
+
+Երկու section-108 XLSX ծառայությունները մնում են HTTP 500 սխալներ, մինչդեռ նրանց JSON և XML տվյալները ձեռք են առվում։",translategemma-12b-it,direct
 en,hy,b0485524b9ba2a8a8dce5457c2b70c1d6fdecdbb05a98d1a483b756b9ce4371a,"## Statistical overview
 
 The monthly Statistical overview (section 261) is the statistics part of the CBA bulletin and is published only in Armenian. Every edition repeats the same tables for December of the previous year and the months of the current year, so the 14 collected editions (August 2025 to September 2026) cover December 2024 to September 2026; the table of seasonally adjusted monetary aggregates starts in January 2024, and three tables give daily exchange rates. `bulletin.py` normalizes the 32 tables that have no other machine-readable source (seasonally adjusted aggregates, credit organizations, net foreign assets of depository corporations, CBA operations, the foreign exchange market, interbank loans, financial organizations, insurance, investment services, pawnshops, exchange offices and payment systems) into `dim_series` and `observation` with `source_kind = 'bulletin'`. Tables that repeat another section (balance of payments, investment position, external debt, monetary aggregates, analytical accounts, loans and deposits by sector) are not normalized again. Month columns are headed by a single Armenian letter, which is ambiguous (Հ is January, June, July or October), so months are counted on from the first column and checked against the letters. Editions are merged per series and period: equal values form a group, a value confirmed by at least two editions is preferred and among those the latest (a revision), and an unconfirmed value is chosen by closeness to the neighbouring months. Every edition stays in `observation_source`, whose `value_difference` is its revision against the chosen value. An edition of a table is rejected when a heading row holds values (values shifted against the labels) or its parts cover different periods. English and Russian labels are reviewed translations of the Armenian labels.","## Վիճակագրական ամփոփագիր
@@ -3207,6 +3346,19 @@ The current snapshot contains **352 HTML pages**, **467 successfully downloaded 
 Воспроизводимый сборщик данных и трёхъязычная база [DuckDB](https://duckdb.org/) для [статистического портала](https://www.cba.am/en/statistics) Центрального банка Армении. Проект рекурсивно архивирует английскую и армянскую версии портала, преобразует полные выгрузки данных в нормализованные наблюдения, сохраняет содержимое связанных файлов XLS/XLSX/PDF и включает существующие проекты `arm-cba-pricemon` и `arm-cba-propmon`. Подход к происхождению данных и воспроизводимости повторяет `arm-tax-stats`.
 
 Текущий снимок содержит **352 HTML-страницы**, **467 успешно загруженных файлов** (256 полных выгрузок и 211 связанных документов), **855 222 аналитических наблюдений**, **2 282 448 сохранённых ячеек книг Excel** и **2 468 извлечённых страниц PDF**. Конвейер перевода охватывает **25 817 значимые армянские строки источника**.",manual,manual
+en,ru,0320644b10b7b7ece8749c1d88f72c59e5a09ccf633191a6f70af7d509e0c7c7,"# Central Bank of Armenia statistics in DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database for the Central Bank of Armenia [statistics portal](https://www.cba.am/en/statistics). The project recursively archives the English and Armenian portal, converts complete data exports to normalized observations, preserves linked XLS/XLSX/PDF content and integrates the existing `arm-cba-pricemon` and `arm-cba-propmon` projects. Its provenance and reproducibility design follows `arm-tax-stats`.
+
+The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **855,530 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **25,832 significant Armenian source strings**.","# Статистика Центрального банка Армении в DuckDB
+
+**English** | [Հայերեն](README.hy.md) | [Русский](README.ru.md)
+
+Воспроизводимый сборщик данных и трёхъязычная база [DuckDB](https://duckdb.org/) для [статистического портала](https://www.cba.am/en/statistics) Центрального банка Армении. Проект рекурсивно архивирует английскую и армянскую версии портала, преобразует полные выгрузки данных в нормализованные наблюдения, сохраняет содержимое связанных файлов XLS/XLSX/PDF и включает существующие проекты `arm-cba-pricemon` и `arm-cba-propmon`. Подход к происхождению данных и воспроизводимости повторяет `arm-tax-stats`.
+
+Текущий снимок содержит **352 HTML-страницы**, **467 успешно загруженных файлов** (256 полных выгрузок и 211 связанных документов), **855 530 аналитических наблюдений**, **2 282 448 сохранённых ячеек книг Excel** и **2 468 извлечённых страниц PDF**. Конвейер перевода охватывает **25 832 значимые армянские строки источника**.",manual,manual
 en,ru,f0070e04fe3b3022dd708fd71988aa223ef3f5f7b4858a922ddef1623dbf1bba,"# Central Bank of Armenia statistics: SQL and visualization
 
 This executable notebook opens `data/arm_cba_stats.duckdb` read-only. It covers generic monetary, financial and external-sector exports, the complete specialist price and property datasets, linked workbooks, PDF documents, trilingual translations and source lineage. Saved outputs make it readable without execution; **Run → Run All Cells** reproduces every table and chart.
@@ -3869,6 +4021,39 @@ Values without an Armenian counterpart cannot be checked this way; the `workbook
 - пенсионная система (213): стоимость чистых активов на пай за апрель 2025 года расходится на 0,4%.
 
 Значения без армянской пары так проверить нельзя; проверка `workbook_values_without_armenian` считает их по разделам. Большинство из них — месяцы шаблона резервов (223): за весь 2008 и 2011 год и за отдельные месяцы 2006–2023 годов нет армянского листа, который можно сопоставить с английскими строками. Последний месяц книги систем денежных переводов (251) пока опубликован только на английском.",manual,manual
+en,ru,d4f77a54b914fc92d139a9dc19dd18c2de45e0f23d6300425f93f290c5aa6f32,"## Differences between language versions
+
+CBA publishes most tables in English and Armenian, and the build keeps both versions: the English one is canonical unless only the Armenian one covers a period, and every value of the other version stays in `observation_source` with `value_difference` = other value − canonical value. `v_language_difference` lists the values on which the two versions disagree, and the `cross_language_value_mismatch` check counts them by section. These are differences between the published workbooks, not parsing errors. Neither version is known to be right unless another section publishes the same indicator: where it confirms the Armenian value, the build takes it (see Errors of the source). In the current snapshot:
+
+- card transactions (235): in the second and third quarters of 2025 the Armenian sheets give other non-cash transactions of Armenian cards at ATMs abroad 40–60 times larger than the English sheets and move amounts between payments for goods and services and other non-cash transactions; in the fourth quarter the versions disagree on virtual POS transactions abroad;
+- investment companies (72): in February 2017, December 2019, May 2022 and May 2023 the Armenian sheet gives other balance-sheet values (assets, liabilities, capital, repo agreements or retained profit), up to 90% apart;
+- SME loans (110): in July 2025 the Armenian sheets give other loan volumes by maturity, currency, sector and size, up to 64% apart for one sector; sections 146–150 confirm the Armenian values, which the build takes;
+- bank loan portfolio (116): the interest rates of May 2026 differ by up to 1.6 percentage points;
+- financial market rates (221): five rates of December 2013, November 2014 and June 2024 differ by up to 3%;
+- financial soundness indicators (134): seven ratios of January 2016, July 2018 and November 2019 differ, the returns on assets and on equity of November 2019 by about 8% and the others by less than 1%;
+- bank prudential ratios (306): the capital adequacy, liquidity coverage and net stable funding ratios of September 2026 differ by up to 0.3%; section 134 confirms the Armenian values, which the build takes;
+- insurance claims by class (279): the claims on accident insurance of December 2024 are 40,268 thousand AMD in English and 14,238 thousand AMD in Armenian;
+- money transfers by country (194): the Armenian annual sheet assigns 5.25 million AMD differently between Lebanon and other countries in 2014;
+- reserve template (223): in November 2007 the English sheet repeats the October currency composition;
+- pension system (213): the net asset value per share of April 2025 differs by 0.4%.
+
+Values without an Armenian counterpart cannot be checked this way; the `workbook_values_without_armenian` check counts them by section. Most are months of the reserve template (223): all of 2008 and 2011 and single months between 2006 and 2023 have no Armenian sheet that can be paired with the English rows. The latest month of the money-transfer systems workbook (251) is so far published only in English, and the Armenian claims sheet of section 279 leaves eight classes of June 2026 (ship, aircraft, railway, credit, financial loss and litigation insurance) empty.","## Различия языковых версий
+
+ЦБА публикует большинство таблиц на английском и армянском, и сборка сохраняет обе версии: канонической считается английская, если только период не покрывает одна армянская, а каждое значение другой версии остаётся в `observation_source` с `value_difference` = значение другой версии − каноническое значение. `v_language_difference` перечисляет значения, по которым версии расходятся, а проверка `cross_language_value_mismatch` считает их по разделам. Это различия опубликованных книг, а не ошибки разбора. Какая версия верна, неизвестно, если только тот же показатель не публикует другой раздел: если он подтверждает армянское значение, сборка берёт его (см. «Ошибки источника»). В текущем снимке:
+
+- операции по картам (235): во втором и третьем кварталах 2025 года армянские листы дают прочие безналичные операции армянских карт в банкоматах за рубежом в 40–60 раз больше, чем английские, и переносят суммы между оплатой товаров и услуг и прочими безналичными операциями; в четвёртом квартале версии расходятся в операциях через виртуальные POS-терминалы за рубежом;
+- инвестиционные компании (72): в феврале 2017, декабре 2019, мае 2022 и мае 2023 года армянский лист даёт другие значения баланса (активы, обязательства, капитал, соглашения РЕПО или нераспределённая прибыль), расходящиеся до 90%;
+- кредиты МСП (110): за июль 2025 года армянские листы дают другие объёмы кредитов по срокам, валютам, отраслям и размерам предприятий, по одной отрасли расхождение достигает 64%; разделы 146–150 подтверждают армянские значения, и сборка берёт их;
+- кредитный портфель банков (116): процентные ставки за май 2026 года расходятся до 1,6 процентного пункта;
+- ставки финансового рынка (221): пять ставок за декабрь 2013, ноябрь 2014 и июнь 2024 года расходятся до 3%;
+- индикаторы финансовой устойчивости (134): расходятся семь показателей за январь 2016, июль 2018 и ноябрь 2019 года — рентабельность активов и капитала за ноябрь 2019 года примерно на 8%, остальные менее чем на 1%;
+- пруденциальные нормативы банков (306): достаточность капитала, коэффициенты покрытия ликвидности и чистого стабильного фондирования за сентябрь 2026 года расходятся до 0,3%; раздел 134 подтверждает армянские значения, и сборка берёт их;
+- страховые выплаты по классам (279): выплаты по страхованию от несчастных случаев за декабрь 2024 года — 40 268 тыс. драмов в английской версии и 14 238 тыс. драмов в армянской;
+- денежные переводы по странам (194): армянский годовой лист за 2014 год иначе распределяет 5,25 млн драмов между Ливаном и другими странами;
+- шаблон резервов (223): в ноябре 2007 года английский лист повторяет валютную структуру октября;
+- пенсионная система (213): стоимость чистых активов на пай за апрель 2025 года расходится на 0,4%.
+
+Значения без армянской пары так проверить нельзя; проверка `workbook_values_without_armenian` считает их по разделам. Большинство из них — месяцы шаблона резервов (223): за весь 2008 и 2011 год и за отдельные месяцы 2006–2023 годов нет армянского листа, который можно сопоставить с английскими строками. Последний месяц книги систем денежных переводов (251) пока опубликован только на английском, а армянский лист выплат раздела 279 оставляет пустыми восемь классов за июнь 2026 года (страхование судов, воздушных судов, железнодорожного транспорта, кредитов, финансовых потерь и судебных расходов).",manual,manual
 en,ru,0f5e60cb075f4293054ec6674dcaea12dad48d5221f18b130a730aee7e95b423,"## Documentation
 
 [Sources](docs/en/sources.md) · [Database](docs/en/database.md) · [Data quality](docs/en/data_quality.md) · [Translations](docs/en/translations.md) · [Maintenance](docs/en/maintenance.md) · [Inventory](docs/en/inventory.md) · [Data dictionary](docs/data_dictionary.md)
@@ -3878,6 +4063,45 @@ Data source: Central Bank of Armenia, <https://www.cba.am>. Some source pages at
 [Источники](docs/en/sources.md) · [База данных](docs/en/database.md) · [Качество данных](docs/en/data_quality.md) · [Переводы](docs/en/translations.md) · [Обслуживание](docs/en/maintenance.md) · [Инвентаризация](docs/en/inventory.md) · [Словарь данных](docs/data_dictionary.md)
 
 Источник данных: Центральный банк Армении, <https://www.cba.am>. На некоторых страницах источника указано, что данные предоставлены другими официальными издателями. Авторские права на исходные данные принадлежат первоначальным издателям. Лицензия для кода репозитория не выбрана.",translategemma-12b-it,direct
+en,ru,684dbf2851d72fa01c2e6761b22676d5eebf693e402acca6b4ffef2bb06f8659,"## Errors of the source
+
+Some values are wrong in the CBA publications themselves. `data/metadata/source_errors.csv` documents them with evidence, and the `source_error` table lists every value concerned. A wrong value is flagged `source_error` in `observation.value_status` and kept as published: treat it as missing. Where only the English version is wrong and another section confirms the Armenian one (`wrong_in_english`), the build takes the Armenian value instead; it stays `reported`, and the English value remains in `observation_source`. A rule of the kind `repeats_previous_period` flags only values that still equal the previous period, and a rule that changes nothing fails the build, so a correction by CBA is noticed. The documented errors are:
+
+- monetary aggregates of the analytical accounts of depository corporations (49 and 101): from January to November 2003 the row of time deposits in drams also holds the deposits in foreign currency, so dram broad money equals M2X and broad money counts the foreign-currency deposits twice (262.8 billion AMD in January 2003, while section 50 gives M2X of 185.2 billion);
+- columns copied from the previous period: currency in circulation of section 50 in March 2022; the external liabilities of the CBA (52) from June to September 2007 and in April 2015; net domestic assets and claims on banks of the analytical accounts of the CBA (100 and 198) in January 2010; the households' perceptions of past price changes in the inflation expectations survey (103) in the second quarter of 2012; the volumes of the foreign-currency loan portfolio (116) in June 2026; the numbers of borrowers (215) in June 2025; the minimum, maximum and standard deviation of deposit and lending rates (221) in May 2018; and, in the English sheet only, the currency composition of reserves (223) in November 2007;
+- single values copied from the previous period: the SDR holdings of the international reserves (51) in July 2015, which also enter that month's gross reserves; the net asset value of the pension funds (213) in October 2025; and the ratio of liquid assets to short-term liabilities (306) in March 2016;
+- English sheets contradicted by the Armenian sheets and by another section, whose Armenian values are taken: SME loans (110) in July 2025, up to 55% apart for loans to professional, scientific and technical activities (sections 146–150 agree with the Armenian sheets), and the capital adequacy, liquidity coverage and net stable funding ratios (306) in September 2026, which repeat August in English (section 134 agrees with the Armenian sheet).
+
+The `repeated_periods` check looks for such copies. `repeated_period` lists every table column in which at least three series, and at least half of the compared ones, repeat their previous value exactly. Compared are non-zero values that are not round multiples of ten, of monthly, quarterly and annual series that change in at least 80% of their periods; the check warns about columns that are not documented. A single copied value, such as the currency in circulation of March 2022, shows up only against another section.
+
+Many indicators are published by two sections. `series_match` pairs the series of two sections that agree in at least 90% of at least 12 common periods, within one unit of the last decimal place of the less precise value or a millionth of the value; the Statistical overview is not compared, and series that disagree more often, such as the capital adequacy ratios of sections 134 and 306, are not paired. `v_cross_section_difference` lists the periods in which a pair disagrees, and the `cross_section_value_mismatch` check counts them by pair of sections. Apart from the documented errors, most differences are revisions published in one section only, and neither section is known to be right. In the current snapshot:
+
+- SME loans (110 against 146–150): volumes and rates of several months from July 2023 to December 2025 differ by up to 5%, most often in April and June 2024;
+- financial soundness and prudential ratios (134 and 306): the liquid-asset ratios of January 2012 and of several months of 2014 and 2022 differ by up to 1.7%, the liquidity coverage ratio of October 2026 is 197.07% in section 134 and 197.37% in section 306, and the net stable funding ratio of August 2026 is 134.00% and 134.22%;
+- international reserves (102 and 51): the reserves of September 2026 differ by 6.6 million USD;
+- external debt (35) and the international investment position (187 and 47): December 1998 differs in seven liabilities, for example intercompany lending of 109.7 against 31.2 million USD;
+- insurance companies (64 and 66): total capital and technical reserves of June 2013 differ by 15% and 6%;
+- monetary aggregates (49 and 101 against 50): December 2023 differs by up to 0.06%;
+- balance of payments (273) against the changes of the investment position (47) and personal remittances (39): the financial account of 2013, the first quarters of 2023 and 2024 and the direct investment liabilities of December 2023 differ, and so do personal transfers of 2018.","## Ошибки источника
+
+Некоторые значения ошибочны в самих публикациях ЦБА. `data/metadata/source_errors.csv` описывает их с обоснованием, а таблица `source_error` перечисляет все затронутые значения. Ошибочное значение помечается статусом `source_error` в `observation.value_status` и сохраняется в опубликованном виде: считайте его пропущенным. Если ошибочна только английская версия, а армянскую подтверждает другой раздел (`wrong_in_english`), сборка берёт армянское значение; оно остаётся `reported`, а английское значение остаётся в `observation_source`. Правило вида `repeats_previous_period` помечает только значения, которые по-прежнему равны предыдущему периоду, а правило, которое ничего не меняет, останавливает сборку, поэтому исправление со стороны ЦБА не останется незамеченным. Описаны следующие ошибки:
+
+- денежные агрегаты аналитических счетов депозитных организаций (49 и 101): с января по ноябрь 2003 года строка срочных депозитов в драмах включает и депозиты в иностранной валюте, поэтому драмовая широкая денежная масса равна M2X, а широкая денежная масса учитывает валютные депозиты дважды (262,8 млрд драмов в январе 2003 года, тогда как раздел 50 даёт M2X 185,2 млрд);
+- колонки, скопированные из предыдущего периода: наличные деньги в обращении раздела 50 за март 2022 года; внешние обязательства ЦБА (52) с июня по сентябрь 2007 года и за апрель 2015 года; чистые внутренние активы и требования к банкам аналитических счетов ЦБА (100 и 198) за январь 2010 года; оценки домохозяйствами прошлого изменения цен в обследовании инфляционных ожиданий (103) за второй квартал 2012 года; объёмы кредитного портфеля в иностранной валюте (116) за июнь 2026 года; число заёмщиков (215) за июнь 2025 года; минимум, максимум и стандартное отклонение ставок по депозитам и кредитам (221) за май 2018 года; и только в английском листе — валютная структура резервов (223) за ноябрь 2007 года;
+- отдельные значения, скопированные из предыдущего периода: СДР в международных резервах (51) за июль 2015 года, которые входят и в валовые резервы этого месяца; стоимость чистых активов пенсионных фондов (213) за октябрь 2025 года; и отношение ликвидных активов к краткосрочным обязательствам (306) за март 2016 года;
+- английские листы, которым противоречат армянские листы и другой раздел; берутся армянские значения: кредиты МСП (110) за июль 2025 года, расхождение до 55% по кредитам профессиональной, научной и технической деятельности (разделы 146–150 совпадают с армянскими листами), и коэффициенты достаточности капитала, покрытия ликвидности и чистого стабильного фондирования (306) за сентябрь 2026 года, которые в английском листе повторяют август (раздел 134 совпадает с армянским листом).
+
+Такие копии ищет проверка `repeated_periods`. `repeated_period` перечисляет все колонки таблиц, в которых не менее трёх рядов и не менее половины сравниваемых рядов в точности повторяют своё предыдущее значение. Сравниваются ненулевые значения, не являющиеся круглыми числами, кратными десяти, месячных, квартальных и годовых рядов, которые меняются не менее чем в 80% своих периодов; проверка предупреждает о колонках, которые не описаны. Одно скопированное значение, как наличные деньги в обращении за март 2022 года, видно только при сравнении с другим разделом.
+
+Многие показатели публикуются двумя разделами. `series_match` объединяет в пары ряды двух разделов, которые совпадают не менее чем в 90% из не менее чем 12 общих периодов с точностью до единицы последнего десятичного знака менее точного значения или до миллионной доли значения; Статистический обзор не сравнивается, а ряды, которые расходятся чаще, например коэффициенты достаточности капитала разделов 134 и 306, в пары не объединяются. `v_cross_section_difference` перечисляет периоды, в которых ряды пары расходятся, а проверка `cross_section_value_mismatch` считает их по парам разделов. Помимо описанных ошибок, большинство расхождений — пересмотры, опубликованные только в одном разделе, и ни один из разделов не считается заведомо верным. В текущем снимке:
+
+- кредиты МСП (110 и 146–150): объёмы и ставки ряда месяцев с июля 2023 года по декабрь 2025 года расходятся до 5%, чаще всего за апрель и июнь 2024 года;
+- показатели финансовой устойчивости и нормативы банков (134 и 306): коэффициенты ликвидных активов за январь 2012 года и несколько месяцев 2014 и 2022 годов расходятся до 1,7%, коэффициент покрытия ликвидности за октябрь 2026 года равен 197,07% в разделе 134 и 197,37% в разделе 306, а коэффициент чистого стабильного фондирования за август 2026 года — 134,00% и 134,22%;
+- международные резервы (102 и 51): резервы за сентябрь 2026 года расходятся на 6,6 млн долларов США;
+- внешний долг (35) и международная инвестиционная позиция (187 и 47): декабрь 1998 года расходится по семи обязательствам, например межфирменное кредитование — 109,7 против 31,2 млн долларов США;
+- страховые компании (64 и 66): совокупный капитал и технические резервы за июнь 2013 года расходятся на 15% и 6%;
+- денежные агрегаты (49 и 101 против 50): декабрь 2023 года расходится до 0,06%;
+- платёжный баланс (273) против изменений инвестиционной позиции (47) и личных переводов (39): расходятся финансовый счёт 2013 года, первых кварталов 2023 и 2024 годов и обязательства по прямым инвестициям за декабрь 2023 года, а также личные трансферты 2018 года.",manual,manual
 en,ru,21c99df9e452931ebf838555206f93ed224061d9ec71d988d17073665ff1d7ea,"## Errors of the source
 
 Some values are wrong in the CBA publications themselves. `data/metadata/source_errors.csv` documents them with evidence, and the build flags them `source_error` in `observation.value_status`: the published value is kept, and the `source_error` table gives the evidence for every flagged value. Treat them as missing. A rule of the kind `repeats_previous_period` flags only values that still equal the previous period, and a rule that flags nothing fails the build, so a correction by CBA is noticed. The documented errors are:
@@ -3923,6 +4147,11 @@ en,ru,b4e2c6ef35de32b3f4119735ff02c4d7129054b530f2451527a451cc3197c534,"## Gener
 Generic series carry `frequency`, `measure_code` and `unit_code`, with `unit_basis` and `unit_note` explaining how the unit was established. `dim_unit` describes every unit code with its base unit and multiplier. `series_id` is derived from the section, export table label and normalized English row label, so it stays stable when CBA inserts or reorders other rows; `table_index` and `row_index` keep the source position. `observation.value_status` flags zeros at series edges. Sections whose export is byte-identical to another section's are normalized once and linked through `dim_dataset.duplicate_of`.","## Общие ряды
 
 Общие ряды содержат `frequency`, `measure_code` и `unit_code`, а `unit_basis` и `unit_note` объясняют, как установлена единица измерения. `dim_unit` описывает каждый код единицы, её базовую единицу и множитель. `series_id` вычисляется из раздела, подписи таблицы выгрузки и нормализованной английской подписи строки, поэтому он не меняется, когда ЦБА вставляет или переставляет другие строки; `table_index` и `row_index` сохраняют позицию в источнике. `observation.value_status` помечает нули на краях рядов. Разделы, выгрузка которых побайтно совпадает с выгрузкой другого раздела, нормализуются один раз и связываются через `dim_dataset.duplicate_of`.",manual,manual
+en,ru,e650cec4e3bd29582622b76d225eb48d651851888922c859b6549d5dc03182c0,"## Hierarchy and sums
+
+The inferred hierarchy is only as complete as the source arithmetic. A breakdown is accepted when the aggregate equals the sum of its components in at least 80% of the checked periods; `series_breakdown` shows how many periods match, and the `series_hierarchy` check counts breakdowns that do not add up in every period, such as the analytical accounts of the CBA, whose monetary base exceeds the sum of its liabilities in most months since November 2024. A component is subtracted where the periods in which it is not zero show it: the securities issued by the CBA, published as positive amounts, are subtracted from its net domestic assets. Rows of an incomplete breakdown (two of several insurance services), memorandum and supplementary items stay without a parent, and non-additive measures (rates, indices, shares) have no hierarchy. Sum only the components of one breakdown, respect `hierarchy_sign`, and exclude aggregates before summing the rows of a table.","## Иерархия и суммы
+
+Выведенная иерархия полна настолько, насколько сходится арифметика источника. Разбивка принимается, если агрегат равен сумме компонентов не менее чем в 80% проверенных периодов; `series_breakdown` показывает, сколько периодов совпало, а проверка `series_hierarchy` считает разбивки, которые сходятся не во всех периодах, — например, аналитические счета ЦБА, где денежная база с ноября 2024 года в большинстве месяцев больше суммы своих пассивов. Компонент вычитается, если это показывают периоды, в которых он не равен нулю: ценные бумаги, выпущенные ЦБА, публикуются положительными суммами и вычитаются из его чистых внутренних активов. Строки неполной разбивки (две из нескольких страховых услуг), справочные и дополнительные статьи остаются без родителя, а у неаддитивных показателей (ставок, индексов, долей) иерархии нет. Суммируйте компоненты только одной разбивки, учитывайте `hierarchy_sign` и исключайте агрегаты, прежде чем суммировать строки таблицы.",manual,manual
 en,ru,6d1de9a53baf5140120b7ad5fcf9f41906c1d01fde815bd103f9b64a2ce291d3,"## Hierarchy and sums
 
 The inferred hierarchy is only as complete as the source arithmetic. A breakdown is accepted when the aggregate equals the sum of its components in at least 80% of the checked periods; `series_breakdown` shows how many periods match, and the `series_hierarchy` check counts breakdowns that do not add up in every period, such as the analytical accounts of the CBA, whose totals differ from their components in some months. Rows of an incomplete breakdown (two of several insurance services), memorandum and supplementary items stay without a parent, and non-additive measures (rates, indices, shares) have no hierarchy. Sum only the components of one breakdown, respect `hierarchy_sign`, and exclude aggregates before summing the rows of a table.","## Иерархия и суммы
@@ -5297,6 +5526,55 @@ The collection includes complete XLSX, JSON and XML exports where offered, plus 
 | Страницы PDF | 2468 |
 | Единицы текста (Word) | 963 |
 | Переводы | 25817 |
+
+Каждая страница и файл имеет уникальный идентификатор, исходный URL-адрес, временную метку получения, локальный путь и хеш SHA-256 (если доступно).
+
+Таблица `meta_file_page` содержит информацию о каждой странице, связанной с документом.
+
+Файлы `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` и `integrations.json` являются машиночитаемыми файлами манифестов.
+
+В коллекцию включены полные экспорты в форматах XLSX, JSON и XML, где это возможно, а также ссылки на устаревшие публикации в форматах XLS, XLSX, PDF, DOC и DOCX.
+
+Исходные данные сохраняются даже в тех случаях, когда парсер не может интерпретировать устаревший или поврежденный файл.
+
+Ошибки никогда не игнорируются.
+
+Когда прямая ссылка на `PRESS_RELEASE_2025Q2.pdf` перестала работать, идентичная публикация была получена из официального архива `old.cba.am`; поле `requested_url` сохраняет исходный адрес веб-сайта.
+
+Два конечных пункта для XLSX в разделе 108 по-прежнему вызывают ошибки HTTP 500 на стороне сервера, но данные JSON и XML для них собираются.",translategemma-12b-it,direct
+en,ru,2bd9a2e3a6f64f1c99e8bb1b391fe2666a8a09755680e5ee9fede45f008173cf,"## Snapshot accounting
+
+| Metric | Count |
+|---|---|
+| Pages | 352 |
+| Files | 467 |
+| Exports | 256 |
+| Documents | 211 |
+| Observations | 855530 |
+| Generic | 840331 |
+| Series | 11374 |
+| Cells | 2282448 |
+| Pdf Pages | 2468 |
+| Word Units | 963 |
+| Translations | 25832 |
+
+Every page and file has a stable identifier, original URL, retrieval timestamp, local path and SHA-256 where available. `meta_file_page` retains every page that links a document. `collection.json`, `files.json`, `pages.json`, `fetch_summary.json` and `integrations.json` are the machine-readable manifests.
+
+The collection includes complete XLSX, JSON and XML exports where offered, plus linked legacy XLS, XLSX, PDF, DOC and DOCX publications. Original bytes are retained even when a parser cannot interpret a legacy or damaged file. Failures are never silently dropped. When the live link to `PRESS_RELEASE_2025Q2.pdf` failed, the identical publication was collected from the official `old.cba.am` archive; `requested_url` preserves the original live-site address. The two section-108 XLSX endpoints remain source-side HTTP 500 failures, while their JSON and XML data are collected.","## Краткая сводка данных
+
+| Показатель | Значение |
+|---|---|
+| Страницы | 352 |
+| Файлы | 467 |
+| Экспорты | 256 |
+| Документы | 211 |
+| Записи | 855530 |
+| Общие записи | 840331 |
+| Серии | 11374 |
+| Ячейки | 2282448 |
+| Страницы PDF | 2468 |
+| Единицы текста (Word) | 963 |
+| Переводы | 25832 |
 
 Каждая страница и файл имеет уникальный идентификатор, исходный URL-адрес, временную метку получения, локальный путь и хеш SHA-256 (если доступно).
 
