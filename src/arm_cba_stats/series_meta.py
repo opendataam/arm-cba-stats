@@ -307,6 +307,11 @@ def load_scale_breaks() -> list[dict]:
     return rules
 
 
+# Sign of the period values of a year-to-date flow: income, expenses, premiums and claims cannot be negative,
+# profits, losses, net provisions and net income can.
+FLOW_SIGNS = {"non_negative", "signed"}
+
+
 def load_series_rules() -> tuple[list[dict], list[dict]]:
     """Documented accumulation rules and label corrections (data/metadata/accumulation.csv, label_corrections.csv)."""
     rules = []
@@ -322,6 +327,8 @@ def load_series_rules() -> tuple[list[dict], list[dict]]:
     accumulation, corrections = rules
     if any(rule["accumulation"] != "year_to_date" for rule in accumulation):
         raise ValueError("The only documented accumulation is year_to_date")
+    if any(rule.get("flow_sign") not in FLOW_SIGNS for rule in accumulation):
+        raise ValueError(f"Every accumulation rule needs a flow_sign of {sorted(FLOW_SIGNS)}")
     return accumulation, corrections
 
 
@@ -335,11 +342,14 @@ def apply_series_rules(series: list[dict], accumulation: list[dict], corrections
     used = set()
     for record in series:
         label = normalize(record.get("label_en"))
-        for index, rule in enumerate(accumulation):
-            if record["dataset_id"] == rule["dataset_id"] and re.search(rule["label_regex"], label):
-                record["accumulation"] = rule["accumulation"]
-                counts["year_to_date"] += 1
-                used.add(("accumulation", index))
+        matched = [index for index, rule in enumerate(accumulation)
+                   if record["dataset_id"] == rule["dataset_id"] and re.search(rule["label_regex"], label)]
+        if len(matched) > 1:
+            raise ValueError(f"Accumulation rules {matched} all match series {record['series_id']}")
+        for index in matched:
+            record.update(accumulation=accumulation[index]["accumulation"], flow_sign=accumulation[index]["flow_sign"])
+            counts["year_to_date"] += 1
+            used.add(("accumulation", index))
         for index, rule in enumerate(corrections):
             if record["dataset_id"] == rule["dataset_id"] and label == normalize(rule["label_en"]):
                 record.update(label_en=rule["label_en_corrected"], label_hy=rule["label_hy_corrected"],

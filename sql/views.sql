@@ -59,7 +59,8 @@ CROSS JOIN (SELECT title_hy, title_en, title_ru FROM dim_dataset WHERE dataset_i
 COMMENT ON VIEW v_observation IS 'Unified long-format observations from generic CBA sections, price statistics and residential property statistics. Filter by frequency, comparison_code and unit_code before comparing or plotting series, use table_key to tell apart series with the same label, exclude is_aggregate rows (or keep one hierarchy_level) before summing series, analyse value_in_unit (value as published times observation.scale_factor), and treat value_status other than reported as missing.';
 
 CREATE VIEW v_year_to_date_period AS
-SELECT s.dataset_id, s.series_id, s.label_en, s.frequency, s.unit_code, o.observation_id, o.period_date, o.period_label,
+SELECT s.dataset_id, s.table_key, s.series_id, s.label_en, s.frequency, s.unit_code, s.flow_sign,
+       o.observation_id, o.period_date, o.period_label,
        o.value * o.scale_factor AS year_to_date_value,
        CASE WHEN o.period_date = min(o.period_date) OVER calendar_year
                  AND month(o.period_date) = CASE s.frequency WHEN 'quarterly' THEN 3 ELSE 1 END
@@ -72,7 +73,7 @@ FROM observation o
 JOIN dim_series s USING (series_id)
 WHERE s.accumulation = 'year_to_date' AND o.value_status = 'reported'
 WINDOW calendar_year AS (PARTITION BY o.series_id, year(o.period_date) ORDER BY o.period_date);
-COMMENT ON VIEW v_year_to_date_period IS 'Values of the periods themselves for series published as sums since the start of the year (dim_series.accumulation = year_to_date): period_value is the year-to-date value less that of the previous period of the same year, or the value itself in the first period of the year; NULL when the previous period is missing.';
+COMMENT ON VIEW v_year_to_date_period IS 'Values of the periods themselves for series published as sums since the start of the year (dim_series.accumulation = year_to_date): period_value is the year-to-date value less that of the previous period of the same year, or the value itself in the first period of the year; NULL when the previous period is missing. A negative period_value is legitimate for a signed flow (flow_sign), such as a profit that turns into a loss, and doubtful for a non_negative one.';
 
 CREATE VIEW v_series_hierarchy AS
 WITH RECURSIVE path AS (

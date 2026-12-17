@@ -178,22 +178,41 @@ def test_series_rules_mark_year_to_date_series_and_correct_labels():
               {"series_id": "c", "dataset_id": "cba_70", "label_en": "Total non-life insurance claims, thousand AMD",
                "label_hy": "published", "label_ru": "published"}]
     accumulation = [{"dataset_id": "cba_65", "label_regex": r"^insurance claims\b", "accumulation": "year_to_date",
-                     "evidence": "e"}]
+                     "flow_sign": "non_negative", "evidence": "e"}]
     corrections = [{"dataset_id": "cba_70", "label_en": "Total non-life insurance claims, thousand AMD",
                     "label_en_corrected": "Total non-life insurance amounts, thousand AMD", "label_hy_corrected": "hy",
                     "label_ru_corrected": "ru", "evidence": "why"}]
     assert apply_series_rules(series, accumulation, corrections) == {"year_to_date": 1, "label_corrections": 1}
-    assert series[0]["accumulation"] == "year_to_date" and "accumulation" not in series[1]
+    assert (series[0]["accumulation"], series[0]["flow_sign"]) == ("year_to_date", "non_negative")
+    assert "accumulation" not in series[1] and "flow_sign" not in series[1]
     assert (series[2]["label_en"], series[2]["label_hy"], series[2]["label_ru"], series[2]["label_note"]) == \
         ("Total non-life insurance amounts, thousand AMD", "hy", "ru", "why")
     with pytest.raises(ValueError, match="match no series"):
         apply_series_rules(series[1:2], accumulation, [])
 
 
+def test_a_series_matched_by_two_accumulation_rules_fails():
+    series = [{"series_id": "a", "dataset_id": "cba_261", "label_en": "Net provisions"}]
+    rules = [{"dataset_id": "cba_261", "label_regex": regex, "accumulation": "year_to_date", "flow_sign": sign,
+              "evidence": "e"} for regex, sign in (("^net provisions$", "signed"), ("provisions", "non_negative"))]
+    with pytest.raises(ValueError, match="all match series a"):
+        apply_series_rules(series, rules, [])
+
+
 def test_documented_series_rules_load_with_evidence():
     accumulation, corrections = load_series_rules()
     assert accumulation and corrections
     assert all(rule["evidence"] for rule in accumulation + corrections)
+    assert {rule["flow_sign"] for rule in accumulation} == {"non_negative", "signed"}
+
+
+def test_accumulation_rules_need_a_flow_sign(tmp_path, monkeypatch):
+    path = tmp_path / "accumulation.csv"
+    path.write_text("dataset_id,label_regex,accumulation,flow_sign,evidence\n"
+                    "cba_65,^insurance claims,year_to_date,positive,e\n", encoding="utf-8")
+    monkeypatch.setattr(series_meta, "ACCUMULATION_PATH", path)
+    with pytest.raises(ValueError, match="flow_sign"):
+        load_series_rules()
 
 
 def test_correction_rules_replace_a_wrong_label_unit_and_other_rules_only_fill_gaps():

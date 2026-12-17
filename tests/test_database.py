@@ -139,6 +139,36 @@ def test_year_to_date_insurance_flows_give_the_quarterly_claims_by_class(db):
     assert years >= 10 and equal_years == years
 
 
+def test_year_to_date_check_warns_only_about_flows_that_cannot_be_negative(db):
+    assert one(db, "SELECT count(*) FROM dim_series WHERE (accumulation IS NULL) <> (flow_sign IS NULL)")[0] == 0
+    signed = r"profit|loss|provisions|^net "
+    assert one(db, f"""SELECT count(*) FROM dim_series
+                       WHERE (flow_sign = 'signed') <> regexp_matches(lower(label_en), '{signed}')""")[0] == 0
+    doubtful, negative_signed = one(db, """SELECT count(*) FILTER (WHERE flow_sign = 'non_negative'),
+                                                  count(*) FILTER (WHERE flow_sign = 'signed')
+                                           FROM v_year_to_date_period WHERE period_value < 0""")
+    status, details = one(db, "SELECT status, details FROM qc_summary WHERE check_name = 'year_to_date_series'")
+    assert status == ("OK" if doubtful == 0 else "WARN")
+    assert f"; {doubtful} period values" in details and f"and {negative_signed} values of signed flows" in details
+
+
+def test_gdp_by_expenditure_tables_differ_only_in_components_of_recent_years(db):
+    # data_quality.md, Annual and quarterly tables: same GDP, other household consumption and trade for 2022-2025.
+    rows = db.execute("""
+        WITH s AS (SELECT series_id, label_en, frequency FROM dim_series WHERE dataset_id = 'cba_297' AND measure_code = 'value'),
+        y AS (SELECT s.label_en, s.frequency, year(o.period_date) AS yr, count(*) AS periods, sum(o.value * o.scale_factor) AS total
+              FROM observation o JOIN s USING (series_id) WHERE o.value_status = 'reported' GROUP BY ALL)
+        SELECT a.label_en, a.yr, a.total - q.total FROM y a JOIN y q USING (label_en, yr)
+        WHERE a.frequency = 'annual' AND q.frequency = 'quarterly' AND q.periods = 4""").fetchall()
+    assert len(rows) > 150
+    differing = {(label, year) for label, year, difference in rows if abs(difference) > 1}
+    assert {label for label, _ in differing} <= {
+        "Household final consumption expenditure", "Total final consumption expenditure", "Exports", "Imports",
+        "Net Exports of goods and services", "Changes in inventories", "Gross capital formation"}
+    assert min(year for _, year in differing) == 2022
+    assert ("Household final consumption expenditure", 2024) in differing
+
+
 def test_published_label_errors_are_corrected_with_a_note(db):
     label, note = one(db, "SELECT label_en, label_note FROM dim_series WHERE dataset_id = 'cba_70' AND row_index = 1")
     assert label == "Total non-life insurance amounts, thousand AMD" and "section 65" in note

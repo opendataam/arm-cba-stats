@@ -141,11 +141,18 @@ SELECT * FROM (
     FROM observation
     UNION ALL
     SELECT 'year_to_date_series',
-           CASE WHEN (SELECT count(*) FROM v_year_to_date_period WHERE period_value < 0) = 0 THEN 'OK' ELSE 'WARN' END,
+           CASE WHEN (SELECT count(*) FROM v_year_to_date_period WHERE period_value < 0 AND flow_sign = 'non_negative') = 0
+                THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' series (' || coalesce(string_agg(DISTINCT dataset_id, ', '), '')
            || ') are published as sums since the start of the year (dim_series.accumulation); '
-           || (SELECT count(*) FROM v_year_to_date_period WHERE period_value < 0)::VARCHAR
-           || ' period values derived in v_year_to_date_period are negative'
+           || (SELECT count(*) FROM v_year_to_date_period WHERE period_value < 0 AND flow_sign = 'non_negative')::VARCHAR
+           || ' period values derived in v_year_to_date_period are negative although the flow cannot be'
+           || coalesce((SELECT ' (' || string_agg(item, '; ' ORDER BY item) || ')'
+                        FROM (SELECT table_key || ' ' || label_en || ': ' || string_agg(period_label, ', ' ORDER BY period_date) AS item
+                              FROM v_year_to_date_period WHERE period_value < 0 AND flow_sign = 'non_negative'
+                              GROUP BY table_key, label_en)), '')
+           || ', and ' || (SELECT count(*) FROM v_year_to_date_period WHERE period_value < 0 AND flow_sign = 'signed')::VARCHAR
+           || ' values of signed flows (profits, losses, net provisions) are negative'
     FROM dim_series WHERE accumulation = 'year_to_date'
     UNION ALL
     SELECT 'label_corrections', 'OK',
