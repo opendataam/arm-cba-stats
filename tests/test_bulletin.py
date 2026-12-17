@@ -258,3 +258,21 @@ def test_declared_tables_have_unique_keys_and_known_layouts():
     assert len(keys) == len(set(keys))
     assert {spec.layout for spec in bulletin.TABLES} <= set(bulletin.LAYOUTS)
     assert all(spec.unit or spec.units for spec in bulletin.TABLES)
+
+
+def test_overview_flows_summed_since_january_give_monthly_values(db):
+    flows = dict(db.execute(
+        "SELECT table_key, count(*) FROM dim_series WHERE dataset_id = 'cba_261' AND accumulation = 'year_to_date' "
+        "GROUP BY 1").fetchall())
+    assert flows == {"statistical_overview/8.2": 7, "statistical_overview/8.4": 7, "statistical_overview/8.6": 5,
+                     "statistical_overview/8.8": 3, "statistical_overview/8.12": 5}
+    # Premiums of February 2025 alone: the change that the February 2025 edition prints (13747 - 7160).
+    february = db.execute(
+        "SELECT p.period_value FROM v_year_to_date_period p JOIN dim_series s USING (series_id) "
+        "WHERE s.table_key = 'statistical_overview/8.6' AND s.label_hy = 'Ապահովագրավճարների համախառն մեծությունը' "
+        "AND p.period_date = DATE '2025-02-28'").fetchone()[0]
+    assert february == 6587
+    stocks = db.execute(
+        "SELECT count(*) FROM dim_series WHERE dataset_id = 'cba_261' AND accumulation IS NOT NULL "
+        "AND label_en ILIKE '%previous period%'").fetchone()[0]
+    assert stocks == 0  # retained profit of previous periods is a stock
