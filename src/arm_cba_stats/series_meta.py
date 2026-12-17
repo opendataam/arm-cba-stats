@@ -258,25 +258,33 @@ def load_unit_rules() -> list[dict]:
     for rule in rules:
         if rule["unit_code"] not in UNITS:
             raise ValueError(f"Unknown unit_code {rule['unit_code']!r} in {UNIT_RULES_PATH}")
-        if rule["unit_basis"] not in ("cross_check", "inferred"):
-            raise ValueError(f"Unit rules must use unit_basis cross_check or inferred: {rule}")
+        if rule["unit_basis"] not in ("cross_check", "inferred", "correction"):
+            raise ValueError(f"Unit rules must use unit_basis cross_check, inferred or correction: {rule}")
     return rules
 
 
 def resolve_unit(dataset_id: str, label_en: str | None, label_hy: str | None, measure: str | None,
                  rules: list[dict]) -> tuple[str | None, str | None, str | None]:
-    """Return (unit_code, unit_basis, unit_note). Source labels always take precedence over rules."""
+    """Return (unit_code, unit_basis, unit_note).
+
+    Source labels take precedence over cross_check and inferred rules, which only fill units that labels do not
+    state. A correction rule replaces a unit that the label states wrongly, as the values prove.
+    """
+    def matching(rule: dict) -> bool:
+        return rule["dataset_id"] == dataset_id and (
+            not rule.get("label_regex") or bool(re.search(rule["label_regex"], normalize(label_en))))
+
+    for rule in rules:
+        if rule["unit_basis"] == "correction" and matching(rule):
+            return rule["unit_code"], rule["unit_basis"], rule["evidence"]
     unit = parse_unit(label_en, label_hy, measure)
     if unit:
         if unit not in UNITS:
             raise ValueError(f"Parsed unit {unit!r} for {label_en!r} is missing from UNITS")
         return unit, "label", None
     for rule in rules:
-        if rule["dataset_id"] != dataset_id:
-            continue
-        if rule.get("label_regex") and not re.search(rule["label_regex"], normalize(label_en)):
-            continue
-        return rule["unit_code"], rule["unit_basis"], rule["evidence"]
+        if rule["unit_basis"] != "correction" and matching(rule):
+            return rule["unit_code"], rule["unit_basis"], rule["evidence"]
     return None, None, None
 
 

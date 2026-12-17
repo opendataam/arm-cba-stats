@@ -18,6 +18,7 @@ from arm_cba_stats.series_meta import (
     parse_unit,
     repair_english,
     repair_latin,
+    resolve_unit,
     series_id,
     table_semantics,
 )
@@ -192,3 +193,14 @@ def test_documented_series_rules_load_with_evidence():
     accumulation, corrections = load_series_rules()
     assert accumulation and corrections
     assert all(rule["evidence"] for rule in accumulation + corrections)
+
+
+def test_correction_rules_replace_a_wrong_label_unit_and_other_rules_only_fill_gaps():
+    rules = [{"dataset_id": "cba_65", "label_regex": "^number of active insurance contracts", "unit_code": "piece",
+              "unit_basis": "correction", "evidence": "values are items"},
+             {"dataset_id": "cba_65", "label_regex": "", "unit_code": "million_usd", "unit_basis": "cross_check",
+              "evidence": "e"}]
+    label = "Number of Active Insurance contracts (item), thousand"
+    assert resolve_unit("cba_65", label, None, "value", rules) == ("piece", "correction", "values are items")
+    assert resolve_unit("cba_65", "Premiums thousand, AMD", None, "value", rules)[:2] == ("thousand_amd", "label")
+    assert resolve_unit("cba_65", "Other items", None, "value", rules)[:2] == ("million_usd", "cross_check")

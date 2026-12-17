@@ -123,7 +123,8 @@ SELECT * FROM (
            count(*) FILTER (WHERE unit_code IS NULL)::VARCHAR || ' generic series without unit and scale; '
            || count(*) FILTER (WHERE unit_basis = 'label')::VARCHAR || ' from source labels, '
            || count(*) FILTER (WHERE unit_basis = 'cross_check')::VARCHAR || ' by cross-check, '
-           || count(*) FILTER (WHERE unit_basis = 'inferred')::VARCHAR || ' inferred (data/metadata/unit_rules.csv)'
+           || count(*) FILTER (WHERE unit_basis = 'inferred')::VARCHAR || ' inferred, '
+           || count(*) FILTER (WHERE unit_basis = 'correction')::VARCHAR || ' corrected against a wrong label (data/metadata/unit_rules.csv)'
     FROM dim_series
     UNION ALL
     SELECT 'unknown_unit_codes', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,

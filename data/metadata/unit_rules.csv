@@ -9,3 +9,4 @@ cba_146,,thousand_amd,inferred,"Labels state only AMD. Total SME lending of 3.45
 cba_147,,thousand_amd,inferred,"Same totals as sections 149 and 150 (2083726319.29 on 2025-12-31); the foreign-currency row is the AMD equivalent because AMD + FX rows equal the total."
 cba_149,,thousand_amd,inferred,"'Total by economic sectors' equals the section 147 and 150 totals; scale as section 146."
 cba_150,,thousand_amd,inferred,"'Total volume of term loans' equals the section 147 and 149 totals; scale as section 146."
+cba_65,^number of active insurance contracts,piece,correction,"The label says thousand (thousand items in Armenian), but the values are items: 960499 in 2025 Q3 and in every quarter of the same magnitude as 'Total non-life insurance Active contracts, piece' of section 71, which it equals in 49 of 74 common quarters (the rest differ by revisions of up to 14%)."

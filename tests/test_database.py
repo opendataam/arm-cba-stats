@@ -143,3 +143,9 @@ def test_published_label_errors_are_corrected_with_a_note(db):
     assert label == "Total non-life insurance amounts, thousand AMD" and "section 65" in note
     assert one(db, """SELECT count(*) FROM (SELECT label_en AS text FROM dim_series UNION ALL SELECT title_en FROM dim_dataset)
                       WHERE regexp_matches(text, '(?i)\\b(exteranl|mondatory|sevices|acommodation|securites|liqudity|ppublic|rezidents|sysytem)\\b')""")[0] == 0
+
+
+def test_insurance_contracts_are_counted_in_items(db):
+    unit, basis = one(db, """SELECT unit_code, unit_basis FROM dim_series
+                             WHERE dataset_id = 'cba_65' AND label_en ILIKE 'number of active insurance contracts%'""")
+    assert (unit, basis) == ("piece", "correction")
