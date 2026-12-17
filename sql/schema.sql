@@ -240,7 +240,7 @@ COMMENT ON COLUMN observation.period_date IS 'Period end date as published by CB
 COMMENT ON COLUMN observation.period_month IS 'Calendar month for daily, monthly and irregular series; NULL for quarterly and annual series.';
 COMMENT ON COLUMN observation.period_quarter IS 'Calendar quarter; NULL for annual series.';
 COMMENT ON COLUMN observation.scale_factor IS 'value * scale_factor is expressed in dim_series.unit_code. 1 except where data/metadata/scale_breaks.csv documents that CBA published some periods at another scale (for example million instead of thousand AMD).';
-COMMENT ON COLUMN observation.value_status IS 'reported; a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator''s compiled range; treat edge zeros as missing unless a true zero is known. implausible_zero is a zero exchange rate or index level (a month without deals) and implausible_spike an isolated value of a rate, share, exchange rate or index far outside the series range and its neighbours (series_meta.implausible_status); the published value is kept, treat both as missing.';
+COMMENT ON COLUMN observation.value_status IS 'reported; a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator''s compiled range; treat edge zeros as missing unless a true zero is known. implausible_zero is a zero exchange rate or index level (a month without deals) and implausible_spike an isolated value of a rate, share, exchange rate or index far outside the series range and its neighbours (series_meta.implausible_status); the published value is kept, treat both as missing. source_error is a value that CBA published wrongly, documented in data/metadata/source_errors.csv and the source_error table; the published value is kept, treat it as missing.';
 
 CREATE TABLE series_breakdown (
     parent_series_id VARCHAR NOT NULL,
@@ -254,6 +254,52 @@ CREATE TABLE series_breakdown (
 COMMENT ON TABLE series_breakdown IS 'Evidence for every inferred breakdown of an aggregate series: how many periods were checked and in how many the aggregate equals the signed sum of its components (value * scale_factor), within the rounding of the published values. Periods outside the aggregate''s compiled range or before any component is compiled are not checked. A breakdown is accepted when it adds up in at least 80% of the checked periods; the remaining periods are inconsistencies of the source.';
 COMMENT ON COLUMN series_breakdown.periods_checked IS 'Periods in which the aggregate is compiled, at least one component is compiled, and the aggregate or the sum is non-zero. 0 for breakdowns of all-zero rows, which are placed by their labels.';
 COMMENT ON COLUMN series_breakdown.max_abs_difference IS 'Largest absolute difference between the aggregate and the sum of its components over the checked periods, in the unit of the series.';
+
+-- Decimal places of a published value, up to 6 (floating-point noise ignored).
+CREATE MACRO decimal_places(x) AS CASE
+    WHEN abs(x - round(x, 0)) <= 1e-9 * greatest(1, abs(x)) THEN 0
+    WHEN abs(x - round(x, 1)) <= 1e-9 * greatest(1, abs(x)) THEN 1
+    WHEN abs(x - round(x, 2)) <= 1e-9 * greatest(1, abs(x)) THEN 2
+    WHEN abs(x - round(x, 3)) <= 1e-9 * greatest(1, abs(x)) THEN 3
+    WHEN abs(x - round(x, 4)) <= 1e-9 * greatest(1, abs(x)) THEN 4
+    WHEN abs(x - round(x, 5)) <= 1e-9 * greatest(1, abs(x)) THEN 5
+    ELSE 6 END;
+-- Two publications of a value agree when they differ by at most one unit in the last decimal place of the less
+-- precise one, or by at most a millionth of the value (sums recomputed from unrounded data).
+CREATE MACRO values_agree(a, b, places) AS abs(a - b) <= power(10, -places) + 1e-6 * greatest(abs(a), abs(b));
+
+CREATE TABLE source_error (
+    observation_id VARCHAR PRIMARY KEY,
+    series_id VARCHAR NOT NULL,
+    period_date DATE NOT NULL,
+    error_kind VARCHAR NOT NULL,
+    evidence VARCHAR NOT NULL
+);
+COMMENT ON TABLE source_error IS 'Observations that CBA published wrongly, documented with evidence in data/metadata/source_errors.csv. Their value is kept as published and observation.value_status is source_error: treat them as missing.';
+COMMENT ON COLUMN source_error.error_kind IS 'repeats_previous_period: the value repeats the previous period of the series (a copied column), flagged only while it still equals it; wrong_value: the row holds another quantity than its label says.';
+COMMENT ON COLUMN source_error.evidence IS 'Why the value is wrong: the cells, the other sections or language versions and the values that show it.';
+
+CREATE TABLE repeated_period (
+    dataset_id VARCHAR NOT NULL,
+    table_key VARCHAR NOT NULL,
+    frequency VARCHAR NOT NULL,
+    measure_code VARCHAR,
+    period_date DATE NOT NULL,
+    series_compared INTEGER NOT NULL,
+    series_repeated INTEGER NOT NULL,
+    series_documented INTEGER NOT NULL
+);
+COMMENT ON TABLE repeated_period IS 'Table columns (section, table, frequency, measure and period) in which at least 3 series and at least half of the compared series repeat their previous value exactly, the signature of a column copied from the previous period. Compared are non-zero values that are not round multiples of ten, of monthly, quarterly and annual series that change in at least 80% of their periods. The repeated_periods check warns about columns that are not documented in data/metadata/source_errors.csv.';
+COMMENT ON COLUMN repeated_period.series_documented IS 'Repeated values flagged source_error.';
+
+CREATE TABLE series_match (
+    series_id VARCHAR NOT NULL,
+    other_series_id VARCHAR NOT NULL,
+    periods_compared INTEGER NOT NULL,
+    periods_equal INTEGER NOT NULL,
+    PRIMARY KEY (series_id, other_series_id)
+);
+COMMENT ON TABLE series_match IS 'Pairs of monthly, quarterly or annual series of two sections that publish the same indicator: they share at least 12 periods and agree (values_agree: within one unit of the last decimal place or a millionth of the value) in at least 90% of them. The Statistical overview is not compared. v_cross_section_difference lists the periods in which they disagree.';
 
 CREATE TABLE meta_workbook_table (
     table_key VARCHAR PRIMARY KEY,

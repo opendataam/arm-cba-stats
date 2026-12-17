@@ -11,6 +11,7 @@ from lxml import etree
 
 from . import config
 from .bulletin import parse_bulletins
+from .consistency import apply_source_errors, find_repeated_periods, load_source_errors, match_series
 from .hierarchy import infer_hierarchy
 from .markets import parse_markets
 from .parser import SourceParser
@@ -342,6 +343,8 @@ def build() -> None:
         for text in parser.texts.values():
             text["en_official"] = repair_english(text.get("en_official"))
         log.info("Series rules: %s", apply_series_rules(parser.series, *load_series_rules()))
+        source_errors = apply_source_errors(parser.series, parser.observations, load_source_errors())
+        log.info("Source errors flag %d values", len(source_errors))
         hierarchy, breakdowns = infer_hierarchy(parser.series, parser.observations, units)
         for record in parser.series:
             record.update(hierarchy[record["series_id"]])
@@ -350,6 +353,7 @@ def build() -> None:
         insert(connection, "dim_series", parser.series)
         insert(connection, "series_breakdown", breakdowns)
         insert(connection, "observation", parser.observations)
+        insert(connection, "source_error", source_errors)
         insert(connection, "observation_source", parser.sources)
         insert(connection, "source_text", parser.texts.values())
         translation_records = []
@@ -364,6 +368,8 @@ def build() -> None:
             })
         insert(connection, "translation", translation_records)
         import_integrated(connection)
+        log.info("Columns repeating the previous period: %d", find_repeated_periods(connection))
+        log.info("Series of two sections that publish the same indicator: %d pairs", match_series(connection))
         connection.execute((config.SQL_DIR / "views.sql").read_text(encoding="utf-8"))
         connection.execute((config.SQL_DIR / "qc.sql").read_text(encoding="utf-8"))
         errors = connection.execute("SELECT check_name, details FROM qc_summary WHERE status = 'ERROR'").fetchall()

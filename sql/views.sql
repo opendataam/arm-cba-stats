@@ -145,6 +145,31 @@ WHERE s.source_kind <> 'bulletin'
   AND abs(src.value_difference) > 1e-9 * greatest(1, abs(o.value));
 COMMENT ON VIEW v_language_difference IS 'Values on which the English and Armenian versions of a source disagree: value is the canonical (usually English) value, other_value the value of the other language version and value_difference = other_value - value. Statistical overview revisions between editions are excluded; see docs/en/data_quality.md, Differences between language versions.';
 
+CREATE VIEW v_cross_section_difference AS
+WITH compared AS (
+    SELECT m.series_id, m.other_series_id, a.period_date, a.period_label,
+           a.observation_id, a.value * a.scale_factor AS value_in_unit, a.value_status,
+           b.observation_id AS other_observation_id, b.value * b.scale_factor AS other_value_in_unit,
+           b.value_status AS other_value_status,
+           least(decimal_places(a.value) - CAST(round(log10(a.scale_factor)) AS INTEGER),
+                 decimal_places(b.value) - CAST(round(log10(b.scale_factor)) AS INTEGER)) AS places
+    FROM series_match m
+    JOIN observation a ON a.series_id = m.series_id
+    JOIN observation b ON b.series_id = m.other_series_id AND b.period_date = a.period_date
+    WHERE a.value_status IN ('reported', 'source_error') AND b.value_status IN ('reported', 'source_error')
+)
+SELECT s.dataset_id, s.table_key, c.series_id, s.label_en, s.unit_code, c.period_date, c.period_label,
+       c.observation_id, c.value_in_unit, c.value_status,
+       t.dataset_id AS other_dataset_id, t.table_key AS other_table_key, c.other_series_id, t.label_en AS other_label_en,
+       c.other_observation_id, c.other_value_in_unit, c.other_value_status,
+       c.other_value_in_unit - c.value_in_unit AS value_difference,
+       (c.other_value_in_unit - c.value_in_unit) / nullif(abs(c.value_in_unit), 0) AS relative_difference
+FROM compared c
+JOIN dim_series s ON s.series_id = c.series_id
+JOIN dim_series t ON t.series_id = c.other_series_id
+WHERE NOT values_agree(c.value_in_unit, c.other_value_in_unit, c.places);
+COMMENT ON VIEW v_cross_section_difference IS 'Periods in which two sections that publish the same indicator (series_match) disagree by more than one unit of the last decimal place of the less precise value and more than a millionth of the value. Values are in the unit of each series (value * scale_factor); value_difference = other_value_in_unit - value_in_unit. A value_status of source_error marks a side documented as wrong; otherwise neither section is known to be right (often one of them carries a later revision). See docs/en/data_quality.md, Errors of the source.';
+
 CREATE VIEW v_repo_daily AS
 SELECT operation_date, currency,
        count(*) AS records,

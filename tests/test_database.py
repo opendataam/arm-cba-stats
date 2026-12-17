@@ -188,3 +188,32 @@ def test_tenfold_jumps_of_amounts_are_flagged(db):
                               AND o.value_status = 'implausible_spike'""").fetchall()
     assert ("Total liabilities / In AMD", date(2025, 8, 31)) in flagged
     assert ("Charter capital", date(2026, 1, 31)) in flagged
+
+
+def test_documented_source_errors_are_flagged(db):
+    assert one(db, """SELECT count(*) FROM observation o FULL JOIN source_error e USING (observation_id)
+                      WHERE (o.value_status = 'source_error') IS DISTINCT FROM (e.observation_id IS NOT NULL)""")[0] == 0
+    flagged = set(db.execute("""SELECT s.dataset_id, s.label_en, o.period_date FROM source_error e
+                                JOIN observation o USING (observation_id) JOIN dim_series s ON s.series_id = e.series_id""").fetchall())
+    assert ("cba_49", "DRAM BROAD MONEY mln, AMD", date(2003, 1, 31)) in flagged
+    assert ("cba_49", "DRAM BROAD MONEY mln, AMD", date(2003, 12, 31)) not in flagged
+    assert ("cba_306", "Net stable funding ratio", date(2026, 9, 30)) in flagged
+    assert ("cba_50", "Currency in circulation mln, AMD", date(2022, 3, 31)) in flagged
+
+
+def test_every_column_repeating_the_previous_period_is_documented(db):
+    status, details = one(db, "SELECT status, details FROM qc_summary WHERE check_name = 'repeated_periods'")
+    assert status == "OK", details
+    assert one(db, "SELECT count(*) FROM repeated_period WHERE series_documented < series_repeated")[0] == 0
+
+
+def test_cross_section_differences_include_the_documented_errors(db):
+    assert one(db, "SELECT count(*) FROM series_match")[0] > 400
+    rows = db.execute("""SELECT period_date, value_status, other_value_status FROM v_cross_section_difference
+                         WHERE dataset_id = 'cba_49' AND other_dataset_id = 'cba_50' AND label_en = 'DRAM BROAD MONEY mln, AMD'
+                           AND other_label_en = 'M2 mln, AMD' AND year(period_date) = 2003""").fetchall()
+    assert len(rows) == 11 and all(row[1] == "source_error" and row[2] == "reported" for row in rows)
+    # a series is never paired with a series of its own section, nor with a Statistical overview series
+    assert one(db, """SELECT count(*) FROM series_match m JOIN dim_series a ON a.series_id = m.series_id
+                      JOIN dim_series b ON b.series_id = m.other_series_id
+                      WHERE a.dataset_id = b.dataset_id OR 'bulletin' IN (a.source_kind, b.source_kind)""")[0] == 0

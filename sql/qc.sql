@@ -277,4 +277,34 @@ SELECT * FROM (
     SELECT 'duplicate_observation_keys', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'ERROR' END,
            count(*)::VARCHAR || ' duplicate observation identifiers'
     FROM (SELECT observation_id FROM observation GROUP BY observation_id HAVING count(*) > 1)
+    UNION ALL
+    SELECT 'source_errors', 'OK',
+           coalesce(sum(n), 0)::VARCHAR || ' values documented as published wrongly by CBA and flagged source_error'
+           || coalesce(' (' || string_agg(dataset_id || ' ' || n::VARCHAR, ', ' ORDER BY n DESC, dataset_id) || ')', '')
+           || '; see the source_error table and data/metadata/source_errors.csv'
+    FROM (SELECT s.dataset_id, count(*) AS n FROM source_error e JOIN dim_series s USING (series_id) GROUP BY s.dataset_id)
+    UNION ALL
+    SELECT 'repeated_periods',
+           CASE WHEN count(*) FILTER (WHERE series_documented < series_repeated) = 0 THEN 'OK' ELSE 'WARN' END,
+           count(*)::VARCHAR || ' table columns repeat the previous period in at least half of their series, '
+           || count(*) FILTER (WHERE series_documented = series_repeated)::VARCHAR
+           || ' of them documented in data/metadata/source_errors.csv'
+           || coalesce('; not documented: ' || string_agg(dataset_id || ' ' || table_key || ' ' || strftime(period_date, '%Y-%m-%d')
+                                                          || ' (' || series_repeated::VARCHAR || ' of ' || series_compared::VARCHAR || ')',
+                                                          ', ' ORDER BY dataset_id, period_date)
+                                               FILTER (WHERE series_documented < series_repeated), '')
+           || '; see repeated_period'
+    FROM repeated_period
+    UNION ALL
+    SELECT 'cross_section_value_mismatch',
+           CASE WHEN coalesce(sum(n) FILTER (WHERE NOT documented), 0) = 0 THEN 'OK' ELSE 'WARN' END,
+           coalesce(sum(n), 0)::VARCHAR || ' values differ between two sections that publish the same indicator ('
+           || (SELECT count(*) FROM series_match)::VARCHAR || ' pairs of series in series_match), '
+           || coalesce(sum(n) FILTER (WHERE documented), 0)::VARCHAR || ' of them where a side is flagged source_error'
+           || coalesce('; not documented: ' || string_agg(pair || ' ' || n::VARCHAR, ', ' ORDER BY n DESC, pair)
+                                               FILTER (WHERE NOT documented), '')
+           || '; see v_cross_section_difference'
+    FROM (SELECT dataset_id || '/' || other_dataset_id AS pair,
+                 'source_error' IN (value_status, other_value_status) AS documented, count(*) AS n
+          FROM v_cross_section_difference GROUP BY ALL)
 );
