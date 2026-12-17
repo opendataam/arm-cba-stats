@@ -69,7 +69,10 @@ SELECT * FROM (
            || ' (an undeclared change of scale between editions; declare it in bulletin.py)'
     FROM observation_source src JOIN observation o USING (observation_id) JOIN dim_series s USING (series_id)
     WHERE s.source_kind = 'bulletin' AND o.value * o.scale_factor <> 0
-      AND abs((src.value_difference + o.value * o.scale_factor) / (o.value * o.scale_factor)) BETWEEN 700 AND 1400
+      -- In either direction: the latest edition, which holds the chosen value, may be the one at the wrong scale.
+      AND (abs((src.value_difference + o.value * o.scale_factor) / (o.value * o.scale_factor)) BETWEEN 700 AND 1400
+           OR abs((src.value_difference + o.value * o.scale_factor) / (o.value * o.scale_factor))
+              BETWEEN 1.0 / 1400 AND 1.0 / 700)
     UNION ALL
     SELECT 'unexplained_scale_breaks', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(DISTINCT series_id)::VARCHAR || ' series with a stable level shift of about 1000 times'
@@ -228,12 +231,18 @@ SELECT * FROM (
            count(DISTINCT o.observation_id)::VARCHAR || ' of ' || (SELECT count(*) FROM observation JOIN dim_series USING (series_id)
                                                                   WHERE source_kind = 'bulletin')::VARCHAR
            || ' Statistical overview observations were revised between monthly editions; the latest edition is kept'
-           || ' and every edition remains in observation_source (a value of the PDF-only editions counts only'
-           || ' beyond the rounding of its printed text)'
+           || ' and every edition remains in observation_source (a value counts only beyond the rounding of the'
+           || ' digits a PDF edition prints or a workbook edition stores)'
     FROM observation_source src JOIN observation o USING (observation_id) JOIN dim_series s USING (series_id)
     WHERE s.source_kind = 'bulletin' AND abs(src.value_difference) > 1e-8
       AND NOT (src.format = 'pdf' AND abs(src.value_difference)
                <= 0.5 * power(10, -length(split_part(src.source_value_text, '.', 2))) + 1e-9)
+      -- Most workbook editions store tables 8.2, 8.4 and 8.6 in whole units, two editions with decimals. The rounding
+      -- is scaled by the edition's scale factor: the source value times it is the canonical value plus the difference.
+      AND NOT (src.format = 'xlsx' AND src.source_value <> 0 AND src.source_value_text NOT LIKE '%e%'
+               AND abs(src.value_difference)
+                   <= 0.5 * power(10, -length(rtrim(split_part(src.source_value_text, '.', 2), '0')))
+                      * abs((o.value * o.scale_factor + src.value_difference) / src.source_value) + 1e-9)
     UNION ALL
     SELECT 'translation_english', CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
            count(*)::VARCHAR || ' Armenian source strings awaiting English translation'
