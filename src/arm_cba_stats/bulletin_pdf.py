@@ -532,7 +532,59 @@ def rows_grid(template: Grid, region: list[Line]) -> tuple[Grid, dict[int, int]]
     return Grid(cells), pages
 
 
-BUILDERS = {"columns": columns_grid, "rows": rows_grid}
+DAY = re.compile(r"^(?:[1-9]|[12]\d|3[01])$")
+
+
+def daily_grid(template: Grid, region: list[Line]) -> tuple[Grid, dict[int, int]]:
+    """Rebuild a sheet of daily values from the PDF: year line, month letters and one line per day.
+
+    The PDF prints the table whole, so the template is not needed: every day line holds one rate or dash per month
+    column, and the period end and average lines below the days are not stored. The years of the line above the
+    letters must be the years that the counted months span.
+    """
+    del template
+    years: list[int] | None = None
+    letters: list[str] | None = None
+    days: list[tuple[str, list[str], Line]] = []
+    def after_label(tokens: list[str], pattern: re.Pattern) -> list[str]:
+        """The tokens matching the pattern at the end of a line, after an optional label ("Ամսաթիվ 2024 2025")."""
+        count = 0
+        while count < len(tokens) and pattern.match(tokens[len(tokens) - 1 - count]):
+            count += 1
+        label = tokens[:len(tokens) - count]
+        return tokens[len(tokens) - count:] if count and not any(char.isdigit() for token in label for char in token) \
+            else []
+
+    for line in region:
+        tokens = line.tokens
+        if letters is None and (stated := after_label(tokens, YEAR)):
+            years = [int(token) for token in stated]
+        elif years and letters is None and (stated := after_label(tokens, MONTH_LETTER)):
+            letters = stated
+        elif letters and tokens and DAY.match(tokens[0]):
+            values = tokens[1:]
+            if len(values) != len(letters) or not all(is_value(token) for token in values):
+                raise ValueError(f"page {line.page}: {line.text!r} has {len(values)} values for {len(letters)} months")
+            days.append((tokens[0], values, line))
+        elif days:
+            break
+    if not years or not letters or not days:
+        raise ValueError("no line of years, month letters or days")
+    cells = [(1, 1, "s", "Ամսաթիվ", None), (1, 2, "n", None, float(years[0]))]
+    cells += [(2, col, "s", letter, None) for col, letter in enumerate(letters, 2)]
+    pages: dict[int, int] = {1: days[0][2].page, 2: days[0][2].page}
+    for row, (day, values, line) in enumerate(days, 3):
+        cells.append((row, 1, "n", None, float(day)))
+        cells += [number_cell(row, col, token) for col, token in enumerate(values, 2) if not EMPTY.match(token)]
+        pages[row] = line.page
+    grid = Grid(cells)
+    spanned = sorted({period.year for period, _ in month_periods(grid)[1].values()})
+    if spanned != years:
+        raise ValueError(f"the months span {spanned}, the year line reads {years}")
+    return grid, pages
+
+
+BUILDERS = {"columns": columns_grid, "rows": rows_grid, "daily": daily_grid}
 
 
 def table_grid(connection, table, file: dict, edition: date, templates: list[tuple[date, dict]]):

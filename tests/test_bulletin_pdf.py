@@ -5,11 +5,12 @@ from datetime import date
 import duckdb
 import pytest
 
-from arm_cba_stats.bulletin import BulletinTable, columns_items, rows_items
+from arm_cba_stats.bulletin import BulletinTable, columns_items, daily_items, rows_items
 from arm_cba_stats.bulletin_pdf import (
     FOOTER,
     Line,
     columns_grid,
+    daily_grid,
     detached_signs,
     key,
     layout_line,
@@ -235,3 +236,38 @@ def test_x_marks_a_value_that_does_not_apply():
         ("Ապահովագրավճարների համախառն մեծությունը", date(2024, 12, 31)): 73637,
         ("Ապահովագրավճարների համախառն մեծությունը", date(2025, 1, 31)): 7160}
     assert not detached_signs(Line(1, "Ապահովագրական գումարներ X"))
+
+
+@pytest.mark.parametrize("head", [
+    ("2024 2025", "Ամսաթիվ", "Դ Հ Փ"),          # 5.17: years, label and letters on separate lines
+    ("Ամսաթիվ 2024 2025", "Դ Հ Փ"),             # 5.18: the label before the years
+    ("2024 2025", "Ամսաթիվ Դ Հ Փ"),             # 5.19: the label before the letters
+])
+def test_a_daily_table_takes_years_letters_and_one_rate_or_dash_per_month_from_the_pdf(head):
+    region = lines(*head, "1 - - -", "2 397.88 - -", "3 399.59 396.90 396.99", "31 - 397.35 -",
+                   "Ժամանակահատվածի վերջ 396.56 397.35 393.35", "Ժամանակահատվածի միջին 396.55 397.89 395.60")
+    grid, pages = daily_grid(None, region)
+    item, = daily_items(grid, BulletinTable("statistical_overview/test", "5.17", "daily", "amd_per_usd",
+                                            frequency="daily", label="rate"))
+    assert {period: value for period, (value, _, _) in item.values.items()} == {
+        date(2024, 12, 2): 397.88, date(2024, 12, 3): 399.59, date(2025, 1, 3): 396.90, date(2025, 2, 3): 396.99,
+        date(2025, 1, 31): 397.35}
+    assert rounding(grid, item.values[date(2025, 1, 3)][2]) == pytest.approx(0.005)  # printed 396.90
+    assert set(pages.values()) == {7}
+
+
+def test_a_daily_line_without_a_value_for_every_month_or_years_that_do_not_fit_reject_the_table():
+    with pytest.raises(ValueError, match="2 values for 3 months"):
+        daily_grid(None, lines("2024 2025", "Դ Հ Փ", "1 - -"))
+    with pytest.raises(ValueError, match="year line reads"):
+        daily_grid(None, lines("2025", "Դ Հ Փ", "1 - - -"))  # December, January and February span 2024-2025
+    with pytest.raises(ValueError, match="no line of years"):
+        daily_grid(None, lines("Դ Հ Փ", "1 - - -"))
+
+
+def test_the_daily_rates_of_the_pdf_only_editions_equal_the_workbooks(db):
+    rows = db.execute(
+        "SELECT s.table_key, count(*), count(*) FILTER (WHERE abs(src.value_difference) > 1e-9) "
+        "FROM observation_source src JOIN observation o USING (observation_id) JOIN dim_series s USING (series_id) "
+        "WHERE s.frequency = 'daily' AND s.source_kind = 'bulletin' AND src.format = 'pdf' GROUP BY 1").fetchall()
+    assert sorted(rows) == [(f"statistical_overview/{sheet}", 711, 0) for sheet in ("5.17", "5.18", "5.19")]

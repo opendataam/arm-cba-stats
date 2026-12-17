@@ -454,8 +454,6 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
     templates = [(edition, file) for edition, file in found if file["format"] == "xlsx"]
     for edition, file in found:
         if file["format"] == "pdf":
-            if table.layout == "daily":
-                continue  # every day of the PDF-only editions is repeated by the first workbook edition
             try:
                 grid, pages = table_grid(connection, table, file, edition, templates)
                 items = LAYOUTS[table.layout](grid, table)
