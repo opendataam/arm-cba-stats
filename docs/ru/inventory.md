@@ -688,4 +688,4 @@
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
 | workbook_tables | OK | 160 of 160 declared workbook tables normalized into 7970 series; 7970 matched to Armenian workbooks |
 | workbook_values_without_armenian | WARN | 1829 workbook values have no Armenian counterpart to check them against (an Armenian sheet or column that is missing or cannot be paired) (cba_223 1657 in 53 periods, cba_251 156 in 1 periods, cba_279 8 in 1 periods, cba_221 7 in 1 periods, cba_102 1 in 1 periods) |
-| year_to_date_series | WARN | 3 series (cba_65) are published as sums since the start of the year (dim_series.accumulation); 1 period values derived in v_year_to_date_period are negative |
+| year_to_date_series | WARN | 30 series (cba_65, cba_261) are published as sums since the start of the year (dim_series.accumulation); 26 period values derived in v_year_to_date_period are negative |
