@@ -13,6 +13,7 @@ from arm_cba_stats.bulletin_pdf import (
     detached_signs,
     key,
     layout_line,
+    overprinted,
     pdf_edition,
     rounding,
     rows_grid,
@@ -184,3 +185,41 @@ def test_the_pdf_only_editions_extend_the_tables_of_main_indicators(db):
     pdf = {edition for kind, edition in editions if kind == "pdf"}
     assert pdf == {f"2025-{month:02d}" for month in range(1, 8)}
     assert not pdf & {edition for kind, edition in editions if kind == "xlsx"}  # one format per edition
+
+
+def test_a_number_printed_over_itself_is_read_once():
+    assert overprinted("----13557135571355713557") == "-13557" and overprinted("----1355713557") == "-13557"
+    assert overprinted("-1212") == "-1212" and overprinted("13557") == "13557"
+    assert layout_line(1, "ԶԱԱ (փոխարկելի)   ----1355713557   -13653").text == "ԶԱԱ (փոխարկելի) -13557 -13653"
+
+
+NET = [
+    [None], [None], ["ԱՄՓՈՓ ՑՈՒՑԱՆԻՇՆԵՐ"], ["մլն ՀՀ դրամ"], [None],
+    ["Ցուցանիշներ", 2024, 2025],
+    [None, "Դ", "Հ"],
+    ["ԶԱԱ (փոխարկելի արտարժույթով)", -13557, -13653],
+    ["Արտաքին ակտիվներ փոխարկելի արտարժույթով", 41263, 42274],
+    ["ՊԿՊ", 9359, 9440],
+    ["այդ թվում` բորսայական", "-", "-"],
+    ["ՊՄՊ", 39609, 37205],
+]
+
+
+def test_a_label_only_contained_in_the_line_before_and_this_line_belongs_to_another_row():
+    # The garbled first line of ԶԱԱ is skipped; the next line must not be taken for ԶԱԱ because the skipped line
+    # happens to hold its label.
+    region = lines("2024 2025", "ՑՈՒՑԱՆԻՇՆԵՐ Դ Հ", "ԶԱԱ (փոխարկելի արտարժույթով) -13557x -13653",
+                   "Արտաքին ակտիվներ փոխարկելի արտարժույթով 41263 42274", "ՊԿՊ 9359 9440",
+                   "այդ թվում` բորսայական - -", "ՊՄՊ 39609 37205")
+    with pytest.raises(ValueError, match="does not match row 8"):
+        columns_grid(grid_of(NET), region)
+
+
+def test_a_template_row_of_dashes_matches_its_pdf_line():
+    region = lines("2024 2025", "ՑՈՒՑԱՆԻՇՆԵՐ Դ Հ", "ԶԱԱ (փոխարկելի արտարժույթով) -13557 -13653",
+                   "Արտաքին ակտիվներ փոխարկելի արտարժույթով 41263 42274", "ՊԿՊ 9359 9440",
+                   "այդ թվում` բորսայական - 12", "ՊՄՊ 39609 37205")
+    grid, _ = columns_grid(grid_of(NET), region)
+    found = values(columns_items(grid, table()))
+    assert found[("ՊՄՊ", date(2025, 1, 31))] == 37205
+    assert found[("այդ թվում` բորսայական", date(2025, 1, 31))] == 12  # a value in this edition

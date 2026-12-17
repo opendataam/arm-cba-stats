@@ -144,7 +144,20 @@ def layout_line(page_number: int, raw: str) -> Line | None:
     number ("- 14982") belongs to the number, while a dash alone in its column marks an empty cell."""
     value = re.sub(r"(?<!\S)[-–] (?=\d)", "-", nfkc(raw))
     value = re.sub(r"\s+", " ", value).strip()
+    value = " ".join(overprinted(token) for token in value.split(" "))
     return Line(page_number, value) if value and not FOOTER.match(value) else None
+
+
+def overprinted(token: str) -> str:
+    """A number printed several times over itself reads as its signs, then its digits repeated ("----1355713557" for
+    -13557, the first value of table 4.5 in 2025); no number has two leading minus signs."""
+    match = re.fullmatch(r"(-{2,})(\d+)", token)
+    if match:
+        digits = match.group(2)
+        for size in range(1, len(digits) // 2 + 1):
+            if len(digits) % size == 0 and digits[:size] * (len(digits) // size) == digits:
+                return "-" + digits[:size]
+    return token
 
 
 def pdf_edition(connection, file_id: str) -> date | None:
@@ -267,11 +280,16 @@ def label_matches(template_label: str | None, fragment: str, previous: str | Non
         marks.insert(0, tokens.pop())
     if marks and "".join(marks) != footnote_marks(template_label):
         return False
+    # The label of the line, alone or after the line before it (a label printed on two lines), must be the whole
+    # template label or its beginning or end; a label merely contained in a longer text belongs to another row. An
+    # edition may add a case ending of up to three letters ("ԿԲ-ի" for "ԿԲ").
     candidates = [key(fragment)]
     if previous:
         candidates.append(key(previous) + key(fragment))
-    return any(candidate and (candidate == target or (len(candidate) >= 3 and candidate in target)
-                              or target in candidate) for candidate in candidates)
+    return any(candidate and (candidate == target or (len(candidate) >= 3 and (
+        target.startswith(candidate) or target.endswith(candidate))) or (
+        len(target) >= 10 and candidate.startswith(target) and len(candidate) - len(target) <= 3))
+        for candidate in candidates)
 
 
 def cell_kind(grid: Grid, row: int, col: int):
@@ -341,8 +359,9 @@ def date_header(region: list[Line]) -> tuple[int, list[str]] | None:
 def columns_grid(template: Grid, region: list[Line]) -> tuple[Grid, dict[int, int]]:
     """Rebuild a sheet with months or dates across from the template sheet and the PDF lines."""
     period_row, periods = month_periods(template)
-    value_rows = [row for row in range(period_row + 1, template.max_row + 1)
-                  if has_numbers(template, row) and template.text(row, 1)]
+    # Rows with numbers or dashes: a row of dashes only (no deals in the template edition) is printed in the PDF too.
+    value_rows = [row for row in range(period_row + 1, template.max_row + 1) if template.text(row, 1) and any(
+        cell_kind(template, row, col) == "value" for col in range(2, template.max_col + 1))]
     value_cols = sorted({col for row in value_rows for col in range(2, template.max_col + 1)
                          if cell_kind(template, row, col) != "empty"})
     period_cols = sorted(periods)
