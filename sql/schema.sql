@@ -275,8 +275,8 @@ CREATE TABLE source_error (
     error_kind VARCHAR NOT NULL,
     evidence VARCHAR NOT NULL
 );
-COMMENT ON TABLE source_error IS 'Observations that CBA published wrongly, documented with evidence in data/metadata/source_errors.csv. Their value is kept as published and observation.value_status is source_error: treat them as missing.';
-COMMENT ON COLUMN source_error.error_kind IS 'repeats_previous_period: the value repeats the previous period of the series (a copied column), flagged only while it still equals it; wrong_value: the row holds another quantity than its label says.';
+COMMENT ON TABLE source_error IS 'Observations that CBA published wrongly, documented with evidence in data/metadata/source_errors.csv. A wrong value is kept as published and flagged observation.value_status = source_error: treat it as missing. Where only the English version is wrong (error_kind wrong_in_english), the Armenian value is canonical instead and value_status stays reported.';
+COMMENT ON COLUMN source_error.error_kind IS 'repeats_previous_period: the value repeats the previous period of the series (a copied column), flagged only while it still equals it; wrong_value: the row holds another quantity than its label says; wrong_in_english: the English and Armenian versions disagree and another section confirms the Armenian value, which observation.value then holds (the English value stays in observation_source).';
 COMMENT ON COLUMN source_error.evidence IS 'Why the value is wrong: the cells, the other sections or language versions and the values that show it.';
 
 CREATE TABLE repeated_period (

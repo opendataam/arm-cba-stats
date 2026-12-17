@@ -10,8 +10,10 @@ from .series_meta import normalize
 
 SOURCE_ERRORS_PATH = config.DATA_DIR / "metadata" / "source_errors.csv"
 # repeats_previous_period flags only values equal to the series' previous period, so a rule stops flagging a value
-# that CBA corrects; wrong_value flags every value of the matched series and periods.
-ERROR_KINDS = {"repeats_previous_period", "wrong_value"}
+# that CBA corrects; wrong_value flags every value of the matched series and periods. wrong_in_english takes the
+# Armenian value where the two language versions disagree and another section confirms the Armenian one.
+ERROR_KINDS = {"repeats_previous_period", "wrong_value", "wrong_in_english"}
+FLAGGED_KINDS = {"repeats_previous_period", "wrong_value"}
 EDGE_ZEROS = {"leading_zero", "trailing_zero", "all_zero_series"}
 
 # A table column repeats the previous period when at least this many of its series, and at least this share of
@@ -50,17 +52,38 @@ def _matches(rule: dict, record: dict) -> bool:
             and (not rule.get("label_regex") or re.search(rule["label_regex"], normalize(record.get("label_en"))) is not None))
 
 
-def apply_source_errors(series: list[dict], observations: list[dict], rules: list[dict]) -> list[dict]:
-    """Set value_status 'source_error' on documented wrong values (the value is kept); return the source_error rows.
+def take_armenian_value(observation: dict, sources: list[dict]) -> bool:
+    """Make the Armenian value canonical where it differs from the English one; keep both in observation_source."""
+    armenian = {source["source_value"] for source in sources if source["lang"] == "hy"}
+    if len(armenian) != 1:
+        return False
+    value = armenian.pop()
+    if abs(value - observation["value"]) <= 1e-9 * max(1.0, abs(value)):
+        return False
+    observation["value"] = value
+    for source in sources:
+        source["value_difference"] = source["source_value"] - value
+    return True
 
-    Every rule must flag at least one value, so a rule that no longer applies (CBA corrected the table, or the
-    labels changed) fails the build instead of being silently ignored.
+
+def apply_source_errors(series: list[dict], observations: list[dict], rules: list[dict],
+                        sources: list[dict] = ()) -> list[dict]:
+    """Handle documented wrong values and return the source_error rows.
+
+    repeats_previous_period and wrong_value set value_status 'source_error' and keep the value; wrong_in_english
+    replaces the English value by the Armenian one, which is then the reported value. Every rule must change at
+    least one value, so a rule that no longer applies (CBA corrected the table, or the labels changed) fails the
+    build instead of being silently ignored.
     """
     by_series = defaultdict(list)
     for observation in observations:
         if observation.get("period_date") is not None:
             by_series[observation["series_id"]].append(observation)
-    records = []
+    by_observation = defaultdict(list)
+    if any(rule["error_kind"] == "wrong_in_english" for rule in rules):
+        for source in sources:
+            by_observation[source["observation_id"]].append(source)
+    records, documented = [], set()
     for index, rule in enumerate(rules):
         flagged = 0
         for record in series:
@@ -70,12 +93,17 @@ def apply_source_errors(series: list[dict], observations: list[dict], rules: lis
             for previous, observation in zip([None, *items], items, strict=False):
                 status = observation.get("value_status", "reported")
                 if (not rule["period_from"] <= observation["period_date"] <= rule["period_to"]
-                        or status in EDGE_ZEROS or status == "source_error"):
+                        or status in EDGE_ZEROS or observation["observation_id"] in documented):
                     continue
                 if rule["error_kind"] == "repeats_previous_period" and (
                         previous is None or observation["value"] == 0 or observation["value"] != previous["value"]):
                     continue
-                observation["value_status"] = "source_error"
+                if rule["error_kind"] == "wrong_in_english":
+                    if not take_armenian_value(observation, by_observation[observation["observation_id"]]):
+                        continue
+                else:
+                    observation["value_status"] = "source_error"
+                documented.add(observation["observation_id"])
                 records.append({"observation_id": observation["observation_id"], "series_id": record["series_id"],
                                 "period_date": observation["period_date"], "error_kind": rule["error_kind"],
                                 "evidence": rule["evidence"]})

@@ -108,6 +108,30 @@ class Group:
 
     def matches(self, parent: int, run: list[int], after: bool, signs: list[int] | None = None) -> float | None:
         """Share of informative periods in which the parent equals the sum of the run, if acceptable."""
+        fit = self.fit(parent, run, after, signs)
+        return fit[0] if fit else None
+
+    def refine_signs(self, parent: int, run: list[int], after: bool, signs: list[int],
+                     fit: tuple[float, int]) -> tuple[list[int], float]:
+        """Subtract a component when that makes the sum hold in at least MIN_MATCHED_PERIODS more periods.
+
+        A component published as a positive amount but subtracted from its total ("Securities issued by the
+        CBA (-)" in net domestic assets) shows its sign only where it is not zero; when it is zero in most periods,
+        the sum with a plus sign holds in enough of them to be accepted.
+        """
+        share, close = fit
+        for index, node in enumerate(run):
+            if share >= 1.0 or self.zero[node]:
+                continue
+            flipped = [-sign if position == index else sign for position, sign in enumerate(signs)]
+            better = self.fit(parent, run, after, flipped)
+            if better and better[1] >= close + MIN_MATCHED_PERIODS:
+                signs, (share, close) = flipped, better
+        return signs, share
+
+    def fit(self, parent: int, run: list[int], after: bool,
+            signs: list[int] | None = None) -> tuple[float, int] | None:
+        """Share and number of informative periods in which the parent equals the signed sum of the run."""
         nonzero = [position for position, node in enumerate(run) if not self.zero[node]]
         if not nonzero:
             return None
@@ -131,7 +155,7 @@ class Group:
         share = close.sum() / checked
         required = 1.0 if len(nonzero) == 1 else MIN_MATCH_SHARE
         if int((close & (target != 0)).sum()) >= MIN_MATCHED_PERIODS and share >= required:
-            return float(share)
+            return float(share), int(close.sum())
         return None
 
     def absorb_zeros(self, nodes: list[int], parent: int, after: bool, parents: dict[int, tuple[int, int]],
@@ -169,8 +193,11 @@ class Group:
                 # A difference is accepted only for a net row listed before its two components (net exports,
                 # assets less liabilities); after them, "air = transport - sea" would turn a total into a component.
                 for signs in ([1] * size, [1, -1]) if size == 2 and after else ([1] * size,):
-                    share = self.matches(parent, run, after, signs)
-                    if share is not None and (best is None or share > best[0]):
+                    fit = self.fit(parent, run, after, signs)
+                    if fit is None:
+                        continue
+                    signs, share = self.refine_signs(parent, run, after, signs, fit)
+                    if best is None or share > best[0]:
                         best = (share, run, signs)
                 if best and best[0] == 1.0:
                     break

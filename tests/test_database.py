@@ -192,13 +192,28 @@ def test_tenfold_jumps_of_amounts_are_flagged(db):
 
 def test_documented_source_errors_are_flagged(db):
     assert one(db, """SELECT count(*) FROM observation o FULL JOIN source_error e USING (observation_id)
-                      WHERE (o.value_status = 'source_error') IS DISTINCT FROM (e.observation_id IS NOT NULL)""")[0] == 0
+                      WHERE (o.value_status = 'source_error')
+                            IS DISTINCT FROM (e.observation_id IS NOT NULL AND e.error_kind <> 'wrong_in_english')""")[0] == 0
     flagged = set(db.execute("""SELECT s.dataset_id, s.label_en, o.period_date FROM source_error e
                                 JOIN observation o USING (observation_id) JOIN dim_series s ON s.series_id = e.series_id""").fetchall())
     assert ("cba_49", "DRAM BROAD MONEY mln, AMD", date(2003, 1, 31)) in flagged
     assert ("cba_49", "DRAM BROAD MONEY mln, AMD", date(2003, 12, 31)) not in flagged
     assert ("cba_306", "Net stable funding ratio", date(2026, 9, 30)) in flagged
     assert ("cba_50", "Currency in circulation mln, AMD", date(2022, 3, 31)) in flagged
+    assert ("cba_213", "NAV", date(2025, 10, 31)) in flagged
+
+
+def test_the_armenian_value_is_taken_where_only_the_english_version_is_wrong(db):
+    # SME loans of July 2025: the Armenian sheet equals sections 146-150, the English one does not
+    rows = db.execute("""SELECT o.value, o.value_status, src.lang, src.source_value, src.value_difference
+                         FROM observation o JOIN dim_series s USING (series_id) JOIN observation_source src USING (observation_id)
+                         WHERE s.dataset_id = 'cba_110' AND s.label_en = 'Professional, scientific and technical activities'
+                           AND o.period_date = DATE '2025-07-31' ORDER BY src.lang""").fetchall()
+    (value, status, _, english, difference), (_, _, _, armenian, zero) = rows
+    assert value == armenian and status == "reported" and zero == 0
+    assert round(english, 4) == 19167312.2903 and difference == english - armenian
+    assert one(db, """SELECT count(*) FROM v_cross_section_difference
+                      WHERE dataset_id = 'cba_110' AND period_date = DATE '2025-07-31'""")[0] == 0
 
 
 def test_every_column_repeating_the_previous_period_is_documented(db):

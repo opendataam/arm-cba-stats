@@ -59,6 +59,35 @@ def test_a_wrong_value_is_flagged_in_every_matched_period():
     assert all(observation["value_status"] == "reported" for observation in other_observations)
 
 
+def language_sources(observations: list[dict], armenian: dict[int, float]) -> list[dict]:
+    sources = []
+    for index, observation in enumerate(observations):
+        sources.append({"observation_id": observation["observation_id"], "lang": "en",
+                        "source_value": observation["value"], "value_difference": 0.0})
+        hy = armenian.get(index, observation["value"])
+        sources.append({"observation_id": observation["observation_id"], "lang": "hy", "source_value": hy,
+                        "value_difference": hy - observation["value"]})
+    return sources
+
+
+def test_the_armenian_value_is_taken_where_only_the_english_version_is_wrong():
+    series, observations = series_with([1.5, 2.5, 3.5, 4.5, 5.5, 6.5])
+    sources = language_sources(observations, {5: 9.25})
+    records = apply_source_errors(series, observations, [rule(error_kind="wrong_in_english")], sources)
+    assert [record["observation_id"] for record in records] == ["s_5"]
+    assert observations[5]["value"] == 9.25 and observations[5]["value_status"] == "reported"
+    english, armenian = [source for source in sources if source["observation_id"] == "s_5"]
+    assert english["value_difference"] == 6.5 - 9.25 and armenian["value_difference"] == 0.0
+
+
+def test_a_wrong_english_value_corrected_by_cba_fails_the_build():
+    # both language versions agree again: the rule changes nothing and must be removed
+    series, observations = series_with([1.5, 2.5, 3.5, 4.5, 5.5, 6.5])
+    with pytest.raises(ValueError, match="flags no value"):
+        apply_source_errors(series, observations, [rule(error_kind="wrong_in_english")],
+                            language_sources(observations, {}))
+
+
 def test_source_error_rules_need_a_kind_and_evidence(tmp_path):
     path = tmp_path / "source_errors.csv"
     path.write_text("dataset_id,table_key,label_regex,period_from,period_to,error_kind,evidence\n"

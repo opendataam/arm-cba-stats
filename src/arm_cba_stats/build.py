@@ -335,16 +335,17 @@ def build() -> None:
         insert(connection, "dim_unit", unit_records())
         log.info("Scale-break rules adjust %d observations",
                  apply_scale_breaks(parser.series, parser.observations, load_scale_breaks()))
-        units = {unit["unit_code"]: unit for unit in unit_records()}
-        log.info("Implausible values flagged: %s", flag_implausible(parser.series, parser.observations, units))
         for record in parser.series:
             record["label_en"] = repair_english(record.get("label_en"))
             record["table_label_en"] = repair_english(record.get("table_label_en"))
         for text in parser.texts.values():
             text["en_official"] = repair_english(text.get("en_official"))
         log.info("Series rules: %s", apply_series_rules(parser.series, *load_series_rules()))
-        source_errors = apply_source_errors(parser.series, parser.observations, load_source_errors())
-        log.info("Source errors flag %d values", len(source_errors))
+        source_errors = apply_source_errors(parser.series, parser.observations, load_source_errors(), parser.sources)
+        log.info("Documented source errors: %d values", len(source_errors))
+        # after the source errors: a documented wrong value is not a neighbour of the values checked for plausibility
+        units = {unit["unit_code"]: unit for unit in unit_records()}
+        log.info("Implausible values flagged: %s", flag_implausible(parser.series, parser.observations, units))
         hierarchy, breakdowns = infer_hierarchy(parser.series, parser.observations, units)
         for record in parser.series:
             record.update(hierarchy[record["series_id"]])

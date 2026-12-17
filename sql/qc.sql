@@ -279,10 +279,13 @@ SELECT * FROM (
     FROM (SELECT observation_id FROM observation GROUP BY observation_id HAVING count(*) > 1)
     UNION ALL
     SELECT 'source_errors', 'OK',
-           coalesce(sum(n), 0)::VARCHAR || ' values documented as published wrongly by CBA and flagged source_error'
+           coalesce(sum(n), 0)::VARCHAR || ' values documented as published wrongly by CBA'
            || coalesce(' (' || string_agg(dataset_id || ' ' || n::VARCHAR, ', ' ORDER BY n DESC, dataset_id) || ')', '')
+           || ': ' || coalesce(sum(flagged), 0)::VARCHAR || ' flagged source_error and '
+           || coalesce(sum(n - flagged), 0)::VARCHAR || ' taken from the Armenian version where only the English one is wrong'
            || '; see the source_error table and data/metadata/source_errors.csv'
-    FROM (SELECT s.dataset_id, count(*) AS n FROM source_error e JOIN dim_series s USING (series_id) GROUP BY s.dataset_id)
+    FROM (SELECT s.dataset_id, count(*) AS n, count(*) FILTER (WHERE e.error_kind <> 'wrong_in_english') AS flagged
+          FROM source_error e JOIN dim_series s USING (series_id) GROUP BY s.dataset_id)
     UNION ALL
     SELECT 'repeated_periods',
            CASE WHEN count(*) FILTER (WHERE series_documented < series_repeated) = 0 THEN 'OK' ELSE 'WARN' END,

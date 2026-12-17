@@ -66,6 +66,36 @@ def test_net_row_equal_to_a_difference_takes_a_subtracted_component():
     assert links["i"] == ("n", 1, -1)
 
 
+def test_a_mostly_zero_component_is_subtracted_when_its_periods_show_it():
+    # Securities issued by the CBA (-) are published as positive amounts and subtracted from net domestic assets;
+    # they are zero in most periods, where the sum holds with either sign.
+    periods = [date(2000 + index // 12, index % 12 + 1, 28) for index in range(25)]
+    generator = random.Random(30)
+    claims, banks, other = ([round(generator.uniform(10, 500), 3) for _ in periods] for _ in range(3))
+    securities = [round(generator.uniform(50, 90), 3) if index in (5, 6, 7, 8) else 0.0 for index in range(25)]
+    total = [round(c + b - s + o, 3) for c, b, s, o in zip(claims, banks, securities, other, strict=True)]
+    links, _, breakdowns = parents(*build([("t", "Net domestic assets", total), ("c", "Claims on government", claims),
+                                           ("b", "Claims on banks", banks), ("s", "Securities issued (-)", securities),
+                                           ("o", "Other items", other)], periods=periods))
+    assert links["s"] == ("t", 1, -1) and links["c"] == ("t", 1, 1)
+    record, = breakdowns
+    assert (record["periods_checked"], record["periods_matched"]) == (25, 25)
+
+
+def test_a_sign_is_not_changed_for_a_few_periods():
+    # a component that is not zero in only two periods does not show its sign reliably
+    periods = [date(2000 + index // 12, index % 12 + 1, 28) for index in range(25)]
+    generator = random.Random(31)
+    a, b = ([round(generator.uniform(10, 500), 3) for _ in periods] for _ in range(2))
+    c = [round(generator.uniform(50, 90), 3) if index in (5, 6) else 0.0 for index in range(25)]
+    total = [round(x + y - z, 3) for x, y, z in zip(a, b, c, strict=True)]
+    links, _, breakdowns = parents(*build([("t", "Total", total), ("a", "A", a), ("c", "C", c), ("b", "B", b)],
+                                          periods=periods))
+    assert links["c"] == ("t", 1, 1)
+    record, = breakdowns
+    assert (record["periods_checked"], record["periods_matched"]) == (25, 23)
+
+
 def test_alternative_breakdown_of_the_same_total():
     passenger, freight = random_values(8), random_values(9)
     total = add(passenger, freight)
