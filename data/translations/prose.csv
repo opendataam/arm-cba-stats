@@ -479,6 +479,45 @@ When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extract
 Եթե փոփոխվում է տվյալների վերլուծության գործընթացը, ավելացրեք որակի ստուգումներ `sql/qc.sql` ֆայլում, ստուգեք `meta_extraction` մոդուլի աշխատանքը, գործարկեք `make lint` և `make test` հրամանները (յուրաքանչյուր նոր մշակման կանոնի համար ավելացրեք թեստ `tests/`-ում), կրկնապես միավորեք և գործարկեք բոլոր նոտբուքները:
 
 Մի ջնջեք այն աղբյուրների գրանցումները, որոնք չեն մշակվել: Պահպանեք դրանց URL-ները և սխալի մասին հաղորդագրությունը, որպեսզի կարողանաք վերլուծել տվյալների աղբյուրներում առաջացած խնդիրները։",manual,manual
+en,hy,d639bdbc4d52bcc3cd589f49366ab550b5f7ffbc11b28ac6ad5945b6c7ddabc0,"# Maintenance and reproducibility
+
+Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
+
+Run `make integrate` after intentionally updating either sibling specialist project. Integration copies source code and data into `vendor/`, verifies its database quality checks and records the database checksum. The main build imports base tables into `price` and `property` and never modifies the source databases.
+
+The normal update sequence is `make all`. For an offline rebuild use `make integrate build docs notebook snapshot qc`. If a vendored working DuckDB is absent, integration restores it from the project's ZStandard snapshot or verified Parquet base tables. Translation and documentation memories make repeated builds deterministic apart from source/manifests timestamps and database internals.
+
+When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint` and `make test` (add a test under `tests/` for each new parsing rule), rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.
+
+When CBA corrects a value documented in `data/metadata/source_errors.csv`, the build fails until the rule is removed. When the `repeated_periods` check reports a new table column that repeats the previous period, compare it with the cells of both language versions and with other sections before documenting it there.","# Սպասարկում և համապարփակություն
+
+`make catalog` հրամանագիրը օգտագործեք՝ նոր ենթաէջեր գտնելու համար, ինչպես նաև պահպանված HTML ֆայլերը վերաշարադրելու համար, այնուհետև `make fetch`՝ միայն բացակայող կամ դեռ չբեռնված ֆայլերը ներբեռնելու համար:
+
+Համակարգչային հաղորդագրությունների ծառայության հետ `catalog --refresh` հրամանագիրը օգտագործեք՝ վեբ-կայքի թարմացված պատճեն ստեղծելու համար:
+
+Բեռնողը ստուգում է XLSX/ZIP ֆայլերի կառույցը, JSON/XML համակարգերը, PDF թվային ստորագրությունները և հնացած OLE XLS ստորագրությունները՝ մինչև ֆայլը փոխարինելու համար դաշտավանդակի մեջ:
+
+Տեղադրեք `antiword`-ը և ավելացրեք այն `PATH` միջավայրային փոփոխականին, որպեսզի կարողանաք արդյունահանել երկու հինգույր DOC ձևաչափով փաստաթղթերի բովանդակությունը: DOCX ձևաչափի ֆայլերից բովանդակություն արդյունահանելու համար լրացուցիչ համակարգային փաթեթներ տեղադրելը անհրաժեշտ չէ։
+
+Առաջնորդված թարմացում կատարելուց հետո մեկական կապված մասնագիտացված նախագծերի համար, կատարեք `make integrate` հրամանը:
+
+Ինտեգրումը պատճենում է աղբյուրային կոդը և տվյալները `vendor/` դիրեկտորիայի մեջ, ստուգում է բազայի որակը և պահպանում է բազայի հաշվարկված գումարը:
+
+Հիմնական ժողովածուն ներմուծում է հիմնական աղյուսակները `price` և `property` բաժիններում, և երբեք չի փոփոխում սկզբնական բազաները։
+
+Սովորական թարմացման գործընթացը `make all` հրամանն է:
+
+Միավորման համար օգտագործեք հետևյալ հրամանը՝ `make integrate build docs notebook snapshot qc`.
+
+Եթե նախագծում առկա չէ DuckDB-ի աշխատանքային տարբերակ, միավորումը վերականգնում է այն նախագծի արխիվից ZStandard ձևաչափով կամ ստուգված Parquet հիմքային աղյուսակներից:
+
+Թարգմանությունների և տեղեկատվության պահպանությունը ապահովում է կրկնակի միավորումների կայունությունը, բացառությամբ ծածկագրի/մանիֆեստների ժամանակային նշումների և ներքին բազայի մասերի:
+
+Եթե փոփոխվում է տվյալների վերլուծության գործընթացը, ավելացրեք որակի ստուգումներ `sql/qc.sql` ֆայլում, ստուգեք `meta_extraction` մոդուլի աշխատանքը, գործարկեք `make lint` և `make test` հրամանները (յուրաքանչյուր նոր մշակման կանոնի համար ավելացրեք թեստ `tests/`-ում), կրկնապես միավորեք և գործարկեք բոլոր նոտբուքները:
+
+Մի ջնջեք այն աղբյուրների գրանցումները, որոնք չեն մշակվել: Պահպանեք դրանց URL-ները և սխալի մասին հաղորդագրությունը, որպեսզի կարողանաք վերլուծել տվյալների աղբյուրներում առաջացած խնդիրները։
+
+Եթե ԿԲ-ն ուղղի `data/metadata/source_errors.csv`-ում նկարագրված արժեքը, կառուցումը կավարտվի սխալով, մինչև կանոնը չհեռացվի։ Եթե `repeated_periods` ստուգումը հաղորդում է նախորդ ժամանակաշրջանը կրկնող նոր աղյուսակային սյունակի մասին, այն այնտեղ նկարագրելուց առաջ համեմատեք երկու լեզվական տարբերակների բջիջների և այլ բաժինների հետ։",manual,manual
 en,hy,dccc95108bed4077f72d846b84eee2b686f32708c72b9c6f955a6376f87d3232,"# Maintenance and reproducibility
 
 Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
@@ -1040,6 +1079,41 @@ Data source: Central Bank of Armenia, <https://www.cba.am>. Some source pages at
 [Աղբյուրներ](docs/en/sources.md) · [Բազա տվյալների](docs/en/database.md) · [Տվյալների որակ](docs/en/data_quality.md) · [Թարգմանություններ](docs/en/translations.md) · [Պահպանություն](docs/en/maintenance.md) · [Ցանկ](docs/en/inventory.md) · [Տվյալների բառարան](docs/data_dictionary.md)
 
 Տվյալների աղբյուրը՝ Հայաստանի կենտրոնական բանկ, <https://www.cba.am>։ Մի քանի աղբյուրներում տվյալները վերագրվում են այլ պաշտոնական հրատարակչություններին։ Աղբյուրային տվյալների իրավունքը պատկանում է բնօրինակ հրատարակչություններին։ Ոչ մի լիցենզիա չէ ընտրվել համակարգի համար։",translategemma-12b-it,direct
+en,hy,21c99df9e452931ebf838555206f93ed224061d9ec71d988d17073665ff1d7ea,"## Errors of the source
+
+Some values are wrong in the CBA publications themselves. `data/metadata/source_errors.csv` documents them with evidence, and the build flags them `source_error` in `observation.value_status`: the published value is kept, and the `source_error` table gives the evidence for every flagged value. Treat them as missing. A rule of the kind `repeats_previous_period` flags only values that still equal the previous period, and a rule that flags nothing fails the build, so a correction by CBA is noticed. The documented errors are:
+
+- monetary aggregates of the analytical accounts of depository corporations (49 and 101): from January to November 2003 the row of time deposits in drams also holds the deposits in foreign currency, so dram broad money equals M2X and broad money counts the foreign-currency deposits twice (262.8 billion AMD in January 2003, while section 50 gives M2X of 185.2 billion);
+- columns copied from the previous period: currency in circulation of section 50 in March 2022; the external liabilities of the CBA (52) from June to September 2007 and in April 2015; net domestic assets and claims on banks of the analytical accounts of the CBA (100 and 198) in January 2010; the households' perceptions of past price changes in the inflation expectations survey (103) in the second quarter of 2012; the volumes of the foreign-currency loan portfolio (116) in June 2026; the numbers of borrowers (215) in June 2025; the minimum, maximum and standard deviation of deposit and lending rates (221) in May 2018; and, in the English sheets only, the currency composition of reserves (223) in November 2007 and the prudential ratios (306) in September 2026.
+
+The `repeated_periods` check looks for such copies. `repeated_period` lists every table column in which at least three series, and at least half of the compared ones, repeat their previous value exactly. Compared are non-zero values that are not round multiples of ten, of monthly, quarterly and annual series that change in at least 80% of their periods; the check warns about columns that are not documented. A single copied row, such as the currency in circulation of March 2022, shows up only against another section.
+
+Many indicators are published by two sections. `series_match` pairs the series of two sections that agree in at least 90% of at least 12 common periods, within one unit of the last decimal place of the less precise value or a millionth of the value; the Statistical overview is not compared, and series that disagree more often, such as the net stable funding ratio of sections 134 and 306, are not paired. `v_cross_section_difference` lists the periods in which a pair disagrees, and the `cross_section_value_mismatch` check counts them by pair of sections. Apart from the documented errors, most differences are revisions published in one section only, and neither section is known to be right. In the current snapshot:
+
+- SME loans (110 against 146–150): volumes and rates differ mainly in April 2024 and July 2025, up to 55% for loans to professional, scientific and technical activities in July 2025;
+- financial soundness and prudential ratios (134 and 306): the liquid-asset ratios of January 2012 and of several months of 2014 and 2022 differ by up to 1.7%, and the liquidity coverage ratio of October 2026 is 197.07% in section 134 and 197.37% in section 306;
+- international reserves (102 and 51): the reserves of September 2026 differ by 6.6 million USD;
+- external debt (35) and the international investment position (187 and 47): December 1998 differs in seven liabilities, for example intercompany lending of 109.7 against 31.2 million USD;
+- insurance companies (64 and 66): total capital and technical reserves of June 2013 differ by 15% and 6%;
+- monetary aggregates (49 and 101 against 50): December 2023 differs by up to 0.06%;
+- balance of payments (273) against the changes of the investment position (47) and personal remittances (39): the financial account of 2013, the first quarters of 2023 and 2024 and the direct investment liabilities of December 2023 differ, and so do personal transfers of 2018.","## Աղբյուրի սխալներ
+
+Որոշ արժեքներ սխալ են հենց ԿԲ-ի հրապարակումներում։ `data/metadata/source_errors.csv`-ը դրանք նկարագրում է հիմնավորմամբ, իսկ կառուցումը դրանք նշում է `source_error` կարգավիճակով `observation.value_status`-ում. հրապարակված արժեքը պահպանվում է, իսկ `source_error` աղյուսակը տալիս է յուրաքանչյուր նշված արժեքի հիմնավորումը։ Դրանք դիտարկեք որպես բացակայող։ `repeats_previous_period` տեսակի կանոնը նշում է միայն այն արժեքները, որոնք դեռ հավասար են նախորդ ժամանակաշրջանին, իսկ ոչինչ չնշող կանոնն ընդհատում է կառուցումը, ուստի ԿԲ-ի կատարած ուղղումն աննկատ չի մնա։ Նկարագրված սխալներն են.
+
+- ավանդային կազմակերպությունների վերլուծական հաշիվների փողի ագրեգատներ (49 և 101). 2003 թ. հունվարից նոյեմբեր դրամով ժամկետային ավանդների տողը ներառում է նաև արտարժութային ավանդները, ուստի դրամային լայն փողը հավասար է M2X-ին, իսկ լայն փողն արտարժութային ավանդները հաշվում է երկու անգամ (2003 թ. հունվարին 262,8 մլրդ ՀՀ դրամ, մինչդեռ 50-րդ բաժինը M2X-ը տալիս է 185,2 մլրդ).
+- նախորդ ժամանակաշրջանից պատճենված սյունակներ. 50-րդ բաժնի շրջանառության մեջ կանխիկ դրամը 2022 թ. մարտին. ԿԲ-ի արտաքին պարտավորությունները (52) 2007 թ. հունիսից սեպտեմբեր և 2015 թ. ապրիլին. ԿԲ-ի վերլուծական հաշիվների (100 և 198) զուտ ներքին ակտիվները և բանկերի նկատմամբ պահանջները 2010 թ. հունվարին. գնաճային սպասումների հարցման (103) մեջ տնային տնտեսությունների գնահատականները գների անցյալ փոփոխության վերաբերյալ 2012 թ. երկրորդ եռամսյակում. արտարժութային վարկային պորտֆելի ծավալները (116) 2026 թ. հունիսին. վարկառուների թիվը (215) 2025 թ. հունիսին. ավանդների և վարկերի տոկոսադրույքների նվազագույնը, առավելագույնը և ստանդարտ շեղումը (221) 2018 թ. մայիսին. և միայն անգլերեն թերթերում՝ պահուստների արժութային կառուցվածքը (223) 2007 թ. նոյեմբերին և կապիտալի համարժեքության ու իրացվելիության նորմատիվները (306) 2026 թ. սեպտեմբերին։
+
+Նման պատճենները որոնում է `repeated_periods` ստուգումը։ `repeated_period`-ը թվարկում է աղյուսակների բոլոր այն սյունակները, որոնցում առնվազն երեք շարք և համեմատվող շարքերի առնվազն կեսը ճշգրտորեն կրկնում են իրենց նախորդ արժեքը։ Համեմատվում են ամսական, եռամսյակային և տարեկան այն շարքերի ոչ զրոյական արժեքները, որոնք տասի բազմապատիկ կլոր թվեր չեն, և որոնք փոխվում են իրենց ժամանակաշրջանների առնվազն 80%-ում. ստուգումը զգուշացնում է չնկարագրված սյունակների մասին։ Մեկ պատճենված տողը, ինչպես 2022 թ. մարտի շրջանառության մեջ կանխիկ դրամը, երևում է միայն մեկ այլ բաժնի հետ համեմատելիս։
+
+Շատ ցուցանիշներ հրապարակվում են երկու բաժիններում։ `series_match`-ը զույգեր է կազմում երկու բաժինների այն շարքերից, որոնք համընկնում են առնվազն 12 ընդհանուր ժամանակաշրջանների առնվազն 90%-ում՝ նվազ ճշգրիտ արժեքի վերջին տասնորդական նիշի մեկ միավորի կամ արժեքի միլիոներորդականի ճշտությամբ. Վիճակագրական ամփոփագիրը չի համեմատվում, իսկ ավելի հաճախ տարբերվող շարքերը, ինչպես 134-րդ և 306-րդ բաժինների զուտ կայուն ֆինանսավորման գործակիցը, զույգեր չեն կազմում։ `v_cross_section_difference`-ը թվարկում է այն ժամանակաշրջանները, որոնցում զույգի շարքերը տարբերվում են, իսկ `cross_section_value_mismatch` ստուգումը դրանք հաշվում է ըստ բաժինների զույգերի։ Նկարագրված սխալներից բացի, տարբերությունների մեծ մասը միայն մեկ բաժնում հրապարակված վերանայումներ են, և բաժիններից ոչ մեկը հայտնի չէ որպես ճիշտ։ Ընթացիկ պատկերում.
+
+- ՓՄՁ վարկեր (110՝ ընդդեմ 146–150-ի). ծավալները և տոկոսադրույքները տարբերվում են հիմնականում 2024 թ. ապրիլին և 2025 թ. հուլիսին՝ մինչև 55% մասնագիտական, գիտական և տեխնիկական գործունեությանը տրված վարկերի համար 2025 թ. հուլիսին.
+- ֆինանսական կայունության ցուցանիշներ և բանկերի նորմատիվներ (134 և 306). իրացվելի ակտիվների գործակիցները 2012 թ. հունվարին և 2014 ու 2022 թթ. մի քանի ամիսներին տարբերվում են մինչև 1,7%-ով, իսկ իրացվելիության ծածկույթի գործակիցը 2026 թ. հոկտեմբերին 134-րդ բաժնում 197,07% է, 306-րդ բաժնում՝ 197,37%.
+- միջազգային պահուստներ (102 և 51). 2026 թ. սեպտեմբերի պահուստները տարբերվում են 6,6 մլն ԱՄՆ դոլարով.
+- արտաքին պարտք (35) և միջազգային ներդրումային դիրք (187 և 47). 1998 թ. դեկտեմբերը տարբերվում է յոթ պարտավորություններով, օրինակ՝ ընկերությունների միջև վարկավորումը՝ 109,7՝ ընդդեմ 31,2 մլն ԱՄՆ դոլարի.
+- ապահովագրական ընկերություններ (64 և 66). 2013 թ. հունիսի ընդհանուր կապիտալը և տեխնիկական պահուստները տարբերվում են 15%-ով և 6%-ով.
+- փողի ագրեգատներ (49 և 101՝ ընդդեմ 50-ի). 2023 թ. դեկտեմբերը տարբերվում է մինչև 0,06%-ով.
+- վճարային հաշվեկշիռ (273)՝ ընդդեմ ներդրումային դիրքի փոփոխությունների (47) և անձնական դրամական փոխանցումների (39). տարբերվում են 2013 թ., 2023 և 2024 թթ. առաջին եռամսյակների ֆինանսական հաշիվը և 2023 թ. դեկտեմբերի ուղղակի ներդրումների պարտավորությունները, ինչպես նաև 2018 թ. անձնական տրանսֆերտները։",manual,manual
 en,hy,379a7c6de14415464effaecf67d1e6f186f3d868d9fe6ca52e14515c1aa1b5b9,"## Generic series
 
 Generic series carry `frequency`, `measure_code` and `unit_code`, with `unit_basis` and `unit_note` explaining how the unit was established. `dim_unit` describes every unit code with its base unit and multiplier. `series_id` is derived from the section, export table label and normalized English row label, so it stays stable when CBA inserts or reorders other rows; `table_index` and `row_index` keep the source position, and `table_key` names the source table, so series that share a label (for example in the NACE 1.1 and NACE 2 tables of section 307) remain distinguishable. `observation.value_status` flags zeros at series edges, and `observation.scale_factor` corrects documented periods published at another scale: `value * scale_factor` is expressed in the series unit. Sections whose export is byte-identical to another section's are normalized once and linked through `dim_dataset.duplicate_of`.","## Ընդհանուր շարքեր
@@ -1212,6 +1286,27 @@ en,hy,c84ebf84db1cf23305db4719062c94496ce8df9cfe9915a75ba77554b45ac952,"## Impor
 - Կապված XLS/XLSX հրապարակումներն ունեն տարբեր կառուցվածք։ Յուրաքանչյուր ոչ դատարկ բջիջ պահպանվում է `raw_xlsx_cell`-ում։ Նորմալացված ընդհանուր շարքերի մեծ մասը տալիս են ամբողջական JSON արտահանումները. բացի այդ, `src/arm_cba_stats/workbook_series.py`-ում հայտարարված Excel գրքերի աղյուսակները (փոխարժեքներ, տոկոսադրույքներ, ՀՆԱ, դրամական փոխանցումներ, վարկեր ըստ ոլորտների և գնաճային սպասումներ) նորմալացվում են նույն դաշտերով և `dim_series.source_kind = 'workbook'` արժեքով, իսկ միայն հայերենով հրապարակվող ամսական Վիճակագրական ամփոփագրի (261-րդ բաժին) 32 աղյուսակները `bulletin.py`-ն համախմբում է ըստ թողարկումների՝ `source_kind = 'bulletin'` արժեքով։ Մյուս գրքերը չեն բերվում ժամանակային շարքերի մոդելի։
 - `period_date`-ը և `observation_date`-ը ժամանակաշրջանի ավարտի ամսաթվերն են, ինչպես հրապարակում է ԿԲ-ն (2025-03-31՝ 2025 թ. I եռամսյակի համար, 2025-12-31՝ 2025 թ. համար)։ `period_month`-ը դատարկ է եռամսյակային և տարեկան շարքերի համար, իսկ `period_quarter`-ը՝ տարեկան շարքերի համար։ Սկզբնական `period_label`-ը միշտ պահպանվում է։
 - ԿԲ արտահանումները 0 են գրում թե՛ իրական զրոների, թե՛ ցուցանիշի հաշվարկման միջակայքից դուրս ժամանակաշրջանների համար։ Շարքի սկզբի կամ վերջի զրոների հաջորդականությունները և ամբողջությամբ զրոյական շարքերը նշված են `value_status`-ում (`leading_zero`, `trailing_zero`, `all_zero_series`). դրանք դիտարկեք որպես բացակայող արժեքներ, եթե հայտնի չէ, որ զրոն իրական է։ Զրոյական փոխարժեքները և ինդեքսների մակարդակները (`implausible_zero`), ինչպես նաև տոկոսադրույքների, կշիռների, փոխարժեքների և ինդեքսների մեկուսացված թռիչքները (`implausible_spike`) պահպանում են հրապարակված արժեքը, բայց նույնպես նշված են. դրանք նույնպես դիտարկեք որպես բացակայող արժեքներ։
+- Պորտալի որոշ բաժիններ տրամադրում են այլ բաժնի բայթ առ բայթ նույնական արտահանումը (273 և 275, 51 և 245)։ Այդպիսի տվյալները նորմալացվում են մեկ անգամ՝ բաժնի փոքր համարի ներքո, իսկ `dim_dataset.duplicate_of`-ը դրան կապում է մյուս բաժինը։
+- 100-ի շուրջ գների ինդեքսները տոկոսային փոփոխություններ չեն. գների մասնագիտացված դիտումները տալիս են ածանցյալ փոփոխություններ։ Անշարժ գույքի վիճակագրության հաշվարկման եղանակներն ու միավորները մի խառնեք։
+- Ներառված են միայն այն փաստաթղթերը, որոնց հղումները հավաքման պահին կային ռեկուրսիվ շրջանցված վիճակագրական պորտալում։ Կոտրված հղումներն ու մշակման սխալները տեսանելի են մնում `meta_file`-ում և `meta_extraction`-ում։
+- `dim_series.parent_series_id`-ը բաղադրիչը կապում է այն ագրեգատի հետ, որի գումարի մեջ այն մտնում է։ Հիերարխիան արտածված է արժեքներից. ագրեգատը ստուգված ժամանակաշրջաններում հավասար է նույն աղյուսակի տողերի խմբի՝ նշաններով հաշված գումարին, իսկ `series_breakdown`-ը պահում է ապացույցը։ Թերի բաշխումների տողերը և տեղեկատու հոդվածները մնում են առանց ծնողի, իսկ որոշ ագրեգատներ ունեն այլընտրանքային բաշխումներ (`hierarchy_breakdown`)։ Շարքերը գումարելուց առաջ բացառեք `is_aggregate` տողերը կամ թողեք մեկ մակարդակ։
+- Պաշտոնական անգլերեն պիտակները պահպանված են `en_official`-ում։ Բոլոր ընդհանուր շարքերի ռուսերեն պիտակները և բաժինների ու Excel գրքերի աղյուսակների ռուսերեն անվանումները ստուգված են (`data/translations/overrides.csv`). վճարային հաշվեկշռի, միջազգային ներդրումային դիրքի և արտաքին պարտքի պիտակները կազմված են ՎՀՁ6-ի տերմիններից։ Մյուս անգլերեն և ռուսերեն տեքստերը՝ էջերի և ֆայլերի անվանումները, ծանոթագրությունները և շարադրանքը, թարգմանված են տեղային մոդելով, նշված են որպես չստուգված և պահվում են քեշում։ Պարտադիր ծածկույթը սահմանափակված է վերլուծական պիտակներով, ծանոթագրություններով և մեթոդաբանությամբ. PDF-երի և Excel գրքերի ամբողջական տեքստը հասանելի է հայերենով։",manual,manual
+en,hy,8f299c51cbfb0f7c42330eb84228514f094d246c8ce14d1a77711b9a51708bf1,"## Important caveats
+
+- Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
+- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`. Complete JSON exports supply most normalized generic series; in addition, the workbook tables declared in `src/arm_cba_stats/workbook_series.py` (exchange rates, interest rates, GDP, money transfers, loans by sector and inflation expectations) are normalized with the same fields and `dim_series.source_kind = 'workbook'`, and 32 tables of the Armenian-only monthly Statistical overview (section 261) are merged over its editions by `bulletin.py` with `source_kind = 'bulletin'`. Other workbooks are not coerced into a time-series model.
+- `period_date` and `observation_date` are period end dates as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025). `period_month` is empty for quarterly and annual series, and `period_quarter` is empty for annual series. The original `period_label` is always retained.
+- CBA exports write 0 both for true zeros and for periods outside an indicator's compiled range. Zero runs at the start or end of a series and all-zero series are flagged in `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); treat them as missing unless a true zero is known. Zero exchange rates or index levels (`implausible_zero`) and isolated spikes of rates, shares, exchange rates and indices (`implausible_spike`) keep their published value but are flagged as well; treat them as missing too. So are values that CBA published wrongly (`source_error`), which `data/metadata/source_errors.csv` documents with evidence.
+- Some portal sections serve a byte-identical export of another section (273 and 275, 51 and 245). Such data is normalized once, under the lower section number, and `dim_dataset.duplicate_of` links the other section to it.
+- Price indices around 100 are not percentage changes; specialist price views provide derived changes. Property calculation modes and units must not be mixed.
+- Only documents linked from the recursively discovered statistics portal at collection time are included. Broken links and parser failures remain visible in `meta_file` and `meta_extraction`.
+- `dim_series.parent_series_id` links a component to the aggregate it adds up to. The hierarchy is inferred from the values: an aggregate equals the signed sum of a group of rows of the same table in the checked periods, and `series_breakdown` keeps the evidence. Rows of incomplete breakdowns and memorandum items stay without a parent, and some aggregates have alternative breakdowns (`hierarchy_breakdown`). Exclude `is_aggregate` rows, or keep one level, before summing series.
+- Official English labels are preserved in `en_official`. The Russian labels of all generic series and the Russian names of sections and workbook tables are reviewed (`data/translations/overrides.csv`); balance-of-payments, investment-position and external-debt labels are composed from BPM6 terms. Other English and Russian outputs, such as page and file titles, notes and prose, are machine-generated locally, marked unreviewed and cached. Required coverage is limited to analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian.","## Կարևոր վերապահումներ
+
+- Ընդհանուր վերլուծական դիտարկումները վերցված են ամբողջական JSON արտահանումներից։ Արժեքները պահպանում են հրապարակված միավորները և երբեք չեն վերահաշվարկվում։ Հաճախականությունը և ցուցանիշը վերցվում են արտահանման աղյուսակի պիտակից (օրինակ՝ `value, quarter`)։ Միավորները վերցվում են տողի անգլերեն կամ հայերեն պիտակից. եթե պիտակները նշում են միայն արժույթը, մասշտաբը սահմանվում է `data/metadata/unit_rules.csv`-ում փաստաթղթավորված կանոնով։ `dim_series.unit_basis`-ը ցույց է տալիս՝ միավորը նշված է պիտակում (`label`), սահմանված է այլ բաժնի պիտակավորված շարքի հետ համընկնմամբ (`cross_check`), թե արտածված է մեծությունների կարգից (`inferred`)։
+- Կապված XLS/XLSX հրապարակումներն ունեն տարբեր կառուցվածք։ Յուրաքանչյուր ոչ դատարկ բջիջ պահպանվում է `raw_xlsx_cell`-ում։ Նորմալացված ընդհանուր շարքերի մեծ մասը տալիս են ամբողջական JSON արտահանումները. բացի այդ, `src/arm_cba_stats/workbook_series.py`-ում հայտարարված Excel գրքերի աղյուսակները (փոխարժեքներ, տոկոսադրույքներ, ՀՆԱ, դրամական փոխանցումներ, վարկեր ըստ ոլորտների և գնաճային սպասումներ) նորմալացվում են նույն դաշտերով և `dim_series.source_kind = 'workbook'` արժեքով, իսկ միայն հայերենով հրապարակվող ամսական Վիճակագրական ամփոփագրի (261-րդ բաժին) 32 աղյուսակները `bulletin.py`-ն համախմբում է ըստ թողարկումների՝ `source_kind = 'bulletin'` արժեքով։ Մյուս գրքերը չեն բերվում ժամանակային շարքերի մոդելի։
+- `period_date`-ը և `observation_date`-ը ժամանակաշրջանի ավարտի ամսաթվերն են, ինչպես հրապարակում է ԿԲ-ն (2025-03-31՝ 2025 թ. I եռամսյակի համար, 2025-12-31՝ 2025 թ. համար)։ `period_month`-ը դատարկ է եռամսյակային և տարեկան շարքերի համար, իսկ `period_quarter`-ը՝ տարեկան շարքերի համար։ Սկզբնական `period_label`-ը միշտ պահպանվում է։
+- ԿԲ արտահանումները 0 են գրում թե՛ իրական զրոների, թե՛ ցուցանիշի հաշվարկման միջակայքից դուրս ժամանակաշրջանների համար։ Շարքի սկզբի կամ վերջի զրոների հաջորդականությունները և ամբողջությամբ զրոյական շարքերը նշված են `value_status`-ում (`leading_zero`, `trailing_zero`, `all_zero_series`). դրանք դիտարկեք որպես բացակայող արժեքներ, եթե հայտնի չէ, որ զրոն իրական է։ Զրոյական փոխարժեքները և ինդեքսների մակարդակները (`implausible_zero`), ինչպես նաև տոկոսադրույքների, կշիռների, փոխարժեքների և ինդեքսների մեկուսացված թռիչքները (`implausible_spike`) պահպանում են հրապարակված արժեքը, բայց նույնպես նշված են. դրանք նույնպես դիտարկեք որպես բացակայող արժեքներ։ Նույնը վերաբերում է ԿԲ-ի կողմից սխալ հրապարակված արժեքներին (`source_error`), որոնք հիմնավորմամբ նկարագրված են `data/metadata/source_errors.csv`-ում։
 - Պորտալի որոշ բաժիններ տրամադրում են այլ բաժնի բայթ առ բայթ նույնական արտահանումը (273 և 275, 51 և 245)։ Այդպիսի տվյալները նորմալացվում են մեկ անգամ՝ բաժնի փոքր համարի ներքո, իսկ `dim_dataset.duplicate_of`-ը դրան կապում է մյուս բաժինը։
 - 100-ի շուրջ գների ինդեքսները տոկոսային փոփոխություններ չեն. գների մասնագիտացված դիտումները տալիս են ածանցյալ փոփոխություններ։ Անշարժ գույքի վիճակագրության հաշվարկման եղանակներն ու միավորները մի խառնեք։
 - Ներառված են միայն այն փաստաթղթերը, որոնց հղումները հավաքման պահին կային ռեկուրսիվ շրջանցված վիճակագրական պորտալում։ Կոտրված հղումներն ու մշակման սխալները տեսանելի են մնում `meta_file`-ում և `meta_extraction`-ում։
@@ -1448,6 +1543,45 @@ en,hy,19a3c408e861c365cb8d26d059ec24602334b17105afba10bc213cb0f79d9755,"## Main 
 | market_operation / v_market_daily / meta_market_table | Պետական պարտատոմսերի երկրորդային շուկայի (286), միջբանկային վարկերի (290) և արտարժութային սվոփների (292) գործառնությունները, դրանց օրական հանրագումարները և մշակման արդյունքը |
 | v_file_coverage | Որքանով է մշակված յուրաքանչյուր ցուցակագրված ֆայլ՝ նորմալացված, արտահանման պատճեն, կրկնօրինակ, միայն տեքստ կամ միայն չմշակված բջիջներ |
 | v_series_hierarchy / series_breakdown | Ընդհանուր շարքերի գումարային հիերարխիան (ծնող, բաշխում, նշան, մակարդակ, պիտակների ուղիներ) և ապացույցը, որ յուրաքանչյուր բաշխում գումարվում է |
+| raw_xlsx_cell / raw_pdf_page / raw_document_text | Excel գրքերի բջիջներն առանց կորուստների և PDF/DOC/DOCX ֆայլերի ամբողջական դուրս բերված տեքստը |
+| observation_source / v_observation_lineage | Յուրաքանչյուր արժեքի ծագումը |
+| source_text / translation / pdf_text_unit | Հայերեն աղբյուրային տեքստեր, պաշտոնական անգլերեն համատեքստ և տեղային անգլերեն ու ռուսերեն թարգմանություններ |
+| qc_summary | Կառուցման ժամանակ կատարվող լրիվության, ամբողջականության և թարգմանությունների ստուգումներ |",manual,manual
+en,hy,73655750c559f29263e88a0b41eb84a8e2d73e6e16d6695f788decd906e98c39,"## Main objects
+
+| Object | Contents |
+|---|---|
+| v_observation | Unified generic, price and property long-format observations |
+| observation / dim_series / dim_dataset | Normalized generic CBA exports with frequency, measure, unit, edge-zero status and trilingual dimensions |
+| dim_unit | Units and scales of every unit_code in v_observation |
+| price.* | Complete specialist price-statistics tables imported from arm-cba-pricemon |
+| property.* | Complete specialist residential-property tables imported from arm-cba-propmon |
+| meta_page / meta_file / meta_extraction | Source inventory, checksums and explicit parser outcomes |
+| meta_workbook_table | Outcome of every normalized workbook table: files, series, Armenian matches and errors |
+| repo_operation / v_repo_daily | REPO market operations of section 288 and their daily totals by currency |
+| market_operation / v_market_daily / meta_market_table | Operations of the secondary government-bond market (286), interbank loans (290) and FX swaps (292), their daily totals and parsing outcome |
+| v_file_coverage | How far every catalogued file is processed: normalized, export copy, duplicate, text only or raw cells only |
+| v_series_hierarchy / series_breakdown | Additive hierarchy of generic series (parent, breakdown, sign, level, label paths) and the evidence that each breakdown adds up |
+| source_error / repeated_period / series_match / v_cross_section_difference | Values that CBA published wrongly, with evidence; table columns that repeat the previous period; series of two sections that publish the same indicator and the periods in which they disagree |
+| raw_xlsx_cell / raw_pdf_page / raw_document_text | Lossless workbook cells and complete extracted PDF/DOC/DOCX text |
+| observation_source / v_observation_lineage | Value-level source provenance |
+| source_text / translation / pdf_text_unit | Armenian sources, official English context and local English/Russian translations |
+| qc_summary | Build-time completeness, integrity and translation checks |","## Հիմնական օբյեկտներ
+
+| Օբյեկտ | Բովանդակություն |
+|---|---|
+| v_observation | Երկար ձևաչափի միասնական դիտարկումներ՝ ԿԲ ընդհանուր շարքեր, գներ և անշարժ գույք |
+| observation / dim_series / dim_dataset | ԿԲ նորմալացված ընդհանուր շարքեր՝ հաճախականությամբ, ցուցանիշով, միավորով, եզրային զրոների կարգավիճակով և եռալեզու պիտակներով |
+| dim_unit | v_observation-ի unit_code-ի բոլոր արժեքների միավորները և մասշտաբները |
+| price.* | arm-cba-pricemon-ից ներմուծված գների վիճակագրության ամբողջական մասնագիտացված աղյուսակներ |
+| property.* | arm-cba-propmon-ից ներմուծված բնակելի անշարժ գույքի գների ամբողջական մասնագիտացված աղյուսակներ |
+| meta_page / meta_file / meta_extraction | Աղբյուրների ցանկ, ստուգիչ գումարներ և մշակման արդյունքներ |
+| meta_workbook_table | Excel գրքերի յուրաքանչյուր նորմալացված աղյուսակի մշակման արդյունքը՝ ֆայլեր, շարքեր, հայերեն համապատասխանություններ և սխալներ |
+| repo_operation / v_repo_daily | 288-րդ բաժնի ռեպո գործառնությունները և դրանց օրական հանրագումարներն ըստ արժույթների |
+| market_operation / v_market_daily / meta_market_table | Պետական պարտատոմսերի երկրորդային շուկայի (286), միջբանկային վարկերի (290) և արտարժութային սվոփների (292) գործառնությունները, դրանց օրական հանրագումարները և մշակման արդյունքը |
+| v_file_coverage | Որքանով է մշակված յուրաքանչյուր ցուցակագրված ֆայլ՝ նորմալացված, արտահանման պատճեն, կրկնօրինակ, միայն տեքստ կամ միայն չմշակված բջիջներ |
+| v_series_hierarchy / series_breakdown | Ընդհանուր շարքերի գումարային հիերարխիան (ծնող, բաշխում, նշան, մակարդակ, պիտակների ուղիներ) և ապացույցը, որ յուրաքանչյուր բաշխում գումարվում է |
+| source_error / repeated_period / series_match / v_cross_section_difference | ԿԲ-ի կողմից սխալ հրապարակված արժեքները՝ հիմնավորմամբ. նախորդ ժամանակաշրջանը կրկնող աղյուսակային սյունակները. նույն ցուցանիշը հրապարակող երկու բաժինների շարքերը և այն ժամանակաշրջանները, որոնցում դրանք տարբերվում են |
 | raw_xlsx_cell / raw_pdf_page / raw_document_text | Excel գրքերի բջիջներն առանց կորուստների և PDF/DOC/DOCX ֆայլերի ամբողջական դուրս բերված տեքստը |
 | observation_source / v_observation_lineage | Յուրաքանչյուր արժեքի ծագումը |
 | source_text / translation / pdf_text_unit | Հայերեն աղբյուրային տեքստեր, պաշտոնական անգլերեն համատեքստ և տեղային անգլերեն ու ռուսերեն թարգմանություններ |
@@ -3221,6 +3355,45 @@ When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extract
 При изменении процесса разбора данных, добавьте проверки качества в файл `sql/qc.sql`, проверьте работу модуля `meta_extraction`, запустите команды `make lint` и `make test` (для каждого нового правила разбора добавьте тест в `tests/`), пересоберите и выполните все блокноты (notebooks).
 
 Не удаляйте записи источников, которые не удалось обработать: сохраняйте их URL-адрес и сообщение об ошибке, чтобы можно было диагностировать проблемы с источниками данных.",manual,manual
+en,ru,d639bdbc4d52bcc3cd589f49366ab550b5f7ffbc11b28ac6ad5945b6c7ddabc0,"# Maintenance and reproducibility
+
+Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
+
+Run `make integrate` after intentionally updating either sibling specialist project. Integration copies source code and data into `vendor/`, verifies its database quality checks and records the database checksum. The main build imports base tables into `price` and `property` and never modifies the source databases.
+
+The normal update sequence is `make all`. For an offline rebuild use `make integrate build docs notebook snapshot qc`. If a vendored working DuckDB is absent, integration restores it from the project's ZStandard snapshot or verified Parquet base tables. Translation and documentation memories make repeated builds deterministic apart from source/manifests timestamps and database internals.
+
+When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint` and `make test` (add a test under `tests/` for each new parsing rule), rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.
+
+When CBA corrects a value documented in `data/metadata/source_errors.csv`, the build fails until the rule is removed. When the `repeated_periods` check reports a new table column that repeats the previous period, compare it with the cells of both language versions and with other sections before documenting it there.","# Обслуживание и воспроизводимость
+
+Используйте команду `make catalog`, чтобы обнаруживать новые вложенные страницы, при этом повторно используя сохраненные HTML-файлы, а затем `make fetch`, чтобы загружать только отсутствующие или ранее не загруженные файлы.
+
+Используйте интерфейс командной строки с командой `catalog --refresh` для создания свежего снимка веб-сайта.
+
+Загрузчик проверяет структуру файлов XLSX/ZIP, синтаксис JSON/XML, цифровые подписи PDF и устаревшие подписи OLE XLS перед заменой файла из кэша.
+
+Установите `antiword` и добавьте его в переменную окружения `PATH`, чтобы извлекать содержимое двух устаревших форматов документов DOC; для извлечения содержимого файлов формата DOCX не требуется установка дополнительных системных пакетов.
+
+После намеренного обновления одного из связанных специализированных проектов, выполните команду `make integrate`.
+
+Интеграция копирует исходный код и данные в директорию `vendor/`, проверяет качество базы данных и сохраняет контрольную сумму базы данных.
+
+Основная сборка импортирует базовые таблицы в разделы `price` и `property` и никогда не изменяет исходные базы данных.
+
+Обычная последовательность обновления – это команда `make all`.
+
+Для автономной пересборки используйте команду `make integrate build docs notebook snapshot qc`.
+
+Если рабочая версия DuckDB, включенная в проект, отсутствует, интеграция восстанавливает ее из снимка проекта в формате ZStandard или проверенных базовых таблиц Parquet.
+
+Память переводов и документации обеспечивают детерминированность повторных сборок, за исключением временных меток исходного кода/манифестов и внутренних компонентов базы данных.
+
+При изменении процесса разбора данных, добавьте проверки качества в файл `sql/qc.sql`, проверьте работу модуля `meta_extraction`, запустите команды `make lint` и `make test` (для каждого нового правила разбора добавьте тест в `tests/`), пересоберите и выполните все блокноты (notebooks).
+
+Не удаляйте записи источников, которые не удалось обработать: сохраняйте их URL-адрес и сообщение об ошибке, чтобы можно было диагностировать проблемы с источниками данных.
+
+Если ЦБА исправит значение, описанное в `data/metadata/source_errors.csv`, сборка будет завершаться ошибкой, пока правило не удалят. Если проверка `repeated_periods` сообщает о новой колонке таблицы, повторяющей предыдущий период, сверьте её с ячейками обеих языковых версий и с другими разделами, прежде чем описывать её там.",manual,manual
 en,ru,dccc95108bed4077f72d846b84eee2b686f32708c72b9c6f955a6376f87d3232,"# Maintenance and reproducibility
 
 Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
@@ -3705,6 +3878,41 @@ Data source: Central Bank of Armenia, <https://www.cba.am>. Some source pages at
 [Источники](docs/en/sources.md) · [База данных](docs/en/database.md) · [Качество данных](docs/en/data_quality.md) · [Переводы](docs/en/translations.md) · [Обслуживание](docs/en/maintenance.md) · [Инвентаризация](docs/en/inventory.md) · [Словарь данных](docs/data_dictionary.md)
 
 Источник данных: Центральный банк Армении, <https://www.cba.am>. На некоторых страницах источника указано, что данные предоставлены другими официальными издателями. Авторские права на исходные данные принадлежат первоначальным издателям. Лицензия для кода репозитория не выбрана.",translategemma-12b-it,direct
+en,ru,21c99df9e452931ebf838555206f93ed224061d9ec71d988d17073665ff1d7ea,"## Errors of the source
+
+Some values are wrong in the CBA publications themselves. `data/metadata/source_errors.csv` documents them with evidence, and the build flags them `source_error` in `observation.value_status`: the published value is kept, and the `source_error` table gives the evidence for every flagged value. Treat them as missing. A rule of the kind `repeats_previous_period` flags only values that still equal the previous period, and a rule that flags nothing fails the build, so a correction by CBA is noticed. The documented errors are:
+
+- monetary aggregates of the analytical accounts of depository corporations (49 and 101): from January to November 2003 the row of time deposits in drams also holds the deposits in foreign currency, so dram broad money equals M2X and broad money counts the foreign-currency deposits twice (262.8 billion AMD in January 2003, while section 50 gives M2X of 185.2 billion);
+- columns copied from the previous period: currency in circulation of section 50 in March 2022; the external liabilities of the CBA (52) from June to September 2007 and in April 2015; net domestic assets and claims on banks of the analytical accounts of the CBA (100 and 198) in January 2010; the households' perceptions of past price changes in the inflation expectations survey (103) in the second quarter of 2012; the volumes of the foreign-currency loan portfolio (116) in June 2026; the numbers of borrowers (215) in June 2025; the minimum, maximum and standard deviation of deposit and lending rates (221) in May 2018; and, in the English sheets only, the currency composition of reserves (223) in November 2007 and the prudential ratios (306) in September 2026.
+
+The `repeated_periods` check looks for such copies. `repeated_period` lists every table column in which at least three series, and at least half of the compared ones, repeat their previous value exactly. Compared are non-zero values that are not round multiples of ten, of monthly, quarterly and annual series that change in at least 80% of their periods; the check warns about columns that are not documented. A single copied row, such as the currency in circulation of March 2022, shows up only against another section.
+
+Many indicators are published by two sections. `series_match` pairs the series of two sections that agree in at least 90% of at least 12 common periods, within one unit of the last decimal place of the less precise value or a millionth of the value; the Statistical overview is not compared, and series that disagree more often, such as the net stable funding ratio of sections 134 and 306, are not paired. `v_cross_section_difference` lists the periods in which a pair disagrees, and the `cross_section_value_mismatch` check counts them by pair of sections. Apart from the documented errors, most differences are revisions published in one section only, and neither section is known to be right. In the current snapshot:
+
+- SME loans (110 against 146–150): volumes and rates differ mainly in April 2024 and July 2025, up to 55% for loans to professional, scientific and technical activities in July 2025;
+- financial soundness and prudential ratios (134 and 306): the liquid-asset ratios of January 2012 and of several months of 2014 and 2022 differ by up to 1.7%, and the liquidity coverage ratio of October 2026 is 197.07% in section 134 and 197.37% in section 306;
+- international reserves (102 and 51): the reserves of September 2026 differ by 6.6 million USD;
+- external debt (35) and the international investment position (187 and 47): December 1998 differs in seven liabilities, for example intercompany lending of 109.7 against 31.2 million USD;
+- insurance companies (64 and 66): total capital and technical reserves of June 2013 differ by 15% and 6%;
+- monetary aggregates (49 and 101 against 50): December 2023 differs by up to 0.06%;
+- balance of payments (273) against the changes of the investment position (47) and personal remittances (39): the financial account of 2013, the first quarters of 2023 and 2024 and the direct investment liabilities of December 2023 differ, and so do personal transfers of 2018.","## Ошибки источника
+
+Некоторые значения ошибочны в самих публикациях ЦБА. `data/metadata/source_errors.csv` описывает их с обоснованием, а сборка помечает их статусом `source_error` в `observation.value_status`: опубликованное значение сохраняется, а таблица `source_error` даёт обоснование для каждого помеченного значения. Считайте их пропущенными. Правило вида `repeats_previous_period` помечает только значения, которые по-прежнему равны предыдущему периоду, а правило, которое ничего не помечает, останавливает сборку, поэтому исправление со стороны ЦБА не останется незамеченным. Описаны следующие ошибки:
+
+- денежные агрегаты аналитических счетов депозитных организаций (49 и 101): с января по ноябрь 2003 года строка срочных депозитов в драмах включает и депозиты в иностранной валюте, поэтому драмовая широкая денежная масса равна M2X, а широкая денежная масса учитывает валютные депозиты дважды (262,8 млрд драмов в январе 2003 года, тогда как раздел 50 даёт M2X 185,2 млрд);
+- колонки, скопированные из предыдущего периода: наличные деньги в обращении раздела 50 за март 2022 года; внешние обязательства ЦБА (52) с июня по сентябрь 2007 года и за апрель 2015 года; чистые внутренние активы и требования к банкам аналитических счетов ЦБА (100 и 198) за январь 2010 года; оценки домохозяйствами прошлого изменения цен в обследовании инфляционных ожиданий (103) за второй квартал 2012 года; объёмы кредитного портфеля в иностранной валюте (116) за июнь 2026 года; число заёмщиков (215) за июнь 2025 года; минимум, максимум и стандартное отклонение ставок по депозитам и кредитам (221) за май 2018 года; и только в английских листах — валютная структура резервов (223) за ноябрь 2007 года и нормативы достаточности капитала и ликвидности (306) за сентябрь 2026 года.
+
+Такие копии ищет проверка `repeated_periods`. `repeated_period` перечисляет все колонки таблиц, в которых не менее трёх рядов и не менее половины сравниваемых рядов в точности повторяют своё предыдущее значение. Сравниваются ненулевые значения, не являющиеся круглыми числами, кратными десяти, месячных, квартальных и годовых рядов, которые меняются не менее чем в 80% своих периодов; проверка предупреждает о колонках, которые не описаны. Одна скопированная строка, как наличные деньги в обращении за март 2022 года, видна только при сравнении с другим разделом.
+
+Многие показатели публикуются двумя разделами. `series_match` объединяет в пары ряды двух разделов, которые совпадают не менее чем в 90% из не менее чем 12 общих периодов с точностью до единицы последнего десятичного знака менее точного значения или до миллионной доли значения; Статистический обзор не сравнивается, а ряды, которые расходятся чаще, например коэффициент чистого стабильного фондирования разделов 134 и 306, в пары не объединяются. `v_cross_section_difference` перечисляет периоды, в которых ряды пары расходятся, а проверка `cross_section_value_mismatch` считает их по парам разделов. Помимо описанных ошибок, большинство расхождений — пересмотры, опубликованные только в одном разделе, и ни один из разделов не считается заведомо верным. В текущем снимке:
+
+- кредиты МСП (110 и 146–150): объёмы и ставки расходятся главным образом за апрель 2024 года и июль 2025 года, до 55% по кредитам профессиональной, научной и технической деятельности за июль 2025 года;
+- показатели финансовой устойчивости и нормативы банков (134 и 306): коэффициенты ликвидных активов за январь 2012 года и несколько месяцев 2014 и 2022 годов расходятся до 1,7%, а коэффициент покрытия ликвидности за октябрь 2026 года равен 197,07% в разделе 134 и 197,37% в разделе 306;
+- международные резервы (102 и 51): резервы за сентябрь 2026 года расходятся на 6,6 млн долларов США;
+- внешний долг (35) и международная инвестиционная позиция (187 и 47): декабрь 1998 года расходится по семи обязательствам, например межфирменное кредитование — 109,7 против 31,2 млн долларов США;
+- страховые компании (64 и 66): совокупный капитал и технические резервы за июнь 2013 года расходятся на 15% и 6%;
+- денежные агрегаты (49 и 101 против 50): декабрь 2023 года расходится до 0,06%;
+- платёжный баланс (273) против изменений инвестиционной позиции (47) и личных переводов (39): расходятся финансовый счёт 2013 года, первых кварталов 2023 и 2024 годов и обязательства по прямым инвестициям за декабрь 2023 года, а также личные трансферты 2018 года.",manual,manual
 en,ru,379a7c6de14415464effaecf67d1e6f186f3d868d9fe6ca52e14515c1aa1b5b9,"## Generic series
 
 Generic series carry `frequency`, `measure_code` and `unit_code`, with `unit_basis` and `unit_note` explaining how the unit was established. `dim_unit` describes every unit code with its base unit and multiplier. `series_id` is derived from the section, export table label and normalized English row label, so it stays stable when CBA inserts or reorders other rows; `table_index` and `row_index` keep the source position, and `table_key` names the source table, so series that share a label (for example in the NACE 1.1 and NACE 2 tables of section 307) remain distinguishable. `observation.value_status` flags zeros at series edges, and `observation.scale_factor` corrects documented periods published at another scale: `value * scale_factor` is expressed in the series unit. Sections whose export is byte-identical to another section's are normalized once and linked through `dim_dataset.duplicate_of`.","## Общие ряды
@@ -3866,6 +4074,27 @@ en,ru,c84ebf84db1cf23305db4719062c94496ce8df9cfe9915a75ba77554b45ac952,"## Impor
 - Связанные публикации XLS/XLSX имеют разную структуру. Каждая непустая ячейка сохраняется в `raw_xlsx_cell`. Большую часть нормализованных общих рядов дают полные JSON-выгрузки; кроме того, таблицы книг Excel, объявленные в `src/arm_cba_stats/workbook_series.py` (курсы валют, процентные ставки, ВВП, денежные переводы, кредиты по отраслям и инфляционные ожидания), нормализуются с теми же полями и `dim_series.source_kind = 'workbook'`, а 32 таблицы ежемесячного Статистического обзора (раздел 261), который выходит только на армянском, сводятся по выпускам модулем `bulletin.py` с `source_kind = 'bulletin'`. Остальные книги не приводятся к модели временных рядов.
 - `period_date` и `observation_date` — даты окончания периода в том виде, в каком их публикует ЦБА (2025-03-31 для I квартала 2025 года, 2025-12-31 для 2025 года). `period_month` пуст для квартальных и годовых рядов, а `period_quarter` — для годовых. Исходная `period_label` сохраняется всегда.
 - Выгрузки ЦБА записывают 0 и для настоящих нулей, и для периодов вне диапазона расчёта показателя. Серии нулей в начале или конце ряда и полностью нулевые ряды помечены в `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); считайте их пропусками, если не известно, что это настоящий ноль. Нулевые курсы и уровни индексов (`implausible_zero`) и изолированные выбросы ставок, долей, курсов и индексов (`implausible_spike`) сохраняют опубликованное значение, но тоже помечены; их тоже считайте пропусками.
+- Некоторые разделы портала отдают побайтно идентичную выгрузку другого раздела (273 и 275, 51 и 245). Такие данные нормализуются один раз, под меньшим номером раздела, а `dim_dataset.duplicate_of` связывает с ним другой раздел.
+- Индексы цен около 100 — не процентные изменения; специализированные представления цен дают производные изменения. Не смешивайте способы расчёта и единицы в статистике недвижимости.
+- Включены только документы, на которые на момент сбора были ссылки с рекурсивно обойдённого статистического портала. Битые ссылки и ошибки разбора остаются видны в `meta_file` и `meta_extraction`.
+- `dim_series.parent_series_id` связывает компонент с агрегатом, в сумму которого он входит. Иерархия выведена по значениям: агрегат равен сумме группы строк той же таблицы с учётом знаков в проверенных периодах, а `series_breakdown` хранит подтверждение. Строки неполных разбивок и справочные статьи остаются без родителя, а у некоторых агрегатов есть альтернативные разбивки (`hierarchy_breakdown`). Перед суммированием рядов исключайте строки с `is_aggregate` или оставляйте один уровень.
+- Официальные английские подписи сохранены в `en_official`. Русские подписи всех общих рядов и русские названия разделов и таблиц книг Excel проверены (`data/translations/overrides.csv`); подписи платёжного баланса, международной инвестиционной позиции и внешнего долга составлены из терминов РПБ6. Остальные английские и русские тексты — названия страниц и файлов, примечания, связный текст — переведены машинно локальной моделью, помечены как непроверенные и кэшируются. Обязательный охват ограничен аналитическими подписями, примечаниями и методологией; полный текст PDF и книг Excel доступен на армянском.",manual,manual
+en,ru,8f299c51cbfb0f7c42330eb84228514f094d246c8ce14d1a77711b9a51708bf1,"## Important caveats
+
+- Generic analytical observations come from complete JSON exports. Values retain their published units and are never rescaled. Frequency and measure come from the export table label (for example `value, quarter`). Units come from the English or Armenian row label; where the labels state only a currency, the scale is assigned by a documented rule in `data/metadata/unit_rules.csv`. `dim_series.unit_basis` records whether a unit was stated (`label`), established by equality with a labelled series of another section (`cross_check`) or inferred from magnitudes (`inferred`).
+- Linked XLS/XLSX publications have heterogeneous layouts. Every non-empty cell is preserved in `raw_xlsx_cell`. Complete JSON exports supply most normalized generic series; in addition, the workbook tables declared in `src/arm_cba_stats/workbook_series.py` (exchange rates, interest rates, GDP, money transfers, loans by sector and inflation expectations) are normalized with the same fields and `dim_series.source_kind = 'workbook'`, and 32 tables of the Armenian-only monthly Statistical overview (section 261) are merged over its editions by `bulletin.py` with `source_kind = 'bulletin'`. Other workbooks are not coerced into a time-series model.
+- `period_date` and `observation_date` are period end dates as published by CBA (2025-03-31 for 2025 Q1, 2025-12-31 for 2025). `period_month` is empty for quarterly and annual series, and `period_quarter` is empty for annual series. The original `period_label` is always retained.
+- CBA exports write 0 both for true zeros and for periods outside an indicator's compiled range. Zero runs at the start or end of a series and all-zero series are flagged in `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); treat them as missing unless a true zero is known. Zero exchange rates or index levels (`implausible_zero`) and isolated spikes of rates, shares, exchange rates and indices (`implausible_spike`) keep their published value but are flagged as well; treat them as missing too. So are values that CBA published wrongly (`source_error`), which `data/metadata/source_errors.csv` documents with evidence.
+- Some portal sections serve a byte-identical export of another section (273 and 275, 51 and 245). Such data is normalized once, under the lower section number, and `dim_dataset.duplicate_of` links the other section to it.
+- Price indices around 100 are not percentage changes; specialist price views provide derived changes. Property calculation modes and units must not be mixed.
+- Only documents linked from the recursively discovered statistics portal at collection time are included. Broken links and parser failures remain visible in `meta_file` and `meta_extraction`.
+- `dim_series.parent_series_id` links a component to the aggregate it adds up to. The hierarchy is inferred from the values: an aggregate equals the signed sum of a group of rows of the same table in the checked periods, and `series_breakdown` keeps the evidence. Rows of incomplete breakdowns and memorandum items stay without a parent, and some aggregates have alternative breakdowns (`hierarchy_breakdown`). Exclude `is_aggregate` rows, or keep one level, before summing series.
+- Official English labels are preserved in `en_official`. The Russian labels of all generic series and the Russian names of sections and workbook tables are reviewed (`data/translations/overrides.csv`); balance-of-payments, investment-position and external-debt labels are composed from BPM6 terms. Other English and Russian outputs, such as page and file titles, notes and prose, are machine-generated locally, marked unreviewed and cached. Required coverage is limited to analytical labels, notes and methodology; full PDF/workbook prose remains available in Armenian.","## Важные оговорки
+
+- Общие аналитические наблюдения взяты из полных JSON-выгрузок. Значения сохраняют опубликованные единицы и никогда не пересчитываются. Частота и тип показателя берутся из подписи таблицы выгрузки (например, `value, quarter`). Единицы берутся из английской или армянской подписи строки; если подписи называют только валюту, масштаб задаётся документированным правилом в `data/metadata/unit_rules.csv`. `dim_series.unit_basis` показывает, указана ли единица в подписи (`label`), установлена по совпадению с подписанным рядом другого раздела (`cross_check`) или выведена по порядку величин (`inferred`).
+- Связанные публикации XLS/XLSX имеют разную структуру. Каждая непустая ячейка сохраняется в `raw_xlsx_cell`. Большую часть нормализованных общих рядов дают полные JSON-выгрузки; кроме того, таблицы книг Excel, объявленные в `src/arm_cba_stats/workbook_series.py` (курсы валют, процентные ставки, ВВП, денежные переводы, кредиты по отраслям и инфляционные ожидания), нормализуются с теми же полями и `dim_series.source_kind = 'workbook'`, а 32 таблицы ежемесячного Статистического обзора (раздел 261), который выходит только на армянском, сводятся по выпускам модулем `bulletin.py` с `source_kind = 'bulletin'`. Остальные книги не приводятся к модели временных рядов.
+- `period_date` и `observation_date` — даты окончания периода в том виде, в каком их публикует ЦБА (2025-03-31 для I квартала 2025 года, 2025-12-31 для 2025 года). `period_month` пуст для квартальных и годовых рядов, а `period_quarter` — для годовых. Исходная `period_label` сохраняется всегда.
+- Выгрузки ЦБА записывают 0 и для настоящих нулей, и для периодов вне диапазона расчёта показателя. Серии нулей в начале или конце ряда и полностью нулевые ряды помечены в `value_status` (`leading_zero`, `trailing_zero`, `all_zero_series`); считайте их пропусками, если не известно, что это настоящий ноль. Нулевые курсы и уровни индексов (`implausible_zero`) и изолированные выбросы ставок, долей, курсов и индексов (`implausible_spike`) сохраняют опубликованное значение, но тоже помечены; их тоже считайте пропусками. Так же поступайте со значениями, которые ЦБА опубликовал с ошибкой (`source_error`); они описаны с обоснованием в `data/metadata/source_errors.csv`.
 - Некоторые разделы портала отдают побайтно идентичную выгрузку другого раздела (273 и 275, 51 и 245). Такие данные нормализуются один раз, под меньшим номером раздела, а `dim_dataset.duplicate_of` связывает с ним другой раздел.
 - Индексы цен около 100 — не процентные изменения; специализированные представления цен дают производные изменения. Не смешивайте способы расчёта и единицы в статистике недвижимости.
 - Включены только документы, на которые на момент сбора были ссылки с рекурсивно обойдённого статистического портала. Битые ссылки и ошибки разбора остаются видны в `meta_file` и `meta_extraction`.
@@ -4082,6 +4311,45 @@ en,ru,19a3c408e861c365cb8d26d059ec24602334b17105afba10bc213cb0f79d9755,"## Main 
 | market_operation / v_market_daily / meta_market_table | Операции вторичного рынка государственных облигаций (286), межбанковских кредитов (290) и валютных свопов (292), их дневные итоги и результат разбора |
 | v_file_coverage | Степень обработки каждого каталогизированного файла: нормализован, копия выгрузки, дубликат, только текст или только сырые ячейки |
 | v_series_hierarchy / series_breakdown | Аддитивная иерархия общих рядов (родитель, разбивка, знак, уровень, пути подписей) и подтверждение того, что каждая разбивка сходится по сумме |
+| raw_xlsx_cell / raw_pdf_page / raw_document_text | Ячейки книг Excel без потерь и полный извлечённый текст PDF/DOC/DOCX |
+| observation_source / v_observation_lineage | Происхождение каждого значения |
+| source_text / translation / pdf_text_unit | Армянские исходные тексты, официальный английский контекст и локальные английские и русские переводы |
+| qc_summary | Проверки полноты, целостности и переводов, выполняемые при сборке |",manual,manual
+en,ru,73655750c559f29263e88a0b41eb84a8e2d73e6e16d6695f788decd906e98c39,"## Main objects
+
+| Object | Contents |
+|---|---|
+| v_observation | Unified generic, price and property long-format observations |
+| observation / dim_series / dim_dataset | Normalized generic CBA exports with frequency, measure, unit, edge-zero status and trilingual dimensions |
+| dim_unit | Units and scales of every unit_code in v_observation |
+| price.* | Complete specialist price-statistics tables imported from arm-cba-pricemon |
+| property.* | Complete specialist residential-property tables imported from arm-cba-propmon |
+| meta_page / meta_file / meta_extraction | Source inventory, checksums and explicit parser outcomes |
+| meta_workbook_table | Outcome of every normalized workbook table: files, series, Armenian matches and errors |
+| repo_operation / v_repo_daily | REPO market operations of section 288 and their daily totals by currency |
+| market_operation / v_market_daily / meta_market_table | Operations of the secondary government-bond market (286), interbank loans (290) and FX swaps (292), their daily totals and parsing outcome |
+| v_file_coverage | How far every catalogued file is processed: normalized, export copy, duplicate, text only or raw cells only |
+| v_series_hierarchy / series_breakdown | Additive hierarchy of generic series (parent, breakdown, sign, level, label paths) and the evidence that each breakdown adds up |
+| source_error / repeated_period / series_match / v_cross_section_difference | Values that CBA published wrongly, with evidence; table columns that repeat the previous period; series of two sections that publish the same indicator and the periods in which they disagree |
+| raw_xlsx_cell / raw_pdf_page / raw_document_text | Lossless workbook cells and complete extracted PDF/DOC/DOCX text |
+| observation_source / v_observation_lineage | Value-level source provenance |
+| source_text / translation / pdf_text_unit | Armenian sources, official English context and local English/Russian translations |
+| qc_summary | Build-time completeness, integrity and translation checks |","## Основные объекты
+
+| Объект | Содержимое |
+|---|---|
+| v_observation | Единые наблюдения в длинном формате: общие ряды ЦБА, цены и недвижимость |
+| observation / dim_series / dim_dataset | Нормализованные общие ряды ЦБА с частотой, типом показателя, единицей, статусом краевых нулей и подписями на трёх языках |
+| dim_unit | Единицы и масштабы всех значений unit_code в v_observation |
+| price.* | Полные специализированные таблицы статистики цен из arm-cba-pricemon |
+| property.* | Полные специализированные таблицы цен на жилую недвижимость из arm-cba-propmon |
+| meta_page / meta_file / meta_extraction | Перечень источников, контрольные суммы и результаты разбора |
+| meta_workbook_table | Результат разбора каждой нормализованной таблицы из книг Excel: файлы, ряды, армянские пары и ошибки |
+| repo_operation / v_repo_daily | Операции РЕПО раздела 288 и их дневные итоги по валютам |
+| market_operation / v_market_daily / meta_market_table | Операции вторичного рынка государственных облигаций (286), межбанковских кредитов (290) и валютных свопов (292), их дневные итоги и результат разбора |
+| v_file_coverage | Степень обработки каждого каталогизированного файла: нормализован, копия выгрузки, дубликат, только текст или только сырые ячейки |
+| v_series_hierarchy / series_breakdown | Аддитивная иерархия общих рядов (родитель, разбивка, знак, уровень, пути подписей) и подтверждение того, что каждая разбивка сходится по сумме |
+| source_error / repeated_period / series_match / v_cross_section_difference | Значения, которые ЦБА опубликовал с ошибкой, с обоснованием; колонки таблиц, повторяющие предыдущий период; ряды двух разделов, публикующих один и тот же показатель, и периоды, в которых они расходятся |
 | raw_xlsx_cell / raw_pdf_page / raw_document_text | Ячейки книг Excel без потерь и полный извлечённый текст PDF/DOC/DOCX |
 | observation_source / v_observation_lineage | Происхождение каждого значения |
 | source_text / translation / pdf_text_unit | Армянские исходные тексты, официальный английский контекст и локальные английские и русские переводы |

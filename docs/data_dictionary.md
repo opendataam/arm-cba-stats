@@ -255,7 +255,7 @@ Type: `BASE TABLE`. Canonical numeric observations from generic English JSON exp
 | period_month | INTEGER | True | Calendar month for daily, monthly and irregular series; NULL for quarterly and annual series. |
 | period_quarter | INTEGER | True | Calendar quarter; NULL for annual series. |
 | value | DOUBLE | False | — |
-| value_status | VARCHAR | False | reported; a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator's compiled range; treat edge zeros as missing unless a true zero is known. implausible_zero is a zero exchange rate or index level (a month without deals) and implausible_spike an isolated value of a rate, share, exchange rate or index far outside the series range and its neighbours (series_meta.implausible_status); the published value is kept, treat both as missing. |
+| value_status | VARCHAR | False | reported; a zero at a series edge: leading_zero (before the first non-zero value), trailing_zero (after the last non-zero value) or all_zero_series. CBA exports use 0 both for true zeros and for periods outside an indicator's compiled range; treat edge zeros as missing unless a true zero is known. implausible_zero is a zero exchange rate or index level (a month without deals) and implausible_spike an isolated value of a rate, share, exchange rate or index far outside the series range and its neighbours (series_meta.implausible_status); the published value is kept, treat both as missing. source_error is a value that CBA published wrongly, documented in data/metadata/source_errors.csv and the source_error table; the published value is kept, treat it as missing. |
 | scale_factor | DOUBLE | False | value * scale_factor is expressed in dim_series.unit_code. 1 except where data/metadata/scale_breaks.csv documents that CBA published some periods at another scale (for example million instead of thousand AMD). |
 
 ## `main.observation_source`
@@ -355,6 +355,21 @@ Type: `BASE TABLE`. Lossless non-empty cells from every downloaded XLSX and XLS 
 | formula_ref | VARCHAR | True | — |
 | formula_shared_index | VARCHAR | True | — |
 
+## `main.repeated_period`
+
+Type: `BASE TABLE`. Table columns (section, table, frequency, measure and period) in which at least 3 series and at least half of the compared series repeat their previous value exactly, the signature of a column copied from the previous period. Compared are non-zero values that are not round multiples of ten, of monthly, quarterly and annual series that change in at least 80% of their periods. The repeated_periods check warns about columns that are not documented in data/metadata/source_errors.csv.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| dataset_id | VARCHAR | False | — |
+| table_key | VARCHAR | False | — |
+| frequency | VARCHAR | False | — |
+| measure_code | VARCHAR | True | — |
+| period_date | DATE | False | — |
+| series_compared | INTEGER | False | — |
+| series_repeated | INTEGER | False | — |
+| series_documented | INTEGER | False | Repeated values flagged source_error. |
+
 ## `main.repo_operation`
 
 Type: `BASE TABLE`. REPO market operations of section 288: one row per day, currency, security type, counterparty pair and term, from the English workbook with Armenian labels matched by date, amounts, deals and term.
@@ -398,6 +413,29 @@ Type: `BASE TABLE`. Evidence for every inferred breakdown of an aggregate series
 | periods_matched | INTEGER | False | — |
 | max_abs_difference | DOUBLE | True | Largest absolute difference between the aggregate and the sum of its components over the checked periods, in the unit of the series. |
 
+## `main.series_match`
+
+Type: `BASE TABLE`. Pairs of monthly, quarterly or annual series of two sections that publish the same indicator: they share at least 12 periods and agree (values_agree: within one unit of the last decimal place or a millionth of the value) in at least 90% of them. The Statistical overview is not compared. v_cross_section_difference lists the periods in which they disagree.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| series_id | VARCHAR | False | — |
+| other_series_id | VARCHAR | False | — |
+| periods_compared | INTEGER | False | — |
+| periods_equal | INTEGER | False | — |
+
+## `main.source_error`
+
+Type: `BASE TABLE`. Observations that CBA published wrongly, documented with evidence in data/metadata/source_errors.csv. Their value is kept as published and observation.value_status is source_error: treat them as missing.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| observation_id | VARCHAR | False | — |
+| series_id | VARCHAR | False | — |
+| period_date | DATE | False | — |
+| error_kind | VARCHAR | False | repeats_previous_period: the value repeats the previous period of the series (a copied column), flagged only while it still equals it; wrong_value: the row holds another quantity than its label says. |
+| evidence | VARCHAR | False | Why the value is wrong: the cells, the other sections or language versions and the values that show it. |
+
 ## `main.source_text`
 
 Type: `BASE TABLE`. Significant Armenian labels, titles, notes and document text with any official English counterpart.
@@ -425,6 +463,32 @@ Type: `BASE TABLE`. Persistent local TranslateGemma outputs. Official English is
 | model | VARCHAR | True | — |
 | prompt_version | VARCHAR | True | — |
 | reviewed | BOOLEAN | False | — |
+
+## `main.v_cross_section_difference`
+
+Type: `VIEW`. Periods in which two sections that publish the same indicator (series_match) disagree by more than one unit of the last decimal place of the less precise value and more than a millionth of the value. Values are in the unit of each series (value * scale_factor); value_difference = other_value_in_unit - value_in_unit. A value_status of source_error marks a side documented as wrong; otherwise neither section is known to be right (often one of them carries a later revision). See docs/en/data_quality.md, Errors of the source.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| dataset_id | VARCHAR | True | — |
+| table_key | VARCHAR | True | — |
+| series_id | VARCHAR | True | — |
+| label_en | VARCHAR | True | — |
+| unit_code | VARCHAR | True | — |
+| period_date | DATE | True | — |
+| period_label | VARCHAR | True | — |
+| observation_id | VARCHAR | True | — |
+| value_in_unit | DOUBLE | True | — |
+| value_status | VARCHAR | True | — |
+| other_dataset_id | VARCHAR | True | — |
+| other_table_key | VARCHAR | True | — |
+| other_series_id | VARCHAR | True | — |
+| other_label_en | VARCHAR | True | — |
+| other_observation_id | VARCHAR | True | — |
+| other_value_in_unit | DOUBLE | True | — |
+| other_value_status | VARCHAR | True | — |
+| value_difference | DOUBLE | True | — |
+| relative_difference | DOUBLE | True | — |
 
 ## `main.v_document_text`
 

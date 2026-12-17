@@ -653,6 +653,7 @@
 | bulletin_revisions | OK | 462 of 10780 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source (a value counts only beyond the rounding of the digits a PDF edition prints or a workbook edition stores) |
 | bulletin_scale_conflicts | OK | 0 Statistical overview edition values differ from the chosen value by about 1000 times (an undeclared change of scale between editions; declare it in bulletin.py) |
 | cross_language_value_mismatch | WARN | 143 values on which the English and Armenian versions differ by more than 1e-9 of their magnitude (cba_235 76, cba_110 26, cba_72 12, cba_134 7, cba_116 5, cba_221 5, cba_194 4, cba_223 3, cba_306 3, cba_213 1, cba_279 1); see v_language_difference |
+| cross_section_value_mismatch | WARN | 226 values differ between two sections that publish the same indicator (527 pairs of series in series_match), 58 of them where a side is flagged source_error; not documented: cba_110/cba_149 35, cba_134/cba_306 20, cba_110/cba_146 19, cba_110/cba_150 14, cba_273/cba_47 11, cba_102/cba_51 10, cba_110/cba_148 9, cba_187/cba_35 7, cba_35/cba_47 7, cba_110/cba_147 5, cba_273/cba_39 5, cba_49/cba_50 5, cba_64/cba_66 5, cba_147/cba_150 4, cba_149/cba_150 4, cba_187/cba_47 4, cba_101/cba_50 2, cba_65/cba_70 2; see v_cross_section_difference |
 | duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
 | edge_zero_observations | WARN | 28185 leading zeros, 26827 trailing zeros and 39633 values of all-zero series flagged in observation.value_status |
@@ -671,12 +672,14 @@
 | raw_pdf_pages | OK | 2468 extracted PDF pages |
 | raw_word_documents | OK | 963 extracted DOC/DOCX text units |
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
+| repeated_periods | OK | 12 table columns repeat the previous period in at least half of their series, 12 of them documented in data/metadata/source_errors.csv; see repeated_period |
 | repo_operations | OK | 9683 REPO operation records on 411 days; 9683 matched to the Armenian workbook, 0 with rate differences |
 | scale_adjusted_observations | WARN | 3267 observations in 55 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
 | series_hierarchy | WARN | 1057 verified breakdowns of 1040 aggregates place 4955 series under a parent; 69 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
 | series_label_collisions | WARN | 32 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
 | source_cell_lineage | OK | 1708333 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
+| source_errors | OK | 346 values documented as published wrongly by CBA and flagged source_error (cba_221 237, cba_49 33, cba_101 22, cba_52 21, cba_215 9, cba_103 6, cba_116 6, cba_198 3, cba_223 3, cba_306 3, cba_100 2, cba_50 1); see the source_error table and data/metadata/source_errors.csv |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
 | translation_russian | OK | 0 Armenian source strings awaiting Russian translation |
