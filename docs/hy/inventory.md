@@ -650,7 +650,7 @@
 
 | Check | Status | Details |
 |---|---|---|
-| bulletin_revisions | OK | 815 of 10780 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source (a value of the PDF-only editions counts only beyond the rounding of its printed text) |
+| bulletin_revisions | OK | 462 of 10780 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source (a value counts only beyond the rounding of the digits a PDF edition prints or a workbook edition stores) |
 | bulletin_scale_conflicts | OK | 0 Statistical overview edition values differ from the chosen value by about 1000 times (an undeclared change of scale between editions; declare it in bulletin.py) |
 | cross_language_value_mismatch | WARN | 143 values on which the English and Armenian versions differ by more than 1e-9 of their magnitude (cba_235 76, cba_110 26, cba_72 12, cba_134 7, cba_116 5, cba_221 5, cba_194 4, cba_223 3, cba_306 3, cba_213 1, cba_279 1); see v_language_difference |
 | duplicate_export_sections | WARN | 2 sections publish a byte-identical copy of another section's export (cba_245 = cba_51, cba_275 = cba_273); normalized once, see dim_dataset.duplicate_of |
@@ -672,10 +672,10 @@
 | raw_word_documents | OK | 963 extracted DOC/DOCX text units |
 | raw_workbook_cells | OK | 2282448 preserved workbook cells |
 | repo_operations | OK | 9683 REPO operation records on 411 days; 9683 matched to the Armenian workbook, 0 with rate differences |
-| scale_adjusted_observations | WARN | 3263 observations in 55 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
-| series_hierarchy | WARN | 1054 verified breakdowns of 1036 aggregates place 4943 series under a parent; 95 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
+| scale_adjusted_observations | WARN | 3267 observations in 55 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
+| series_hierarchy | WARN | 1057 verified breakdowns of 1040 aggregates place 4955 series under a parent; 69 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
 | series_label_collisions | WARN | 32 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
-| source_cell_lineage | OK | 1708351 generic value-level source links |
+| source_cell_lineage | OK | 1708333 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
 | translation_english | OK | 0 Armenian source strings awaiting English translation |
@@ -688,4 +688,4 @@
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
 | workbook_tables | OK | 160 of 160 declared workbook tables normalized into 7970 series; 7970 matched to Armenian workbooks |
 | workbook_values_without_armenian | WARN | 1829 workbook values have no Armenian counterpart to check them against (an Armenian sheet or column that is missing or cannot be paired) (cba_223 1657 in 53 periods, cba_251 156 in 1 periods, cba_279 8 in 1 periods, cba_221 7 in 1 periods, cba_102 1 in 1 periods) |
-| year_to_date_series | WARN | 30 series (cba_65, cba_261) are published as sums since the start of the year (dim_series.accumulation); 6 period values derived in v_year_to_date_period are negative although the flow cannot be (export/value_quarter Reinsurance Premiums, thousand AMD: 2007-12-31; statistical_overview/8.2 Other expenses: 2026-02-28; statistical_overview/8.4 Non-interest income: 2026-03-31, 2026-06-30, 2026-08-31; statistical_overview/8.6 Reinsurers' share of insurance claims: 2025-02-28), and 20 values of signed flows (profits, losses, net provisions) are negative |
+| year_to_date_series | WARN | 30 series (cba_65, cba_261) are published as sums since the start of the year (dim_series.accumulation); 5 period values derived in v_year_to_date_period are negative although the flow cannot be (export/value_quarter Reinsurance Premiums, thousand AMD: 2007-12-31; statistical_overview/8.4 Non-interest income: 2026-03-31, 2026-06-30, 2026-08-31; statistical_overview/8.6 Reinsurers' share of insurance claims: 2025-02-28), and 20 values of signed flows (profits, losses, net provisions) are negative |
