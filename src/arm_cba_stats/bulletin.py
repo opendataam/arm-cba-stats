@@ -603,6 +603,10 @@ TABLES = [
     _t("5.18", "daily", "amd_per_eur", frequency="daily", label="ՀՀ դրամ / եվրո միջին փոխարժեք"),
     _t("5.19", "daily", "amd_per_rub", frequency="daily", label="ՀՀ դրամ / ՌԴ ռուբլի միջին փոխարժեք"),
     _t("6.2", "columns", "million_amd", units=((r"կշիռ", "percent", "share_of_total"),)),
+    # Shares of non-performing assets by sector, in percent: the workbook title names the share, the PDF table
+    # starts with "%". The September 2026 edition omits July and heads September "31.09.2026": a date heading gives
+    # only its month, and July comes from the August edition. The PDF editions print no dates above the values.
+    _t("6.5", "columns", "percent", measure="share_of_total", unit_text=r"տեսակարար կշիռ|^%"),
     _t("6.6", "rows", "million_amd", unit_text=r"մլն հհ դրամ"),
     _t("6.7", "columns", "million_amd", unit_text=r"մլն հհ դրամ",
        levels=((r"^(ռեզիդենտներին|ձեռնարկություններին|տնային տնտեսություններին|շահույթ չհետապնդող|այլ ֆինանսական|"

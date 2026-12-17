@@ -67,6 +67,12 @@ def test_date_headers_ignore_the_column_of_changes(grid):
     assert {col: value[0] for col, value in periods.items()} == {2: date(2026, 8, 31), 3: date(2026, 9, 30)}
 
 
+def test_date_headings_give_their_month_even_when_a_month_is_skipped_or_the_day_is_impossible(grid):
+    # The September 2026 edition of 6.5 omits July and heads September "31.09.2026".
+    _, periods = month_periods(grid([[None, "30.06.2026", "31.08.2026", "31.09.2026"]]))
+    assert [value[0] for value in periods.values()] == [date(2026, 6, 30), date(2026, 8, 31), date(2026, 9, 30)]
+
+
 def test_no_period_row_is_an_error(grid):
     with pytest.raises(ValueError, match="No row"):
         month_periods(grid([["Title"], ["Label", 1, 2]]))
@@ -349,3 +355,19 @@ def test_the_latest_edition_holds_the_overview_values(db):
     assert "2025-06 (PDF): the values repeat the 2025-05 edition" in error
     assert "2025-08: the values repeat the 2025-07 edition" in error
     assert "2026-03: Date columns" in error
+
+
+def test_non_performing_assets_by_sector_come_from_the_workbooks(db):
+    rows = db.execute(
+        "SELECT count(DISTINCT s.series_id), count(*), min(o.period_date), max(o.period_date) "
+        "FROM observation o JOIN dim_series s USING (series_id) WHERE s.table_key = 'statistical_overview/6.5'").fetchone()
+    assert rows == (14, 308, date(2024, 12, 31), date(2026, 9, 30))
+    total = dict(db.execute(
+        "SELECT o.period_date, o.value FROM observation o JOIN dim_series s USING (series_id) "
+        "WHERE s.table_key = 'statistical_overview/6.5' AND s.label_en = 'Non-performing assets' "
+        "AND s.unit_code = 'percent' AND s.measure_code = 'share_of_total'").fetchall())
+    # July 2026 comes from the August edition, which the September edition skips; September is headed 31.09.2026.
+    assert (total[date(2026, 7, 31)], total[date(2026, 8, 31)], total[date(2026, 9, 30)]) == (1.24, 1.35, 1.3)
+    error = db.execute("SELECT error FROM meta_workbook_table "
+                       "WHERE table_key = 'statistical_overview/6.5'").fetchone()[0]
+    assert error.count("(PDF): no header of months or dates") == 7  # the PDF editions print no dates
