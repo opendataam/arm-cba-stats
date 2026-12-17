@@ -31,7 +31,7 @@ Type: `BASE TABLE`. Long-format generic series from complete CBA exports and sel
 | frequency | VARCHAR | True | daily, monthly, quarterly, annual or irregular, from the export table label. |
 | measure_code | VARCHAR | True | value, weight, base_index or same_period_previous_year_cumulative, from the export table label. Also exposed as v_observation.comparison_code. |
 | unit_code | VARCHAR | True | Unit and scale of published values; see dim_unit. NULL when neither the labels nor a documented rule establish them. |
-| unit_basis | VARCHAR | True | label: stated in the English or Armenian source label; cross_check: equal to a labelled series of another section; inferred: magnitude evidence. Rules are in data/metadata/unit_rules.csv. |
+| unit_basis | VARCHAR | True | label: stated in the English or Armenian source label; cross_check: equal to a labelled series of another section; inferred: magnitude evidence; correction: the label states a wrong unit, which the values disprove. Rules are in data/metadata/unit_rules.csv. |
 | unit_note | VARCHAR | True | Evidence for a unit that the source labels do not state. |
 | table_index | INTEGER | False | Position of the table in the source export, or the worksheet number of a workbook series (the order of the block when one sheet stacks several tables, as in sections 114, 116, 117 and 235). Source position only, not an identifier. |
 | row_index | INTEGER | False | Position of the row in the source table (for workbooks: the row, or the column when periods run down the sheet); preserves the source ordering and its implicit hierarchy. Not an identifier. |

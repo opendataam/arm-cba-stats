@@ -660,7 +660,7 @@
 | generic_observations | OK | 838869 canonical observations |
 | generic_series | OK | 11235 series in 79 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
-| generic_series_units | OK | 0 generic series without unit and scale; 8152 from source labels, 2849 by cross-check, 234 inferred (data/metadata/unit_rules.csv) |
+| generic_series_units | OK | 0 generic series without unit and scale; 8151 from source labels, 2849 by cross-check, 234 inferred, 1 corrected against a wrong label (data/metadata/unit_rules.csv) |
 | implausible_operation_rates | WARN | 2 market and REPO operations with a negative rate, a rate above 50% or a weighted average outside the minimum and maximum (government_bonds EUR) |
 | implausible_values | WARN | 31 isolated spikes in 23 series (cba_117, cba_148, cba_221) and 322 zero exchange rates or index levels flagged in observation.value_status; the published value is kept |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
