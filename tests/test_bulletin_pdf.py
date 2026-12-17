@@ -223,3 +223,15 @@ def test_a_template_row_of_dashes_matches_its_pdf_line():
     found = values(columns_items(grid, table()))
     assert found[("ՊՄՊ", date(2025, 1, 31))] == 37205
     assert found[("այդ թվում` բորսայական", date(2025, 1, 31))] == 12  # a value in this edition
+
+
+def test_x_marks_a_value_that_does_not_apply():
+    # The January edition of table 8.6 writes X for the change of flows summed since the start of the year.
+    flows = [*DATED[:6], ["Ապահովագրավճարների համախառն մեծությունը", 50162, 57050, 6888]]
+    region = lines("Ցուցանիշներ 31.12.2024 31.01.2025 (31.01.2025)-(31.12.2024)",
+                   "Ապահովագրավճարների համախառն մեծությունը 73637 7160 X")
+    grid, _ = columns_grid(grid_of(flows), region)
+    assert values(columns_items(grid, table())) == {
+        ("Ապահովագրավճարների համախառն մեծությունը", date(2024, 12, 31)): 73637,
+        ("Ապահովագրավճարների համախառն մեծությունը", date(2025, 1, 31)): 7160}
+    assert not detached_signs(Line(1, "Ապահովագրական գումարներ X"))

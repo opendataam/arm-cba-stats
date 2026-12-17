@@ -28,6 +28,8 @@ log = logging.getLogger(__name__)
 
 VALUE = re.compile(r"^-?\d+(?:\.\d+)?$")
 DASH = re.compile(r"^[-–—]$")
+# An empty cell: a dash, or X where a value does not apply (the change of a flow summed since January).
+EMPTY = re.compile(r"^(?:[-–—]|[XxХх])$")
 MONTH_LETTER = re.compile(r"^([ԴՀՓՄԱՕOՍՆ])(\d{1,2})?$")
 YEAR = re.compile(r"^(?:19|20)\d{2}$")
 # Page numbers and running heads ("ՀՈՒԼԻՍ 2025 17") between the tables.
@@ -53,7 +55,7 @@ def compact(text: str | None) -> str:
 
 
 def is_value(token: str) -> bool:
-    return bool(VALUE.match(token) or DASH.match(token))
+    return bool(VALUE.match(token) or EMPTY.match(token))
 
 
 def trailing_values(tokens: list[str]) -> int:
@@ -236,8 +238,8 @@ def regions(connection, file: dict, title: str, other_titles: list[str]) -> list
 def take_values(tokens: list[str], kinds: list) -> tuple[list[str], list] | None:
     """Match the last tokens of a line to the expected cells, last column first.
 
-    A kind is "value" (a number or a dash), "empty" (no token) or ("text", text) for a fixed text such as the limit
-    "2 – 10" of a ratio. Returns the remaining label tokens and the printed numbers (None for a dash), or None.
+    A kind is "value" (a number, a dash or X), "empty" (no token) or ("text", text) for a fixed text such as the limit
+    "2 – 10" of a ratio. Returns the remaining label tokens and the printed numbers (None for an empty cell), or None.
     """
     tokens = list(tokens)
     values: list = [None] * len(kinds)
@@ -249,7 +251,7 @@ def take_values(tokens: list[str], kinds: list) -> tuple[list[str], list] | None
             if not tokens or not is_value(tokens[-1]):
                 return None
             token = tokens.pop()
-            values[index] = None if DASH.match(token) else token
+            values[index] = None if EMPTY.match(token) else token
             continue
         expected, consumed = compact(kind[1]), ""
         while tokens and len(consumed) < len(expected):
@@ -294,7 +296,7 @@ def label_matches(template_label: str | None, fragment: str, previous: str | Non
 
 def cell_kind(grid: Grid, row: int, col: int):
     text = grid.raw(row, col)[0]
-    if grid.number(row, col) is not None or (text is not None and DASH.match(text.strip())):
+    if grid.number(row, col) is not None or (text is not None and EMPTY.match(text.strip())):
         return "value"
     if text is not None and text.strip():
         return ("text", text)
@@ -447,7 +449,7 @@ def template_parts(template: Grid) -> tuple[int, list[dict], dict[str, str]]:
         year = bool(first and YEAR.match(first))
         month = month_of(first) if not year else None
         texts = any(template.text(row, col) and template.number(row, col) is None
-                    and not DASH.match(template.text(row, col)) for col in range(2, template.max_col + 1))
+                    and not EMPTY.match(template.text(row, col)) for col in range(2, template.max_col + 1))
         total = bool(first and key(first).startswith("ընդամենը"))
         if texts and not numbers and not year and month is None and not total:
             if not in_header:
@@ -524,7 +526,7 @@ def rows_grid(template: Grid, region: list[Line]) -> tuple[Grid, dict[int, int]]
                                      f"the template {len(part['cols'])}")
                 cells.append((row, 1, "s", content, None))
                 cells += [number_cell(row, col, token) for col, token in zip(part["cols"], values, strict=True)
-                          if not DASH.match(token)]
+                          if not EMPTY.match(token)]
             pages[row] = line.page
             row += 1
     return Grid(cells), pages
