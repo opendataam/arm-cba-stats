@@ -21,6 +21,7 @@ from arm_cba_stats.series_meta import (
     resolve_unit,
     series_id,
     table_semantics,
+    tenfold_jump_status,
 )
 
 
@@ -204,3 +205,21 @@ def test_correction_rules_replace_a_wrong_label_unit_and_other_rules_only_fill_g
     assert resolve_unit("cba_65", label, None, "value", rules) == ("piece", "correction", "values are items")
     assert resolve_unit("cba_65", "Premiums thousand, AMD", None, "value", rules)[:2] == ("thousand_amd", "label")
     assert resolve_unit("cba_65", "Other items", None, "value", rules)[:2] == ("million_usd", "cross_check")
+
+
+def test_amounts_flag_only_a_shifted_decimal_point():
+    assert tenfold_jump_status([76738.0, 804966.0, 83803.0]) == [None, "implausible_spike", None]
+    assert tenfold_jump_status([11924.0, 1240.0, 13015.0]) == [None, "implausible_spike", None]
+    assert tenfold_jump_status([28939.0, 798.0, 6068.0]) == [None, None, None]      # neighbours disagree: a volatile flow
+    assert tenfold_jump_status([50.0, 500.0, 52.0]) == [None, None, None]           # too small to tell
+    assert tenfold_jump_status([1000.0, 4000.0, 1050.0]) == [None, None, None]      # a large but not tenfold swing
+
+
+def test_a_tenfold_drop_in_the_same_month_every_year_is_seasonal():
+    periods, values = [], []
+    for year in range(2019, 2024):
+        for month in (9, 10, 11, 12):
+            periods.append(date(year, month, 28)); values.append(7000.0 if month == 12 else 65000.0)
+    periods.append(date(2024, 1, 31)); values.append(66000.0)
+    assert tenfold_jump_status(values, periods) == [None] * len(values)
+    assert tenfold_jump_status(values)[3] == "implausible_spike"   # without dates the pattern cannot be told

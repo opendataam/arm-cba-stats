@@ -1,6 +1,7 @@
 """Invariants of the built database; skipped when data/arm_cba_stats.duckdb has not been built."""
 
 import re
+from datetime import date
 
 
 def one(db, sql, *params):
@@ -149,3 +150,11 @@ def test_insurance_contracts_are_counted_in_items(db):
     unit, basis = one(db, """SELECT unit_code, unit_basis FROM dim_series
                              WHERE dataset_id = 'cba_65' AND label_en ILIKE 'number of active insurance contracts%'""")
     assert (unit, basis) == ("piece", "correction")
+
+
+def test_tenfold_jumps_of_amounts_are_flagged(db):
+    flagged = db.execute("""SELECT s.label_en, o.period_date FROM observation o JOIN dim_series s USING (series_id)
+                            WHERE s.table_key IN ('statistical_overview/8.6', 'statistical_overview/8.8')
+                              AND o.value_status = 'implausible_spike'""").fetchall()
+    assert ("Total liabilities / In AMD", date(2025, 8, 31)) in flagged
+    assert ("Charter capital", date(2026, 1, 31)) in flagged

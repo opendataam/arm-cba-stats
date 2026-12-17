@@ -155,12 +155,14 @@ SELECT * FROM (
     UNION ALL
     SELECT 'implausible_values',
            CASE WHEN count(*) = 0 THEN 'OK' ELSE 'WARN' END,
-           count(*) FILTER (WHERE o.value_status = 'implausible_spike')::VARCHAR || ' isolated spikes in '
+           count(*) FILTER (WHERE o.value_status = 'implausible_spike')::VARCHAR || ' isolated spikes (of them '
+           || count(*) FILTER (WHERE o.value_status = 'implausible_spike' AND u.value_kind IN ('monetary_amount', 'count'))::VARCHAR
+           || ' tenfold jumps of amounts or counts) in '
            || count(DISTINCT o.series_id) FILTER (WHERE o.value_status = 'implausible_spike')::VARCHAR || ' series ('
            || coalesce(string_agg(DISTINCT s.dataset_id, ', ' ORDER BY s.dataset_id) FILTER (WHERE o.value_status = 'implausible_spike'), '')
            || ') and ' || count(*) FILTER (WHERE o.value_status = 'implausible_zero')::VARCHAR
            || ' zero exchange rates or index levels flagged in observation.value_status; the published value is kept'
-    FROM observation o JOIN dim_series s USING (series_id)
+    FROM observation o JOIN dim_series s USING (series_id) LEFT JOIN dim_unit u USING (unit_code)
     WHERE o.value_status IN ('implausible_spike', 'implausible_zero')
     UNION ALL
     SELECT 'implausible_operation_rates',

@@ -393,6 +393,11 @@ NONZERO_KINDS = {"exchange_rate", "index_level"}
 # Extremes and the dispersion of individual deals jump by nature, and growth indices swing with base effects.
 UNCHECKED_MEASURES = {"maximum", "minimum", "standard_deviation", "lower_quartile", "upper_quartile"}
 SPIKE_MIN_VALUES = 8
+# Amounts and counts are checked only for a shifted decimal point (see tenfold_jump_status).
+AMOUNT_KINDS = {"monetary_amount", "count"}
+TENFOLD_RATIO = (9.0, 11.0)
+TENFOLD_NEIGHBOUR_SPREAD = 1.1
+TENFOLD_MIN_LEVEL = 100.0
 
 
 def implausible_status(values: list[float], nonzero: bool) -> list[str | None]:
@@ -423,13 +428,51 @@ def implausible_status(values: list[float], nonzero: bool) -> list[str | None]:
     return status
 
 
+def tenfold_jump_status(values: list[float], periods: list[date] | None = None) -> list[str | None]:
+    """Flag a value of an amount or count that is ten times larger or smaller than both its neighbours.
+
+    Amounts and counts swing by nature, so only the signature of a shifted decimal point is flagged: the value is
+    9 to 11 times (or a ninth to an eleventh of) the mean of the neighbouring periods, which agree within 10%, and
+    all three are positive and at least 100. A jump that recurs in the same calendar month in two other years
+    (contracts that expire every December) is seasonal and is not flagged.
+    """
+    status: list[str | None] = [None] * len(values)
+    low, high = TENFOLD_RATIO
+
+    def direction(position: int, strict: bool) -> int:
+        previous, value, following = values[position - 1:position + 2]
+        if min(previous, following) < TENFOLD_MIN_LEVEL or value <= 0:
+            return 0
+        if strict and max(previous, following) / min(previous, following) > TENFOLD_NEIGHBOUR_SPREAD:
+            return 0
+        if strict:
+            neighbours = (previous + following) / 2
+            return 1 if low <= value / neighbours <= high else -1 if low <= neighbours / value <= high else 0
+        return 1 if value > 5 * max(previous, following) else -1 if value < min(previous, following) / 5 else 0
+
+    seasonal: Counter = Counter()
+    if periods is not None:
+        for position in range(1, len(values) - 1):
+            if found := direction(position, strict=False):
+                seasonal[(periods[position].month, found)] += 1
+    for position in range(1, len(values) - 1):
+        found = direction(position, strict=True)
+        if found and (periods is None or seasonal[(periods[position].month, found)] < 3):
+            status[position] = "implausible_spike"
+    return status
+
+
 def flag_implausible(series: list[dict], observations: list[dict], units: dict[str, dict]) -> dict[str, int]:
     """Set value_status of implausible reported values in place (the value is kept); return counts by status."""
     checked = {}
     for record in series:
         kind = units.get(record.get("unit_code") or "", {}).get("value_kind")
-        if kind in PLAUSIBILITY_KINDS and record.get("measure_code") not in UNCHECKED_MEASURES:
+        if record.get("measure_code") in UNCHECKED_MEASURES:
+            continue
+        if kind in PLAUSIBILITY_KINDS:
             checked[record["series_id"]] = kind in NONZERO_KINDS
+        elif kind in AMOUNT_KINDS:
+            checked[record["series_id"]] = None
     by_series = defaultdict(list)
     for observation in observations:
         if (observation["series_id"] in checked and observation.get("value_status", "reported") == "reported"
@@ -439,7 +482,10 @@ def flag_implausible(series: list[dict], observations: list[dict], units: dict[s
     for series_id, items in by_series.items():
         items.sort(key=lambda observation: observation["period_date"])
         values = [observation["value"] * observation.get("scale_factor", 1.0) for observation in items]
-        for observation, status in zip(items, implausible_status(values, checked[series_id]), strict=True):
+        statuses = (tenfold_jump_status(values, [observation["period_date"] for observation in items])
+                    if checked[series_id] is None
+                    else implausible_status(values, checked[series_id]))
+        for observation, status in zip(items, statuses, strict=True):
             if status:
                 observation["value_status"] = status
                 counts[status] += 1
