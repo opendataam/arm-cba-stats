@@ -132,7 +132,7 @@
 | cba_255 | 255 | Survey for Financial System Participants | Մակրոտնտեսական ցուցանիշների սպասումների վերաբերյալ ֆինանսական շուկայի մասնակիցների հարցում | Опрос участников финансового рынка об ожиданиях макроэкономических показателей | 13440 | 2017-09-30 | 2026-12-31 |
 | cba_257 | 257 | Survey for Financial System Participants | Մակրոտնտեսական ցուցանիշների սպասումների վերաբերյալ ֆինանսական շուկայի մասնակիցների հարցում | Опрос участников финансового рынка об ожиданиях макроэкономических показателей | 0 | — | — |
 | cba_259 | 259 | Households’ inflation perceptions and expectations survey data (quarterly) | ՀՀ տնային տնտեսությունների գնաճային ընկալումների և սպասումների հարցման արդյունքներ (եռամսյակային) | Данные обследования восприятия и ожиданий инфляции домашними хозяйствами (ежеквартально) | 0 | — | — |
-| cba_261 | 261 | Statistical overview | Վիճակագրական ամփոփագիր | Статистический обзор | 11088 | 2019-01-31 | 2026-09-30 |
+| cba_261 | 261 | Statistical overview | Վիճակագրական ամփոփագիր | Статистический обзор | 14641 | 2019-01-31 | 2026-09-30 |
 | cba_265 | 265 | Meth.notes | Մեթոդական պարզաբանում | Методологические пояснения | 0 | — | — |
 | cba_267 | 267 | Meth.notes | Մեթոդական պարզաբանում | Методологические пояснения | 0 | — | — |
 | cba_273 | 273 | Current and capital accounts | Ընթացիկ և կապիտալ հաշիվներ | Счет текущих операций и счет операций с капиталом | 60769 | 1993-03-31 | 2026-06-30 |
@@ -650,7 +650,7 @@
 
 | Check | Status | Details |
 |---|---|---|
-| bulletin_revisions | OK | 462 of 11088 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source (a value counts only beyond the rounding of the digits a PDF edition prints or a workbook edition stores) |
+| bulletin_revisions | OK | 462 of 14641 Statistical overview observations were revised between monthly editions; the latest edition is kept and every edition remains in observation_source (a value counts only beyond the rounding of the digits a PDF edition prints or a workbook edition stores) |
 | bulletin_scale_conflicts | OK | 0 Statistical overview edition values differ from the chosen value by about 1000 times (an undeclared change of scale between editions; declare it in bulletin.py) |
 | cross_language_value_mismatch | WARN | 143 values on which the English and Armenian versions differ by more than 1e-9 of their magnitude (cba_235 76, cba_110 26, cba_72 12, cba_134 7, cba_116 5, cba_221 5, cba_194 4, cba_223 3, cba_306 3, cba_213 1, cba_279 1); see v_language_difference |
 | cross_section_value_mismatch | WARN | 238 values differ between two sections that publish the same indicator (534 pairs of series in series_match), 60 of them where a side is flagged source_error; not documented: cba_110/cba_149 41, cba_134/cba_306 21, cba_110/cba_150 16, cba_110/cba_146 15, cba_110/cba_147 14, cba_273/cba_47 11, cba_102/cba_51 8, cba_110/cba_148 7, cba_187/cba_35 7, cba_35/cba_47 7, cba_273/cba_39 5, cba_49/cba_50 5, cba_64/cba_66 5, cba_147/cba_150 4, cba_149/cba_150 4, cba_187/cba_47 4, cba_101/cba_50 2, cba_65/cba_70 2; see v_cross_section_difference |
@@ -658,12 +658,12 @@
 | duplicate_observation_keys | OK | 0 duplicate observation identifiers |
 | edge_zero_observations | WARN | 28191 leading zeros, 26827 trailing zeros and 39655 values of all-zero series flagged in observation.value_status |
 | generic_exports_without_rows | OK | 0 English JSON exports with no normalized series |
-| generic_observations | OK | 840331 canonical observations |
-| generic_series | OK | 11249 series in 79 datasets |
+| generic_observations | OK | 843884 canonical observations |
+| generic_series | OK | 11446 series in 79 datasets |
 | generic_series_semantics | OK | 0 generic series without a recognised frequency or measure; extend series_meta.py |
-| generic_series_units | OK | 0 generic series without unit and scale; 8165 from source labels, 2849 by cross-check, 234 inferred, 1 corrected against a wrong label (data/metadata/unit_rules.csv) |
+| generic_series_units | OK | 0 generic series without unit and scale; 8362 from source labels, 2849 by cross-check, 234 inferred, 1 corrected against a wrong label (data/metadata/unit_rules.csv) |
 | implausible_operation_rates | WARN | 2 market and REPO operations with a negative rate, a rate above 50% or a weighted average outside the minimum and maximum (government_bonds EUR) |
-| implausible_values | WARN | 53 isolated spikes (of them 22 tenfold jumps of amounts or counts) in 42 series (cba_113, cba_117, cba_148, cba_194, cba_221, cba_261, cba_48) and 322 zero exchange rates or index levels flagged in observation.value_status; the published value is kept |
+| implausible_values | WARN | 55 isolated spikes (of them 22 tenfold jumps of amounts or counts) in 44 series (cba_113, cba_117, cba_148, cba_194, cba_221, cba_261, cba_48) and 322 zero exchange rates or index levels flagged in observation.value_status; the published value is kept |
 | integrated_price_observations | OK | 13259 observations imported from arm-cba-pricemon |
 | integrated_project_qc | OK | 2 vendored source databases verified with no ERROR quality checks |
 | integrated_property_observations | OK | 1940 observations imported from arm-cba-propmon |
@@ -677,7 +677,7 @@
 | scale_adjusted_observations | WARN | 3267 observations in 55 series were published at another scale than their unit; value_in_unit = value * scale_factor (data/metadata/scale_breaks.csv and scale rules of Statistical overview tables in bulletin.py) |
 | series_hierarchy | WARN | 1057 verified breakdowns of 1040 aggregates place 4955 series under a parent; 69 do not add up in every checked period (source inconsistencies, lowest share 81.0%); see series_breakdown |
 | series_label_collisions | WARN | 32 groups of series share dataset, table, frequency, measure, unit and English label (identical source rows); tell them apart by series_id and row_index |
-| source_cell_lineage | OK | 1711964 generic value-level source links |
+| source_cell_lineage | OK | 1715517 generic value-level source links |
 | source_download_failures | WARN | 2 catalogued files could not be downloaded; see meta_file.error |
 | source_errors | OK | 376 values documented as published wrongly by CBA (cba_221 237, cba_49 33, cba_110 26, cba_101 22, cba_52 21, cba_215 9, cba_103 6, cba_116 6, cba_306 4, cba_198 3, cba_223 3, cba_100 2, cba_51 2, cba_213 1, cba_50 1): 347 flagged source_error and 29 taken from the Armenian version where only the English one is wrong; see the source_error table and data/metadata/source_errors.csv |
 | source_extraction_failures | OK | 0 files with parser errors; see meta_extraction.error |
@@ -689,6 +689,6 @@
 | unnormalized_workbooks | WARN | 2 downloaded workbooks in 1 sections are kept only as raw cells, not normalized (sections 32); see v_file_coverage |
 | unpaired_armenian_exports | OK | 0 English JSON exports without an Armenian JSON counterpart |
 | unresolved_duplicate_exports | OK | 0 groups of byte-identical English JSON exports normalized more than once |
-| workbook_tables | OK | 161 of 161 declared workbook tables normalized into 7984 series; 7984 matched to Armenian workbooks |
+| workbook_tables | OK | 162 of 162 declared workbook tables normalized into 8181 series; 8181 matched to Armenian workbooks |
 | workbook_values_without_armenian | WARN | 1829 workbook values have no Armenian counterpart to check them against (an Armenian sheet or column that is missing or cannot be paired) (cba_223 1657 in 53 periods, cba_251 156 in 1 periods, cba_279 8 in 1 periods, cba_221 7 in 1 periods, cba_102 1 in 1 periods) |
 | year_to_date_series | WARN | 30 series (cba_65, cba_261) are published as sums since the start of the year (dim_series.accumulation); 5 period values derived in v_year_to_date_period are negative although the flow cannot be (export/value_quarter Reinsurance Premiums, thousand AMD: 2007-12-31; statistical_overview/8.4 Non-interest income: 2026-03-31, 2026-06-30, 2026-08-31; statistical_overview/8.6 Reinsurers' share of insurance claims: 2025-02-28), and 20 values of signed flows (profits, losses, net provisions) are negative |
