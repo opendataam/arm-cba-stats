@@ -21,6 +21,8 @@ make build     rebuild data/arm_cba_stats.duckdb from local sources
 make translate complete missing translations with local TranslateGemma
 make docs      generate localized documentation and data dictionary
 make notebook  execute all three language notebooks
+make snapshot  export verified Parquet files and the compressed database
+make release   stage release files and checksums in data/release/ (clean tree, TAG=data-YYYY-MM-DD)
 make qc        show database quality checks
 make test      run unit tests (and database checks when the database is built)
 ```

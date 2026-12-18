@@ -6,13 +6,18 @@ A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database f
 
 The current snapshot contains **352 HTML pages**, **467 successfully downloaded files** (256 complete exports and 211 linked documents), **855,530 analytical observations**, **2,282,448 preserved workbook cells** and **2,468 extracted PDF pages**. The translation pipeline covers **25,832 significant Armenian source strings**.
 
+## Download
+
+Ready-made snapshots are published in [GitHub Releases](https://github.com/opendataam/arm-cba-stats/releases) under tags made of `data-` and the date the portal was catalogued. Each release contains the compressed database `arm_cba_stats.duckdb.zst` (restore it with `zstd -d arm_cba_stats.duckdb.zst`), `arm_cba_stats-parquet.zip` with every table and view as Parquet, `arm_cba_stats-raw.zip` with the archived pages, original source files and catalogues, `release.json` with the commit, source dates, counts and quality checks, and `SHA256SUMS`.
+
 ## Deliverables
 
 - `data/arm_cba_stats.duckdb` — consolidated database with generic CBA series and complete `price` and `property` schemas;
 - `data/raw/pages/` and `data/raw/files/` — archived HTML and original source files;
 - `data/catalog/` — recursive page/file manifests, checksums, download and extraction diagnostics;
 - `data/translations/` — persistent local TranslateGemma memory and optional terminology overrides;
-- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots written by `make snapshot`, with the checksum of the database they were taken from in `data/parquet/manifest.json`; they are build outputs, not kept in git, and are published as release files;
+- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots written by `make snapshot`, with the checksum of the database they were taken from in `data/parquet/manifest.json`; they are build outputs, not kept in git;
+- `data/release/` — release files staged by `make release` from the snapshot and the raw sources (see Download), not kept in git;
 - `vendor/arm-cba-pricemon/` and `vendor/arm-cba-propmon/` — integrated source code, raw data and specialist databases;
 - `docs/en/`, `docs/hy/`, `docs/ru/` — localized documentation and executed Jupyter notebooks.
 

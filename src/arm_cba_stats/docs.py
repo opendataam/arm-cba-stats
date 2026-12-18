@@ -49,13 +49,18 @@ A reproducible collector and trilingual [DuckDB](https://duckdb.org/) database f
 
 The current snapshot contains **{c['pages']} HTML pages**, **{c['files']} successfully downloaded files** ({c['exports']} complete exports and {c['documents']} linked documents), **{c['observations']:,} analytical observations**, **{c['cells']:,} preserved workbook cells** and **{c['pdf_pages']:,} extracted PDF pages**. The translation pipeline covers **{c['translations']:,} significant Armenian source strings**.
 
+## Download
+
+Ready-made snapshots are published in [GitHub Releases]({config.REPOSITORY_URL}/releases) under tags made of `data-` and the date the portal was catalogued. Each release contains the compressed database `arm_cba_stats.duckdb.zst` (restore it with `zstd -d arm_cba_stats.duckdb.zst`), `arm_cba_stats-parquet.zip` with every table and view as Parquet, `arm_cba_stats-raw.zip` with the archived pages, original source files and catalogues, `release.json` with the commit, source dates, counts and quality checks, and `SHA256SUMS`.
+
 ## Deliverables
 
 - `data/arm_cba_stats.duckdb` — consolidated database with generic CBA series and complete `price` and `property` schemas;
 - `data/raw/pages/` and `data/raw/files/` — archived HTML and original source files;
 - `data/catalog/` — recursive page/file manifests, checksums, download and extraction diagnostics;
 - `data/translations/` — persistent local TranslateGemma memory and optional terminology overrides;
-- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots written by `make snapshot`, with the checksum of the database they were taken from in `data/parquet/manifest.json`; they are build outputs, not kept in git, and are published as release files;
+- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots written by `make snapshot`, with the checksum of the database they were taken from in `data/parquet/manifest.json`; they are build outputs, not kept in git;
+- `data/release/` — release files staged by `make release` from the snapshot and the raw sources (see Download), not kept in git;
 - `vendor/arm-cba-pricemon/` and `vendor/arm-cba-propmon/` — integrated source code, raw data and specialist databases;
 - `docs/en/`, `docs/hy/`, `docs/ru/` — localized documentation and executed Jupyter notebooks.
 
@@ -329,6 +334,8 @@ The normal update sequence is `make all`. For an offline rebuild use `make integ
 When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint` and `make test` (add a test under `tests/` for each new parsing rule), rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.
 
 When CBA corrects a value documented in `data/metadata/source_errors.csv`, the build fails until the rule is removed. When the `repeated_periods` check reports a new table column that repeats the previous period, compare it with the cells of both language versions and with other sections before documenting it there.
+
+To publish a release, commit all changes, run `make snapshot` after the last build and then `make release` (`make release TAG=...` chooses the tag; the default is `data-` and the catalogue date). It stops when the working tree has uncommitted changes, when `data/parquet/manifest.json` does not describe the current database or when a quality check fails. Otherwise it writes the compressed database, the Parquet and raw-source ZIP archives, `release.json`, `SHA256SUMS` and `RELEASE_NOTES.md` to `data/release/`; the archives have a fixed timestamp and member order, so equal inputs give equal files. Then tag the commit named in `release.json`, push it and create the GitHub release from the files listed in `SHA256SUMS` and `SHA256SUMS` itself, with `RELEASE_NOTES.md` as its description; `make release` prints the command.
 """,
     }
 

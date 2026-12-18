@@ -531,6 +531,49 @@ When CBA corrects a value documented in `data/metadata/source_errors.csv`, the b
 Մի ջնջեք այն աղբյուրների գրանցումները, որոնք չեն մշակվել: Պահպանեք դրանց URL-ները և սխալի մասին հաղորդագրությունը, որպեսզի կարողանաք վերլուծել տվյալների աղբյուրներում առաջացած խնդիրները։
 
 Եթե ԿԲ-ն ուղղի `data/metadata/source_errors.csv`-ում նկարագրված արժեքը, կառուցումը կավարտվի սխալով, մինչև կանոնը չհեռացվի։ Եթե `repeated_periods` ստուգումը հաղորդում է նախորդ ժամանակաշրջանը կրկնող նոր աղյուսակային սյունակի մասին, այն այնտեղ նկարագրելուց առաջ համեմատեք երկու լեզվական տարբերակների բջիջների և այլ բաժինների հետ։",manual,manual
+en,hy,eeb03c5ad52197ed6cefca828b88c5101cbd68df58107cfe7926775c4b3bc111,"# Maintenance and reproducibility
+
+Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
+
+Run `make integrate` after intentionally updating either sibling specialist project. Integration copies source code and data into `vendor/`, verifies its database quality checks and records the database checksum. The main build imports base tables into `price` and `property` and never modifies the source databases.
+
+The normal update sequence is `make all`. For an offline rebuild use `make integrate build docs notebook snapshot qc`. If a vendored working DuckDB is absent, integration restores it from the project's ZStandard snapshot or verified Parquet base tables. Translation and documentation memories make repeated builds deterministic apart from source/manifests timestamps and database internals.
+
+When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint` and `make test` (add a test under `tests/` for each new parsing rule), rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.
+
+When CBA corrects a value documented in `data/metadata/source_errors.csv`, the build fails until the rule is removed. When the `repeated_periods` check reports a new table column that repeats the previous period, compare it with the cells of both language versions and with other sections before documenting it there.
+
+To publish a release, commit all changes, run `make snapshot` after the last build and then `make release` (`make release TAG=...` chooses the tag; the default is `data-` and the catalogue date). It stops when the working tree has uncommitted changes, when `data/parquet/manifest.json` does not describe the current database or when a quality check fails. Otherwise it writes the compressed database, the Parquet and raw-source ZIP archives, `release.json`, `SHA256SUMS` and `RELEASE_NOTES.md` to `data/release/`; the archives have a fixed timestamp and member order, so equal inputs give equal files. Then tag the commit named in `release.json`, push it and create the GitHub release from the files listed in `SHA256SUMS` and `SHA256SUMS` itself, with `RELEASE_NOTES.md` as its description; `make release` prints the command.","# Սպասարկում և համապարփակություն
+
+`make catalog` հրամանագիրը օգտագործեք՝ նոր ենթաէջեր գտնելու համար, ինչպես նաև պահպանված HTML ֆայլերը վերաշարադրելու համար, այնուհետև `make fetch`՝ միայն բացակայող կամ դեռ չբեռնված ֆայլերը ներբեռնելու համար:
+
+Համակարգչային հաղորդագրությունների ծառայության հետ `catalog --refresh` հրամանագիրը օգտագործեք՝ վեբ-կայքի թարմացված պատճեն ստեղծելու համար:
+
+Բեռնողը ստուգում է XLSX/ZIP ֆայլերի կառույցը, JSON/XML համակարգերը, PDF թվային ստորագրությունները և հնացած OLE XLS ստորագրությունները՝ մինչև ֆայլը փոխարինելու համար դաշտավանդակի մեջ:
+
+Տեղադրեք `antiword`-ը և ավելացրեք այն `PATH` միջավայրային փոփոխականին, որպեսզի կարողանաք արդյունահանել երկու հինգույր DOC ձևաչափով փաստաթղթերի բովանդակությունը: DOCX ձևաչափի ֆայլերից բովանդակություն արդյունահանելու համար լրացուցիչ համակարգային փաթեթներ տեղադրելը անհրաժեշտ չէ։
+
+Առաջնորդված թարմացում կատարելուց հետո մեկական կապված մասնագիտացված նախագծերի համար, կատարեք `make integrate` հրամանը:
+
+Ինտեգրումը պատճենում է աղբյուրային կոդը և տվյալները `vendor/` դիրեկտորիայի մեջ, ստուգում է բազայի որակը և պահպանում է բազայի հաշվարկված գումարը:
+
+Հիմնական ժողովածուն ներմուծում է հիմնական աղյուսակները `price` և `property` բաժիններում, և երբեք չի փոփոխում սկզբնական բազաները։
+
+Սովորական թարմացման գործընթացը `make all` հրամանն է:
+
+Միավորման համար օգտագործեք հետևյալ հրամանը՝ `make integrate build docs notebook snapshot qc`.
+
+Եթե նախագծում առկա չէ DuckDB-ի աշխատանքային տարբերակ, միավորումը վերականգնում է այն նախագծի արխիվից ZStandard ձևաչափով կամ ստուգված Parquet հիմքային աղյուսակներից:
+
+Թարգմանությունների և տեղեկատվության պահպանությունը ապահովում է կրկնակի միավորումների կայունությունը, բացառությամբ ծածկագրի/մանիֆեստների ժամանակային նշումների և ներքին բազայի մասերի:
+
+Եթե փոփոխվում է տվյալների վերլուծության գործընթացը, ավելացրեք որակի ստուգումներ `sql/qc.sql` ֆայլում, ստուգեք `meta_extraction` մոդուլի աշխատանքը, գործարկեք `make lint` և `make test` հրամանները (յուրաքանչյուր նոր մշակման կանոնի համար ավելացրեք թեստ `tests/`-ում), կրկնապես միավորեք և գործարկեք բոլոր նոտբուքները:
+
+Մի ջնջեք այն աղբյուրների գրանցումները, որոնք չեն մշակվել: Պահպանեք դրանց URL-ները և սխալի մասին հաղորդագրությունը, որպեսզի կարողանաք վերլուծել տվյալների աղբյուրներում առաջացած խնդիրները։
+
+Եթե ԿԲ-ն ուղղի `data/metadata/source_errors.csv`-ում նկարագրված արժեքը, կառուցումը կավարտվի սխալով, մինչև կանոնը չհեռացվի։ Եթե `repeated_periods` ստուգումը հաղորդում է նախորդ ժամանակաշրջանը կրկնող նոր աղյուսակային սյունակի մասին, այն այնտեղ նկարագրելուց առաջ համեմատեք երկու լեզվական տարբերակների բջիջների և այլ բաժինների հետ։
+
+Թողարկում հրապարակելու համար գրանցեք բոլոր փոփոխությունները git-ում (commit), վերջին կառուցումից հետո գործարկեք `make snapshot`-ը, ապա՝ `make release`-ը (`make release TAG=...`-ով ընտրվում է պիտակը, լռելյայն այն կազմված է `data-`-ից և կատալոգավորման ամսաթվից)։ Հրամանը կանգ է առնում, եթե աշխատանքային պատճենում կան git-ում չգրանցված փոփոխություններ, եթե `data/parquet/manifest.json`-ը չի նկարագրում ընթացիկ բազան կամ եթե որակի որևէ ստուգում ձախողվում է։ Հակառակ դեպքում այն `data/release/`-ում գրում է սեղմված բազան, Parquet-ի և սկզբնական ֆայլերի ZIP արխիվները, `release.json`-ը, `SHA256SUMS`-ը և `RELEASE_NOTES.md`-ը։ Արխիվներն ունեն ֆիքսված ժամանականիշ և ֆայլերի կարգ, ուստի նույն մուտքային տվյալներից ստացվում են նույն ֆայլերը։ Այնուհետև պիտակ դրեք `release.json`-ում նշված commit-ին, ուղարկեք այն (push) և ստեղծեք GitHub թողարկումը `SHA256SUMS`-ում թվարկված ֆայլերից և հենց `SHA256SUMS`-ից՝ որպես նկարագրություն օգտագործելով `RELEASE_NOTES.md`-ը։ `make release`-ը տպում է համապատասխան հրամանը։",manual,manual
 en,hy,dccc95108bed4077f72d846b84eee2b686f32708c72b9c6f955a6376f87d3232,"# Maintenance and reproducibility
 
 Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
@@ -1001,6 +1044,25 @@ en,hy,4bc3e4022d2e57cdf9a7540203bc3a49aa006dc30fc60ca7a89f0814b459c685,"## Deliv
 - `data/parquet/` և `data/arm_cba_stats.duckdb.zst` — ստուգված տեղափոխելի պատկերներ, որոնք ստեղծում է `make snapshot`-ը. այն բազայի ստուգիչ գումարը, որից դրանք վերցված են, գրված է `data/parquet/manifest.json`-ում։ Դրանք կառուցման արդյունքներ են. դրանք չեն պահվում git-ում և հրապարակվում են որպես թողարկման ֆայլեր;
 - `vendor/arm-cba-pricemon/` և `vendor/arm-cba-propmon/` — ինտեգրված ծրագրային կոդ, սկզբնական տվյալներ և մասնագիտացված տվյալների բազաներ;
 - `docs/en/`, `docs/hy/`, `docs/ru/` — տեղայնացված փաստաթղթեր և գործարկված Jupyter նոթբուքեր։",manual,manual
+en,hy,68d3b2f84edd6cf1ed589abeea72df082201a49c157b51bafaeb73ee46dcf011,"## Deliverables
+
+- `data/arm_cba_stats.duckdb` — consolidated database with generic CBA series and complete `price` and `property` schemas;
+- `data/raw/pages/` and `data/raw/files/` — archived HTML and original source files;
+- `data/catalog/` — recursive page/file manifests, checksums, download and extraction diagnostics;
+- `data/translations/` — persistent local TranslateGemma memory and optional terminology overrides;
+- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots written by `make snapshot`, with the checksum of the database they were taken from in `data/parquet/manifest.json`; they are build outputs, not kept in git;
+- `data/release/` — release files staged by `make release` from the snapshot and the raw sources (see Download), not kept in git;
+- `vendor/arm-cba-pricemon/` and `vendor/arm-cba-propmon/` — integrated source code, raw data and specialist databases;
+- `docs/en/`, `docs/hy/`, `docs/ru/` — localized documentation and executed Jupyter notebooks.","## Արդյունքներ
+
+- `data/arm_cba_stats.duckdb` — համախմբված տվյալների բազա՝ ԿԲ ընդհանուր շարքերով և ամբողջական `price` ու `property` սխեմաներով;
+- `data/raw/pages/` և `data/raw/files/` — HTML էջերի և սկզբնական ֆայլերի արխիվ;
+- `data/catalog/` — էջերի և ֆայլերի ռեկուրսիվ մանիֆեստներ, ստուգիչ գումարներ, ներբեռնման և դուրսբերման ախտորոշում;
+- `data/translations/` — TranslateGemma-ի թարգմանությունների մշտական տեղային հիշողություն և ոչ պարտադիր ստուգված տերմիններ;
+- `data/parquet/` և `data/arm_cba_stats.duckdb.zst` — ստուգված տեղափոխելի պատկերներ, որոնք ստեղծում է `make snapshot`-ը. այն բազայի ստուգիչ գումարը, որից դրանք վերցված են, գրված է `data/parquet/manifest.json`-ում։ Դրանք կառուցման արդյունքներ են և չեն պահվում git-ում;
+- `data/release/` — թողարկման ֆայլեր, որոնք `make release`-ը պատրաստում է պատկերից և սկզբնական ֆայլերից (տե՛ս «Ներբեռնում»), չեն պահվում git-ում;
+- `vendor/arm-cba-pricemon/` և `vendor/arm-cba-propmon/` — ինտեգրված ծրագրային կոդ, սկզբնական տվյալներ և մասնագիտացված տվյալների բազաներ;
+- `docs/en/`, `docs/hy/`, `docs/ru/` — տեղայնացված փաստաթղթեր և գործարկված Jupyter նոթբուքեր։",manual,manual
 en,hy,a40987a17c558d8f6418f648896592b3acfdbad70e89cccaa6e79101783bf6b2,"## Deliverables
 
 - `data/arm_cba_stats.duckdb` — consolidated database with generic CBA series and complete `price` and `property` schemas;
@@ -1125,6 +1187,11 @@ Data source: Central Bank of Armenia, <https://www.cba.am>. Some source pages at
 [Աղբյուրներ](docs/en/sources.md) · [Բազա տվյալների](docs/en/database.md) · [Տվյալների որակ](docs/en/data_quality.md) · [Թարգմանություններ](docs/en/translations.md) · [Պահպանություն](docs/en/maintenance.md) · [Ցանկ](docs/en/inventory.md) · [Տվյալների բառարան](docs/data_dictionary.md)
 
 Տվյալների աղբյուրը՝ Հայաստանի կենտրոնական բանկ, <https://www.cba.am>։ Մի քանի աղբյուրներում տվյալները վերագրվում են այլ պաշտոնական հրատարակչություններին։ Աղբյուրային տվյալների իրավունքը պատկանում է բնօրինակ հրատարակչություններին։ Ոչ մի լիցենզիա չէ ընտրվել համակարգի համար։",translategemma-12b-it,direct
+en,hy,8d1b3a73d27f8b8c00980382c08129d97e92c9239dca5e3162723b15fde93ac7,"## Download
+
+Ready-made snapshots are published in [GitHub Releases](https://github.com/opendataam/arm-cba-stats/releases) under tags made of `data-` and the date the portal was catalogued. Each release contains the compressed database `arm_cba_stats.duckdb.zst` (restore it with `zstd -d arm_cba_stats.duckdb.zst`), `arm_cba_stats-parquet.zip` with every table and view as Parquet, `arm_cba_stats-raw.zip` with the archived pages, original source files and catalogues, `release.json` with the commit, source dates, counts and quality checks, and `SHA256SUMS`.","## Ներբեռնում
+
+Պատրաստի պատկերները հրապարակվում են [GitHub Releases](https://github.com/opendataam/arm-cba-stats/releases)-ում՝ `data-` նախածանցից և պորտալի կատալոգավորման ամսաթվից կազմված պիտակներով։ Յուրաքանչյուր թողարկում պարունակում է `arm_cba_stats.duckdb.zst` սեղմված բազան (վերականգնեք այն `zstd -d arm_cba_stats.duckdb.zst` հրամանով), `arm_cba_stats-parquet.zip`-ը՝ բոլոր աղյուսակներով և դիտումներով Parquet ձևաչափով, `arm_cba_stats-raw.zip`-ը՝ էջերի, սկզբնական ֆայլերի և կատալոգների արխիվով, `release.json`-ը՝ commit-ով, աղբյուրի ամսաթվերով, քանակներով և որակի ստուգումների արդյունքներով, ինչպես նաև `SHA256SUMS`-ը։",manual,manual
 en,hy,684dbf2851d72fa01c2e6761b22676d5eebf693e402acca6b4ffef2bb06f8659,"## Errors of the source
 
 Some values are wrong in the CBA publications themselves. `data/metadata/source_errors.csv` documents them with evidence, and the `source_error` table lists every value concerned. A wrong value is flagged `source_error` in `observation.value_status` and kept as published: treat it as missing. Where only the English version is wrong and another section confirms the Armenian one (`wrong_in_english`), the build takes the Armenian value instead; it stays `reported`, and the English value remains in `observation_source`. A rule of the kind `repeats_previous_period` flags only values that still equal the previous period, and a rule that changes nothing fails the build, so a correction by CBA is noticed. The documented errors are:
@@ -3560,6 +3627,49 @@ When CBA corrects a value documented in `data/metadata/source_errors.csv`, the b
 Не удаляйте записи источников, которые не удалось обработать: сохраняйте их URL-адрес и сообщение об ошибке, чтобы можно было диагностировать проблемы с источниками данных.
 
 Если ЦБА исправит значение, описанное в `data/metadata/source_errors.csv`, сборка будет завершаться ошибкой, пока правило не удалят. Если проверка `repeated_periods` сообщает о новой колонке таблицы, повторяющей предыдущий период, сверьте её с ячейками обеих языковых версий и с другими разделами, прежде чем описывать её там.",manual,manual
+en,ru,eeb03c5ad52197ed6cefca828b88c5101cbd68df58107cfe7926775c4b3bc111,"# Maintenance and reproducibility
+
+Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
+
+Run `make integrate` after intentionally updating either sibling specialist project. Integration copies source code and data into `vendor/`, verifies its database quality checks and records the database checksum. The main build imports base tables into `price` and `property` and never modifies the source databases.
+
+The normal update sequence is `make all`. For an offline rebuild use `make integrate build docs notebook snapshot qc`. If a vendored working DuckDB is absent, integration restores it from the project's ZStandard snapshot or verified Parquet base tables. Translation and documentation memories make repeated builds deterministic apart from source/manifests timestamps and database internals.
+
+When changing parsing, add quality checks to `sql/qc.sql`, inspect `meta_extraction`, run `make lint` and `make test` (add a test under `tests/` for each new parsing rule), rebuild and execute all notebooks. Do not delete failed source records: retain their URL and error so source changes can be diagnosed.
+
+When CBA corrects a value documented in `data/metadata/source_errors.csv`, the build fails until the rule is removed. When the `repeated_periods` check reports a new table column that repeats the previous period, compare it with the cells of both language versions and with other sections before documenting it there.
+
+To publish a release, commit all changes, run `make snapshot` after the last build and then `make release` (`make release TAG=...` chooses the tag; the default is `data-` and the catalogue date). It stops when the working tree has uncommitted changes, when `data/parquet/manifest.json` does not describe the current database or when a quality check fails. Otherwise it writes the compressed database, the Parquet and raw-source ZIP archives, `release.json`, `SHA256SUMS` and `RELEASE_NOTES.md` to `data/release/`; the archives have a fixed timestamp and member order, so equal inputs give equal files. Then tag the commit named in `release.json`, push it and create the GitHub release from the files listed in `SHA256SUMS` and `SHA256SUMS` itself, with `RELEASE_NOTES.md` as its description; `make release` prints the command.","# Обслуживание и воспроизводимость
+
+Используйте команду `make catalog`, чтобы обнаруживать новые вложенные страницы, при этом повторно используя сохраненные HTML-файлы, а затем `make fetch`, чтобы загружать только отсутствующие или ранее не загруженные файлы.
+
+Используйте интерфейс командной строки с командой `catalog --refresh` для создания свежего снимка веб-сайта.
+
+Загрузчик проверяет структуру файлов XLSX/ZIP, синтаксис JSON/XML, цифровые подписи PDF и устаревшие подписи OLE XLS перед заменой файла из кэша.
+
+Установите `antiword` и добавьте его в переменную окружения `PATH`, чтобы извлекать содержимое двух устаревших форматов документов DOC; для извлечения содержимого файлов формата DOCX не требуется установка дополнительных системных пакетов.
+
+После намеренного обновления одного из связанных специализированных проектов, выполните команду `make integrate`.
+
+Интеграция копирует исходный код и данные в директорию `vendor/`, проверяет качество базы данных и сохраняет контрольную сумму базы данных.
+
+Основная сборка импортирует базовые таблицы в разделы `price` и `property` и никогда не изменяет исходные базы данных.
+
+Обычная последовательность обновления – это команда `make all`.
+
+Для автономной пересборки используйте команду `make integrate build docs notebook snapshot qc`.
+
+Если рабочая версия DuckDB, включенная в проект, отсутствует, интеграция восстанавливает ее из снимка проекта в формате ZStandard или проверенных базовых таблиц Parquet.
+
+Память переводов и документации обеспечивают детерминированность повторных сборок, за исключением временных меток исходного кода/манифестов и внутренних компонентов базы данных.
+
+При изменении процесса разбора данных, добавьте проверки качества в файл `sql/qc.sql`, проверьте работу модуля `meta_extraction`, запустите команды `make lint` и `make test` (для каждого нового правила разбора добавьте тест в `tests/`), пересоберите и выполните все блокноты (notebooks).
+
+Не удаляйте записи источников, которые не удалось обработать: сохраняйте их URL-адрес и сообщение об ошибке, чтобы можно было диагностировать проблемы с источниками данных.
+
+Если ЦБА исправит значение, описанное в `data/metadata/source_errors.csv`, сборка будет завершаться ошибкой, пока правило не удалят. Если проверка `repeated_periods` сообщает о новой колонке таблицы, повторяющей предыдущий период, сверьте её с ячейками обеих языковых версий и с другими разделами, прежде чем описывать её там.
+
+Чтобы выпустить релиз, закоммитьте все изменения, после последней сборки выполните `make snapshot`, а затем `make release` (тег задаёт `make release TAG=...`; по умолчанию это `data-` и дата каталогизации). Команда останавливается, если в рабочей копии есть незакоммиченные изменения, если `data/parquet/manifest.json` не описывает текущую базу или если не проходит проверка качества. Иначе она записывает в `data/release/` сжатую базу, ZIP-архивы Parquet и исходных файлов, `release.json`, `SHA256SUMS` и `RELEASE_NOTES.md`; у архивов фиксированные метка времени и порядок файлов, поэтому одинаковые входные данные дают одинаковые файлы. Затем поставьте тег на коммит, указанный в `release.json`, отправьте его в репозиторий и создайте релиз GitHub из файлов, перечисленных в `SHA256SUMS`, и самого `SHA256SUMS`, с `RELEASE_NOTES.md` в качестве описания; `make release` выводит нужную команду.",manual,manual
 en,ru,dccc95108bed4077f72d846b84eee2b686f32708c72b9c6f955a6376f87d3232,"# Maintenance and reproducibility
 
 Use `make catalog` to discover new nested pages while reusing archived HTML, then `make fetch` to download only missing or previously failed files. Use the CLI with `catalog --refresh` for a fresh web snapshot. The downloader validates XLSX/ZIP structure, JSON/XML syntax, PDF signatures and legacy OLE XLS signatures before replacing a cached file. Install `antiword` and keep it on `PATH` to extract the two legacy DOC publications; DOCX extraction needs no additional system package.
@@ -3954,6 +4064,25 @@ en,ru,4bc3e4022d2e57cdf9a7540203bc3a49aa006dc30fc60ca7a89f0814b459c685,"## Deliv
 - `data/parquet/` и `data/arm_cba_stats.duckdb.zst` — проверенные переносимые снимки, которые создаёт `make snapshot`; контрольная сумма базы, с которой они сняты, записана в `data/parquet/manifest.json`. Это результаты сборки: они не хранятся в git и публикуются как файлы релиза;
 - `vendor/arm-cba-pricemon/` и `vendor/arm-cba-propmon/` — интегрированный исходный код, исходные данные и специализированные базы данных;
 - `docs/en/`, `docs/hy/`, `docs/ru/` — локализованная документация и выполненные тетрадки Jupyter.",manual,manual
+en,ru,68d3b2f84edd6cf1ed589abeea72df082201a49c157b51bafaeb73ee46dcf011,"## Deliverables
+
+- `data/arm_cba_stats.duckdb` — consolidated database with generic CBA series and complete `price` and `property` schemas;
+- `data/raw/pages/` and `data/raw/files/` — archived HTML and original source files;
+- `data/catalog/` — recursive page/file manifests, checksums, download and extraction diagnostics;
+- `data/translations/` — persistent local TranslateGemma memory and optional terminology overrides;
+- `data/parquet/` and `data/arm_cba_stats.duckdb.zst` — verified portable snapshots written by `make snapshot`, with the checksum of the database they were taken from in `data/parquet/manifest.json`; they are build outputs, not kept in git;
+- `data/release/` — release files staged by `make release` from the snapshot and the raw sources (see Download), not kept in git;
+- `vendor/arm-cba-pricemon/` and `vendor/arm-cba-propmon/` — integrated source code, raw data and specialist databases;
+- `docs/en/`, `docs/hy/`, `docs/ru/` — localized documentation and executed Jupyter notebooks.","## Результаты
+
+- `data/arm_cba_stats.duckdb` — сводная база данных с общими рядами ЦБА и полными схемами `price` и `property`;
+- `data/raw/pages/` и `data/raw/files/` — архив HTML-страниц и исходных файлов;
+- `data/catalog/` — рекурсивные манифесты страниц и файлов, контрольные суммы, диагностика загрузки и извлечения;
+- `data/translations/` — постоянная локальная память переводов TranslateGemma и необязательные выверенные термины;
+- `data/parquet/` и `data/arm_cba_stats.duckdb.zst` — проверенные переносимые снимки, которые создаёт `make snapshot`; контрольная сумма базы, с которой они сняты, записана в `data/parquet/manifest.json`. Это результаты сборки, они не хранятся в git;
+- `data/release/` — файлы релиза, которые `make release` готовит из снимка и исходных файлов (см. «Загрузка»); не хранятся в git;
+- `vendor/arm-cba-pricemon/` и `vendor/arm-cba-propmon/` — интегрированный исходный код, исходные данные и специализированные базы данных;
+- `docs/en/`, `docs/hy/`, `docs/ru/` — локализованная документация и выполненные тетрадки Jupyter.",manual,manual
 en,ru,a40987a17c558d8f6418f648896592b3acfdbad70e89cccaa6e79101783bf6b2,"## Deliverables
 
 - `data/arm_cba_stats.duckdb` — consolidated database with generic CBA series and complete `price` and `property` schemas;
@@ -4077,6 +4206,11 @@ Data source: Central Bank of Armenia, <https://www.cba.am>. Some source pages at
 [Источники](docs/en/sources.md) · [База данных](docs/en/database.md) · [Качество данных](docs/en/data_quality.md) · [Переводы](docs/en/translations.md) · [Обслуживание](docs/en/maintenance.md) · [Инвентаризация](docs/en/inventory.md) · [Словарь данных](docs/data_dictionary.md)
 
 Источник данных: Центральный банк Армении, <https://www.cba.am>. На некоторых страницах источника указано, что данные предоставлены другими официальными издателями. Авторские права на исходные данные принадлежат первоначальным издателям. Лицензия для кода репозитория не выбрана.",translategemma-12b-it,direct
+en,ru,8d1b3a73d27f8b8c00980382c08129d97e92c9239dca5e3162723b15fde93ac7,"## Download
+
+Ready-made snapshots are published in [GitHub Releases](https://github.com/opendataam/arm-cba-stats/releases) under tags made of `data-` and the date the portal was catalogued. Each release contains the compressed database `arm_cba_stats.duckdb.zst` (restore it with `zstd -d arm_cba_stats.duckdb.zst`), `arm_cba_stats-parquet.zip` with every table and view as Parquet, `arm_cba_stats-raw.zip` with the archived pages, original source files and catalogues, `release.json` with the commit, source dates, counts and quality checks, and `SHA256SUMS`.","## Загрузка
+
+Готовые снимки публикуются в [GitHub Releases](https://github.com/opendataam/arm-cba-stats/releases) под тегами из `data-` и даты каталогизации портала. Каждый релиз содержит сжатую базу `arm_cba_stats.duckdb.zst` (распакуйте её командой `zstd -d arm_cba_stats.duckdb.zst`), `arm_cba_stats-parquet.zip` со всеми таблицами и представлениями в формате Parquet, `arm_cba_stats-raw.zip` с архивом страниц, исходных файлов и каталогов, `release.json` с коммитом, датами сбора, счётчиками и итогами проверок качества, а также `SHA256SUMS`.",manual,manual
 en,ru,684dbf2851d72fa01c2e6761b22676d5eebf693e402acca6b4ffef2bb06f8659,"## Errors of the source
 
 Some values are wrong in the CBA publications themselves. `data/metadata/source_errors.csv` documents them with evidence, and the `source_error` table lists every value concerned. A wrong value is flagged `source_error` in `observation.value_status` and kept as published: treat it as missing. Where only the English version is wrong and another section confirms the Armenian one (`wrong_in_english`), the build takes the Armenian value instead; it stays `reported`, and the English value remains in `observation_source`. A rule of the kind `repeats_previous_period` flags only values that still equal the previous period, and a rule that changes nothing fails the build, so a correction by CBA is noticed. The documented errors are:
