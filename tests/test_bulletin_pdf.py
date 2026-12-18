@@ -5,11 +5,12 @@ from datetime import date
 import duckdb
 import pytest
 
-from arm_cba_stats.bulletin import BulletinTable, columns_items, daily_items, rows_items
+from arm_cba_stats.bulletin import BulletinTable, columns_items, cross_section_items, daily_items, rows_items
 from arm_cba_stats.bulletin_pdf import (
     FOOTER,
     Line,
     columns_grid,
+    cross_section_grid,
     daily_grid,
     detached_signs,
     key,
@@ -263,6 +264,42 @@ def test_a_daily_line_without_a_value_for_every_month_or_years_that_do_not_fit_r
         daily_grid(None, lines("2025", "Դ Հ Փ", "1 - - -"))  # December, January and February span 2024-2025
     with pytest.raises(ValueError, match="no line of years"):
         daily_grid(None, lines("Դ Հ Փ", "1 - - -"))
+
+
+CROSS_SECTION = [
+    [None], [None], ["ԲԱՆԿԵՐԻ ԵՎ ՎԱՐԿԱՅԻՆ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐԻ ԿՈՂՄԻՑ ՕԳՈՍՏՈՍ ԱՄՍՎԱ ԸՆԹԱՑՔՈՒՄ"], [None],
+    ["Մարզ", "ՀՀ դրամ"],
+    [None, "ընդամենը", None, "որից՝ բանկեր", None],
+    [None, "մինչև 1 տարի", "1−5 տարի", "մինչև 1 տարի", "1−5 տարի"],
+    ["Երևան", 14.9, 17.0, 14.8, 17.2],
+    ["Շիրակ", 15.2, "-", 15.2, 18.1],
+    [None],
+    ["Մարզ", "Արտարժույթ"],
+    [None, "ընդամենը", None, "որից՝ բանկեր", None],
+    [None, "մինչև 1 տարի", "1−5 տարի", "մինչև 1 տարի", "1−5 տարի"],
+    ["Երևան", 6.0, 8.3, 6.0, 8.1],
+    ["Շիրակ", "-", "-", "-", "-"],
+]
+
+
+def test_a_cross_section_takes_its_values_from_the_pdf_and_its_headers_and_labels_from_the_template():
+    # The PDF prints the column headers of the lenders but not the rotated maturities, and spells Երևան with եւ.
+    head = ("ՀՀ դրամ", "ընդամենը որից՝ բանկեր", "Մարզ")
+    region = lines(*head, "Երեւան 14.6 16.5 14.5 16.7", "Շիրակ 15.4 - 15.4 17.9",
+                   "Արտարժույթ", *head[1:], "Երեւան 10.4 8.6 10.4 8.6", "Շիրակ - - - 12.0",
+                   "1 Ներկայացված են վարկերի միջին կշռված տոկոսադրույքներն ըստ վարկային ռեգիստրի տվյալների:")
+    grid, pages = cross_section_grid(grid_of(CROSS_SECTION), region)
+    items = cross_section_items(grid, table("cross_section"), date(2025, 5, 31))
+    found = {item.path: item.values[date(2025, 5, 31)][0] for item in items}
+    assert found[("Երևան", "ՀՀ դրամ", "ընդամենը", "1−5 տարի")] == 16.5
+    assert found[("Շիրակ", "Արտարժույթ", "որից՝ բանկեր", "1−5 տարի")] == 12.0  # a value where the template has a dash
+    assert ("Շիրակ", "ՀՀ դրամ", "ընդամենը", "1−5 տարի") not in found
+    assert len(found) == 12 and set(pages.values()) == {7}
+    # A line with a cell left blank (the Vayots Dzor line of May 2025) cannot be placed: the edition is not read.
+    blank = lines(*head, "Երեւան 14.6 16.5 14.5 16.7", "Շիրակ 15.4 15.4 17.9", "Արտարժույթ", *head[1:],
+                  "Երեւան 10.4 8.6 10.4 8.6", "Շիրակ - - - -")
+    with pytest.raises(ValueError, match="does not match row"):
+        cross_section_grid(grid_of(CROSS_SECTION), blank)
 
 
 def test_the_daily_rates_of_the_pdf_only_editions_equal_the_workbooks(db):

@@ -25,9 +25,11 @@ from typing import NamedTuple
 from . import series_meta
 from .parser import period
 from .utils import clean_text, stable_id
-from .workbook_series import Grid, cell_ref, load_grid, month_number
+from .workbook_series import HY_MONTHS, Grid, cell_ref, load_grid, month_number
 
 log = logging.getLogger(__name__)
+
+MONTH_NAMES = list(HY_MONTHS)  # Armenian month names, January first
 
 SECTION = 261
 CONTENTS_SHEET = "Բովանդակություն"
@@ -52,7 +54,8 @@ class BulletinTable:
     key: str
     sheet: str                       # sheet name, identical in every edition
     layout: str                      # columns: indicators down, months across; rows: months down, indicators across;
-                                     # daily: days down, months across
+                                     # daily: days down, months across; cross_section: indicators down, column
+                                     # headers across and the edition month as the only period
     unit: str | None
     frequency: str = "monthly"
     measure: str = "value"
@@ -169,11 +172,60 @@ def month_of(text: str | None) -> int | None:
     return month_number(text) if text and " " not in text else None
 
 
+MONTH_WORDS = re.compile(r"((?:[Ա-Ֆ]+\s+)*?)([Ա-Ֆ]+)(\s+ԱՄՍՎԱ\b)")
+
+
+def title_month(title: str | None) -> tuple[int, str] | None:
+    """Month that a title names before "ԱՄՍՎԱ" ("of the month"), and the words naming it.
+
+    Words left of the month that begin a month name are leftovers of an earlier edition's month and belong to it:
+    the November 2025 edition of 5.7 reads "ՀՈԿՏԵՄԲԵ ՆՈՅԵՄԲԵՐ ԱՄՍՎԱ".
+    """
+    for match in MONTH_WORDS.finditer(clean_text(title) or ""):
+        month = month_of(match.group(2))
+        if month:
+            words, named = match.group(1).split(), [match.group(2)]
+            while words and len(words[-1]) >= 3 and any(name.upper().startswith(words[-1]) for name in MONTH_NAMES):
+                named.insert(0, words.pop())
+            return month, " ".join(named)
+    return None
+
+
+def retitled(title: str, month: int) -> str:
+    """The title naming another month, as it reads in that month's edition."""
+    named = title_month(title)
+    if named is None:
+        raise ValueError(f"No month in the title {title!r}")
+    return clean_text(title).replace(f"{named[1]} ԱՄՍՎԱ", f"{MONTH_NAMES[month - 1].upper()} ԱՄՍՎԱ", 1)
+
+
 # ------------------------------------------------------------------------------------------------- layouts
 
 
 def has_numbers(grid: Grid, row: int) -> bool:
     return any(grid.number(row, col) is not None for col in range(2, grid.max_col + 1))
+
+
+def column_paths(grid: Grid, headers: list[int]) -> dict[int, list[str]]:
+    """Labels of the value columns from consecutive header rows, top to bottom.
+
+    A merged header cell holds its text in its first column only, so an empty header cell takes the text on its left,
+    unless a header row above starts a new group in this column.
+    """
+    paths: dict[int, list[str]] = {}
+    previous: dict[int, str | None] = {}
+    for col in range(2, grid.max_col + 1):
+        path = []
+        for level, header in enumerate(headers):
+            label = clean(grid.text(header, col))
+            parent_starts = any(clean(grid.text(upper, col)) for upper in headers[:level])
+            if label is None and not parent_starts and col > 2:
+                label = previous.get(header)
+            previous[header] = label
+            if label and (not path or path[-1] != label):
+                path.append(label)
+        paths[col] = path
+    return paths
 
 
 def columns_items(grid: Grid, table: BulletinTable) -> list[Item]:
@@ -263,17 +315,7 @@ def rows_items(grid: Grid, table: BulletinTable) -> list[Item]:
             raise ValueError(f"Month row {row} without a year")
         period_date = date(year, month, calendar.monthrange(year, month)[1])
         parts[-1].add(period_date)
-        previous: dict[int, str | None] = {}
-        for col in range(2, grid.max_col + 1):
-            path = []
-            for level, header in enumerate(headers):
-                label = clean(grid.text(header, col))
-                parent_starts = any(clean(grid.text(upper, col)) for upper in headers[:level])
-                if label is None and not parent_starts and col > 2:
-                    label = previous.get(header)
-                previous[header] = label
-                if label and (not path or path[-1] != label):
-                    path.append(label)
+        for col, path in column_paths(grid, headers).items():
             value = grid.number(row, col)
             if value is None or not path:
                 continue
@@ -303,7 +345,52 @@ def daily_items(grid: Grid, table: BulletinTable) -> list[Item]:
     return [item]
 
 
-LAYOUTS = {"columns": columns_items, "rows": rows_items, "daily": daily_items}
+def is_text(grid: Grid, row: int, col: int) -> bool:
+    text = clean_text(grid.text(row, col))
+    return bool(text) and grid.number(row, col) is None and not re.fullmatch(r"[-–—]", text)
+
+
+def cross_section_items(grid: Grid, table: BulletinTable, edition: date | None = None) -> list[Item]:
+    """Labels down and column headers across, one value per cell for the month of the edition (5.7: interest rates
+    by marz, currency, lender and maturity).
+
+    Every part of the table starts with header rows (text in the value columns, no numbers) that label the columns of
+    the rows below them; 5.7 has an AMD part and a foreign-currency part. A dash is a cell without loans. The month
+    comes from the edition, not from the title: the June 2026 workbook still names May in its title (title_month).
+    """
+    if edition is None:
+        raise ValueError("A cross-section takes its period from the edition")
+    items: list[Item] = []
+    headers: list[int] = []
+    in_header = False
+    for row in range(1, grid.max_row + 1):
+        numbers = has_numbers(grid, row)
+        if not numbers and any(is_text(grid, row, col) for col in range(2, grid.max_col + 1)):
+            headers = headers + [row] if in_header else [row]
+            in_header = True
+            continue
+        in_header = False
+        if not numbers:
+            continue  # title, empty rows, footnotes and rows of dashes only
+        label = clean(grid.text(row, 1))
+        if not headers or not label:
+            raise ValueError(f"Row {row} has values {'without a label' if headers else 'above the column headers'}")
+        for col, path in column_paths(grid, headers).items():
+            value = grid.number(row, col)
+            if value is not None:
+                if not path:
+                    raise ValueError(f"Value in {cell_ref(row, col)} under no column header")
+                items.append(Item((label, *path), {edition: (value, f"{edition:%Y-%m}", cell_ref(row, col))}))
+    return items
+
+
+LAYOUTS = {"columns": columns_items, "rows": rows_items, "daily": daily_items, "cross_section": cross_section_items}
+
+
+def read_items(grid: Grid, table: BulletinTable, edition: date) -> list[Item]:
+    if table.layout == "cross_section":
+        return cross_section_items(grid, table, edition)
+    return LAYOUTS[table.layout](grid, table)
 
 
 # ---------------------------------------------------------------------------------------------- editions
@@ -409,13 +496,14 @@ def month_before(period_date: date) -> date:
     return date(period_date.year, period_date.month, 1) - timedelta(days=1)
 
 
-def repeats_previous(current: dict[tuple, Source], previous: dict[tuple, Source]) -> bool:
+def repeats_previous(current: dict[tuple, Source], previous: dict[tuple, Source], cross_section: bool = False) -> bool:
     """A table edition that repeats the previous edition with every month heading moved one month on.
 
     Both dictionaries map (series key, period) to the edition's value. In such an edition every value equals the
     previous edition's value one month earlier, while most months that both editions publish differ: the June and
     August 2025 editions of 8.3 repeat the May and July editions under new headings. A table of constant values
-    is not taken for a repetition, because its common months agree as well.
+    is not taken for a repetition, because its common months agree as well. A cross-section has no common months:
+    there every value equal to the previous month's is a repetition.
     """
     shifted = common = agreeing = 0
     for (key, period_date), source in current.items():
@@ -428,6 +516,8 @@ def repeats_previous(current: dict[tuple, Source], previous: dict[tuple, Source]
         if overlap is not None:
             common += 1
             agreeing += same_value(source, overlap)
+    if cross_section:
+        return shifted >= 4
     return shifted >= 4 and common >= 2 and 2 * agreeing < common
 
 
@@ -456,7 +546,7 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
         if file["format"] == "pdf":
             try:
                 grid, pages = table_grid(connection, table, file, edition, templates)
-                items = LAYOUTS[table.layout](grid, table)
+                items = read_items(grid, table, edition)
             except ValueError as error:
                 errors.append(f"{edition:%Y-%m} (PDF): {error}")
                 continue
@@ -474,8 +564,15 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
             if table.unit_text and not re.search(table.unit_text, norm(heading)):
                 errors.append(f"{edition:%Y-%m}: unit text {table.unit_text!r} not found")
                 continue
+            if table.layout == "cross_section":
+                named = title_month(grid.text(3, 1))
+                if named is None:
+                    errors.append(f"{edition:%Y-%m}: no month in the title")
+                    continue
+                if named[0] != edition.month:
+                    errors.append(f"{edition:%Y-%m}: the title names {named[1]}, read as the edition month")
             try:
-                items = LAYOUTS[table.layout](grid, table)
+                items = read_items(grid, table, edition)
             except ValueError as error:
                 errors.append(f"{edition:%Y-%m}: {error}")
                 continue
@@ -497,10 +594,13 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
                 sources[period_date] = values[(key, period_date)] = Source(edition, value, raw, section, file, factor,
                                                                            rounded, text)
             reading.append((key, item.path, sources))
-        stale = previous is not None and table.frequency == "monthly" and repeats_previous(values, previous[1])
+        cross_section = table.layout == "cross_section"
+        stale = previous is not None and table.frequency == "monthly" and repeats_previous(values, previous[1],
+                                                                                           cross_section)
         if stale:
             errors.append(f"{edition:%Y-%m}{' (PDF)' if file['format'] == 'pdf' else ''}: the values repeat the "
-                          f"{previous[0]:%Y-%m} edition under month headings moved one month on")
+                          f"{previous[0]:%Y-%m} edition" + ("" if cross_section else
+                                                            " under month headings moved one month on"))
         previous = (edition, values)
         if stale:
             continue
@@ -512,6 +612,9 @@ def parse_bulletin_table(connection, table: BulletinTable, found: list[tuple[dat
         if file["format"] != "pdf":
             latest = (file, row[0])
             title_hy = clean(grid.text(3, 1)) or title_hy
+            if table.layout == "cross_section" and (named := title_month(title_hy)):
+                # The series span many editions: the table is named for "the month", not the latest edition's month.
+                title_hy = title_hy.replace(f"{named[1]} ԱՄՍՎԱ", "ԱՄՍՎԱ", 1)
     record = {"table_key": table.key, "section_id": SECTION, "sheet_index": latest[1] if latest else 0,
               "en_file_id": None, "hy_file_id": latest[0]["file_id"] if latest else None,
               "series": 0, "observations": 0, "hy_matched": 0, "status": "ok",
@@ -594,6 +697,9 @@ TABLES = [
     _t("4.7", "columns", "million_amd", unit_text=r"մլն հհ դրամ", levels=(r"զուտ արտաքին ակտիվներ$",),
        leaf_pattern=r"^համախառն արտաքին"),
     _t("5.4", "rows", "million_amd", unit_text=r"մլն հհ դրամ"),
+    # Weighted average interest rates of the loans that banks and credit organizations provided in the edition month,
+    # by marz, currency and maturity (credit registry data); a dash is a cell without loans.
+    _t("5.7", "cross_section", "percent", unit_text=r"տոկոսադրույք"),
     _t("5.15", "rows", None, units=((r"քանակ", "piece", None), (r"փոխարժեք", "amd_per_{cur}", None),
                                     (r"ծավալ", "thousand_{cur}", None))),
     _t("5.16", "rows", None, units=((r"ծավալ", "million_{cur}", None), (r"փոխարժեք", "amd_per_{cur}", None))),

@@ -10,13 +10,16 @@ from arm_cba_stats.bulletin import (
     Source,
     clean,
     columns_items,
+    cross_section_items,
     daily_items,
     month_periods,
     repeats_previous,
     resolve,
+    retitled,
     rows_items,
     same_value,
     stored_rounding,
+    title_month,
 )
 
 
@@ -187,6 +190,56 @@ def test_daily_value_on_a_day_the_month_does_not_have_is_an_error(grid):
         daily_items(sheet, table("daily", "amd_per_usd", label="rate"))
 
 
+# Table 5.7: interest rates by marz in two parts (AMD and foreign currency), lenders over maturities.
+CROSS_SECTION = [
+    [None], [None],
+    [("ԲԱՆԿԵՐԻ ԵՎ ՎԱՐԿԱՅԻՆ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐԻ ԿՈՂՄԻՑ ԱՊՐԻԼ ԱՄՍՎԱ ԸՆԹԱՑՔՈՒՄ ՏՐԱՄԱԴՐՎԱԾ ՎԱՐԿԵՐԻ "
+      "ՏՈԿՈՍԱԴՐՈՒՅՔՆԵՐՆ ԸՍՏ ՄԱՐԶԵՐԻ 1")],
+    [None],
+    ["Մարզ", "ՀՀ դրամ"],
+    [None, "ընդամենը", None, "որից՝ բանկեր", None],
+    [None, "մինչև 1 տարի", "1−5 տարի", "մինչև 1 տարի", "1−5 տարի"],
+    ["Երևան", 14.4, 16.2, 14.3, 16.5],
+    ["Շիրակ", 16.0, "-", 16.0, 17.3],
+    [None],
+    ["Մարզ", "Արտարժույթ"],
+    [None, "ընդամենը", None, "որից՝ բանկեր", None],
+    [None, "մինչև 1 տարի", "1−5 տարի", "մինչև 1 տարի", "1−5 տարի"],
+    ["Երևան", 6.0, 8.3, 6.0, 8.1],
+    ["Շիրակ", "-", "-", "-", "-"],
+    ["1 Ներկայացված են վարկերի միջին կշռված տոկոսադրույքներն ըստ վարկային ռեգիստրի տվյալների:"],
+]
+
+
+def test_a_cross_section_labels_columns_by_part_and_merged_headers_and_dates_values_by_the_edition(grid):
+    items = cross_section_items(grid(CROSS_SECTION), table("cross_section", "percent"), date(2026, 4, 30))
+    found = {item.path: item.values for item in items}
+    assert found[("Երևան", "ՀՀ դրամ", "ընդամենը", "1−5 տարի")] == {date(2026, 4, 30): (16.2, "2026-04", "C8")}
+    assert found[("Շիրակ", "ՀՀ դրամ", "որից՝ բանկեր", "մինչև 1 տարի")][date(2026, 4, 30)][0] == 16.0
+    assert found[("Երևան", "Արտարժույթ", "որից՝ բանկեր", "1−5 տարի")][date(2026, 4, 30)][0] == 8.1
+    # A dash is a cell without loans, and a row of dashes gives no series.
+    assert ("Շիրակ", "ՀՀ դրամ", "ընդամենը", "1−5 տարի") not in found
+    assert len(items) == 4 + 3 + 4
+
+
+def test_a_cross_section_needs_the_edition_and_column_headers_above_its_values(grid):
+    with pytest.raises(ValueError, match="from the edition"):
+        cross_section_items(grid(CROSS_SECTION), table("cross_section", "percent"))
+    with pytest.raises(ValueError, match="above the column headers"):
+        cross_section_items(grid([["Title"], ["Երևան", 14.4, 16.2]]), table("cross_section", "percent"),
+                            date(2026, 4, 30))
+
+
+def test_the_title_names_the_month_and_may_keep_a_leftover_of_the_earlier_month():
+    november = "ԲԱՆԿԵՐԻ ԵՎ ՎԱՐԿԱՅԻՆ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐԻ ԿՈՂՄԻՑ ՀՈԿՏԵՄԲԵ ՆՈՅԵՄԲԵՐ ԱՄՍՎԱ ԸՆԹԱՑՔՈՒՄ ՏՐԱՄԱԴՐՎԱԾ"
+    assert title_month(november) == (11, "ՀՈԿՏԵՄԲԵ ՆՈՅԵՄԲԵՐ")
+    assert title_month(CROSS_SECTION[2][0]) == (4, "ԱՊՐԻԼ")
+    assert retitled(november, 5) == "ԲԱՆԿԵՐԻ ԵՎ ՎԱՐԿԱՅԻՆ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐԻ ԿՈՂՄԻՑ ՄԱՅԻՍ ԱՄՍՎԱ ԸՆԹԱՑՔՈՒՄ ՏՐԱՄԱԴՐՎԱԾ"
+    assert title_month("ՏՈԿՈՍԱԴՐՈՒՅՔՆԵՐՆ ԸՍՏ ՄԱՐԶԵՐԻ") is None
+    with pytest.raises(ValueError, match="No month"):
+        retitled("ՏՈԿՈՍԱԴՐՈՒՅՔՆԵՐՆ ԸՍՏ ՄԱՐԶԵՐԻ", 5)
+
+
 # ----------------------------------------------------------------------------------------- merging
 
 
@@ -257,6 +310,20 @@ def test_an_edition_repeating_the_previous_one_under_moved_headings_is_detected(
     constant = {"banks": {may: 18, june: 18}, "branches": {may: 600, june: 600}, "offices": {may: 7, june: 7}}
     later = {key: {june: values[june], july: values[june]} for key, values in constant.items()}
     assert not repeats_previous(edition(7, later), edition(6, constant))
+
+
+def test_a_cross_section_repeating_the_previous_month_is_detected():
+    may, june = date(2026, 5, 31), date(2026, 6, 30)
+
+    def edition(month, period, values):
+        return {(key, period): source((2026, month, 28), value) for key, value in values.items()}
+
+    rates = {"yerevan": 15.14, "shirak": 15.73, "lori": 15.6, "tavush": 16.5}
+    previous = edition(5, may, rates)
+    assert repeats_previous(edition(6, june, rates), previous, cross_section=True)
+    assert not repeats_previous(edition(6, june, rates | {"shirak": 15.0}), previous, cross_section=True)
+    # The same values without the cross-section rule share no month with the previous edition: no repetition.
+    assert not repeats_previous(edition(6, june, rates), previous)
 
 
 def test_date_headings_out_of_order_reject_the_edition(grid):
@@ -371,3 +438,22 @@ def test_non_performing_assets_by_sector_come_from_the_workbooks(db):
     error = db.execute("SELECT error FROM meta_workbook_table "
                        "WHERE table_key = 'statistical_overview/6.5'").fetchone()[0]
     assert error.count("(PDF): no header of months or dates") == 7  # the PDF editions print no dates
+
+
+def test_interest_rates_by_marz_take_the_month_of_every_edition(db):
+    rows = db.execute(
+        "SELECT count(DISTINCT s.series_id), count(*), min(o.period_date), max(o.period_date), "
+        "count(DISTINCT o.period_date), min(s.unit_code), max(s.unit_code) "
+        "FROM observation o JOIN dim_series s USING (series_id) WHERE s.table_key = 'statistical_overview/5.7'").fetchone()
+    assert rows == (197, 3553, date(2025, 1, 31), date(2026, 9, 30), 20, "percent", "percent")
+    yerevan = dict(db.execute(
+        "SELECT o.period_date, o.value FROM observation o JOIN dim_series s USING (series_id) "
+        "WHERE s.table_key = 'statistical_overview/5.7' "
+        "AND s.label_hy = 'Երևան / ՀՀ դրամ / ընդամենը / մինչև 1 տարի'").fetchall())
+    # January 2025 comes from the PDF edition; the June 2026 workbook names May in its title but holds June.
+    assert (yerevan[date(2025, 1, 31)], yerevan[date(2026, 5, 31)], yerevan[date(2026, 6, 30)]) == (14.0, 15.14, 14.2)
+    assert date(2025, 5, 31) not in yerevan
+    error = db.execute("SELECT error FROM meta_workbook_table "
+                       "WHERE table_key = 'statistical_overview/5.7'").fetchone()[0]
+    assert "2025-05 (PDF): page 52" in error  # a line of the May 2025 PDF prints 8 values for 9 columns
+    assert "2026-06: the title names ՄԱՅԻՍ, read as the edition month" in error

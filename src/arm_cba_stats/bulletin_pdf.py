@@ -21,7 +21,7 @@ from datetime import date
 from pypdf import PdfReader
 
 from . import config
-from .bulletin import DATE, has_numbers, month_of, month_periods, norm
+from .bulletin import DATE, has_numbers, month_of, month_periods, norm, retitled
 from .workbook_series import Grid, load_grid, month_number
 
 log = logging.getLogger(__name__)
@@ -402,11 +402,20 @@ def columns_grid(template: Grid, region: list[Line]) -> tuple[Grid, dict[int, in
     cells = [(row, col, kind, text, value) for (row, col), (text, value, kind) in template.cells.items()
              if (row, col) not in cleared and not (row in value_rows and col >= 2)]
     cells += [(row, col, "s", text, None) for (row, col), text in header_cells.items()]
+    pages = fill_rows(template, region[header_index + 1:], value_rows, slots, cells)
+    return Grid(cells), pages
+
+
+def fill_rows(template: Grid, region: list[Line], value_rows: list[int], slots: list[int], cells: list) -> dict[int, int]:
+    """Match the template rows with values to the next PDF lines with values, adding their numbers to the cells.
+
+    Returns the PDF page of each matched row; a line that does not fit or a template row not found raises ValueError.
+    """
     pages: dict[int, int] = {}
     previous = None
     # A template row without values in the columns of this edition (a later month only) is a label row here.
     pending = [row for row in value_rows if any(cell_kind(template, row, col) == "value" for col in slots)]
-    for line in region[header_index + 1:]:
+    for line in region:
         if not pending:
             break
         row = pending[0]
@@ -433,6 +442,19 @@ def columns_grid(template: Grid, region: list[Line]) -> tuple[Grid, dict[int, in
         previous = None
     if pending:
         raise ValueError(f"{len(pending)} template rows not found, first {template.text(pending[0], 1)!r}")
+    return pages
+
+
+def cross_section_grid(template: Grid, region: list[Line]) -> tuple[Grid, dict[int, int]]:
+    """Rebuild a cross-section (5.7) from the template sheet and the PDF lines: the template supplies the header rows
+    and the row labels, the PDF one value or dash per value column; the edition gives the period."""
+    value_rows = [row for row in range(1, template.max_row + 1) if template.text(row, 1) and any(
+        cell_kind(template, row, col) == "value" for col in range(2, template.max_col + 1))]
+    value_cols = sorted({col for row in value_rows for col in range(2, template.max_col + 1)
+                         if cell_kind(template, row, col) != "empty"})
+    cells = [(row, col, kind, text, value) for (row, col), (text, value, kind) in template.cells.items()
+             if not (row in value_rows and col >= 2)]
+    pages = fill_rows(template, region, value_rows, value_cols, cells)
     return Grid(cells), pages
 
 
@@ -584,7 +606,7 @@ def daily_grid(template: Grid, region: list[Line]) -> tuple[Grid, dict[int, int]
     return grid, pages
 
 
-BUILDERS = {"columns": columns_grid, "rows": rows_grid, "daily": daily_grid}
+BUILDERS = {"columns": columns_grid, "rows": rows_grid, "daily": daily_grid, "cross_section": cross_section_grid}
 
 
 def table_grid(connection, table, file: dict, edition: date, templates: list[tuple[date, dict]]):
@@ -605,6 +627,12 @@ def table_grid(connection, table, file: dict, edition: date, templates: list[tup
         title = titles.get(table.sheet)
         if not title:
             continue
+        if table.layout == "cross_section":
+            try:
+                title = retitled(title, edition.month)  # the title names the month: the PDF must name its own
+            except ValueError as error:
+                errors.append(str(error))
+                continue
         candidates = regions(connection, file, title, [text for name, text in titles.items() if name != table.sheet])
         if not candidates:
             errors.append("title not found")
@@ -612,7 +640,8 @@ def table_grid(connection, table, file: dict, edition: date, templates: list[tup
         for region in candidates:
             try:
                 if table.unit_text:
-                    heading = " ".join(line.text for line in region[:8])
+                    # The title of a cross-section, found in the PDF, states its unit; the region starts below it.
+                    heading = " ".join([title] * (table.layout == "cross_section") + [line.text for line in region[:8]])
                     if not re.search(table.unit_text, norm(heading)):
                         raise ValueError(f"unit text {table.unit_text!r} not found")
                 return BUILDERS[table.layout](template, region)
