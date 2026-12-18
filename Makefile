@@ -3,7 +3,7 @@ PY ?= $(if $(wildcard $(VENV)/Scripts/python.exe),$(VENV)/Scripts/python.exe,$(i
 UV := $(shell command -v uv 2>/dev/null)
 RUN = PYTHONPATH=src $(PY) -m arm_cba_stats
 
-.PHONY: help install all catalog fetch integrate build translate docs notebook notebooks-generate lab snapshot qc lint test clean
+.PHONY: help install all catalog fetch integrate build translate docs notebook notebooks-generate lab snapshot release qc lint test clean
 
 help:
 	@echo "make install   create $(VENV) and install the project"
@@ -15,6 +15,8 @@ help:
 	@echo "make translate complete missing translations with local TranslateGemma"
 	@echo "make docs      generate localized documentation and data dictionary"
 	@echo "make notebook  execute all three language notebooks"
+	@echo "make snapshot  export verified Parquet files and the compressed database"
+	@echo "make release   stage release files and checksums in data/release/ (TAG=data-YYYY-MM-DD)"
 	@echo "make qc        show database quality checks"
 	@echo "make test      run unit tests (and database checks when data/arm_cba_stats.duckdb exists)"
 
@@ -59,6 +61,9 @@ lab:
 
 snapshot:
 	$(RUN) snapshot
+
+release:
+	$(RUN) release $(if $(TAG),--tag $(TAG))
 
 qc:
 	$(RUN) qc

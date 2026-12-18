@@ -13,6 +13,8 @@ VENDOR_DIR = ROOT / "vendor"
 DUCKDB_PATH = DATA_DIR / "arm_cba_stats.duckdb"
 ZSTD_PATH = DATA_DIR / "arm_cba_stats.duckdb.zst"
 PARQUET_DIR = DATA_DIR / "parquet"
+RELEASE_DIR = DATA_DIR / "release"
+REPOSITORY_URL = "https://github.com/opendataam/arm-cba-stats"
 
 BASE_URL = "https://www.cba.am"
 LANGS = ("en", "hy")

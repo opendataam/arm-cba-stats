@@ -7,6 +7,7 @@ data/*.duckdb
 data/*.duckdb.wal
 data/*.building.duckdb
 data/release/
+data/release.building/
 # Snapshots written by make snapshot: build outputs published as release files, not kept in git
 data/parquet/
 data/parquet.building/
